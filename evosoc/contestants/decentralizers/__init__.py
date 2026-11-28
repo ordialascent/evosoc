@@ -1,1 +1,1 @@
-"""Team Decentralizers: each member decides for itself."""
+"""The Free Agents (Team Decentralizers): each member decides for itself."""

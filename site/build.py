@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TEAMS = {
     "centralizers": "The Control Room",
-    "decentralizers": "Team Decentralizers",
+    "decentralizers": "The Free Agents",
     "neutral": "The House",
 }
 TICKER_IDLE = [
