@@ -50,4 +50,20 @@ Findings:
 - A child that only avoids copying its own parents does worse than the baseline (−2.75): it pushes copies of a good parent into random reversals without avoiding the copies its siblings already made.
 - Wave size between 10 and 200 makes no clear difference on 12 maps; 50 was kept (best on scouting, 1.25× time).
 
-TRAINING
+### Training (maps 0–29, seeds 100,000·e + i)
+
+Against Registrar v1, Baseline v2 alongside. Gap to the yardstick in %, lower is better.
+
+| Event | Maps won vs Registrar | Sign test p | Maps won vs Baseline v2 | Median gap Open Ledger | Median gap Registrar | Median gap Baseline v2 | Time vs baseline |
+|---|---|---|---|---|---|---|---|
+| Sprint | 19–11 | 0.20 | 21–9 | +3.72 | +4.95 | +6.04 | 1.07× |
+| Marathon | 19–11 | 0.20 | 24–6 | −4.46 | −3.80 | −1.87 | 1.22× |
+| Big Country | 18–12 | 0.36 | 28–2 | −0.33 | −0.37 | +2.08 | 1.11× |
+
+Rerun: `python -m evosoc train open_ledger_v1 --against registrar_v1 --maps 30`.
+
+### Notes
+
+- Ahead of the Registrar on maps in all three events, significant in none (21/30 needed). On training maps this is a draw, leaning our way.
+- The 12-map scouting edge in the Marathon (10–2) shrank to 19–11 on 30 maps: part of it was luck.
+- Under Open Books the Board's registry is the public record. Members who read it themselves get what the Board gets, without a Board.
