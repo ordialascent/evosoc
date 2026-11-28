@@ -5,7 +5,8 @@
     python -m evosoc train <id> [--against <id>] [--event sprint] [--maps 10]
     python -m evosoc match <N> <a> <b>        referee match N, write data/matches/NNN.json
                                               (resumable: finished map runs are kept in data/runs/NNN/)
-    python -m evosoc tune                     Round 0: tune the textbook GA, write data/tuning/baseline_v1.json
+    python -m evosoc tune [--plan 2]          Round 0: tune the textbook GA, write data/tuning/baseline_v<plan>.json
+                                              (plan 2, the nation, is resumable from data/runs/tuning_v2/)
     python -m evosoc scale                    scaling probe (resumable), write data/tuning/scaling.json
 """
 
@@ -80,8 +81,12 @@ def main(argv=None) -> None:
     m.add_argument("--store", type=Path, help="finished map runs, to resume from (default: data/runs/NNN)")
 
     u = sub.add_parser("tune", help="Round 0: seeded search for the baseline's settings (training maps)")
+    u.add_argument("--plan", type=int, choices=(1, 2), default=2,
+                   help="1: Rules 1.1 (froze Baseline v1); 2: Rules 1.2, the nation (Baseline v2)")
     u.add_argument("--workers", type=int, default=None)
-    u.add_argument("--out", type=Path, default=DATA / "tuning" / "baseline_v1.json")
+    u.add_argument("--out", type=Path, help="default: data/tuning/baseline_v<plan>.json")
+    u.add_argument("--store", type=Path, help="finished runs, to resume from "
+                   "(default for plan 2: data/runs/tuning_v2)")
 
     s = sub.add_parser("scale", help="scaling probe: the textbook GA at 30 to 10,000 members")
     s.add_argument("--workers", type=int, default=None)
@@ -116,10 +121,13 @@ def main(argv=None) -> None:
         print(f"written to {out}")
 
     elif args.command == "tune":
-        from .tuning import tune
-        record = tune(args.workers, log=lambda line: print(line, flush=True))
-        save(record, args.out)
-        print(f"written to {args.out}")
+        from .tuning import PLANS, tune
+        out = args.out or DATA / "tuning" / f"baseline_v{args.plan}.json"
+        store = args.store or (DATA / "runs" / "tuning_v2" if args.plan == 2 else None)
+        record = tune(args.workers, log=_progress, plan=PLANS[args.plan], store=store,
+                      progress=_progress if store else None)
+        save(record, out)
+        print(f"written to {out}")
     elif args.command == "scale":
         from .scaling import probe
         save({"runs": probe(args.store, args.workers, _progress)}, args.out)

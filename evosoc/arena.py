@@ -18,7 +18,9 @@ from typing import Callable
 
 import numpy as np
 
-from .operators import edge_crossover, inversion_mutation
+from .operators import (edge_crossover, edge_crossover_many, inversion_mutation,
+                        inversion_mutation_many)
+from .rules import POPULATION, TRIBE_POPULATION
 from .tsp import distance_matrix, make_cities
 
 
@@ -30,25 +32,52 @@ class BudgetSpent(Exception):
 class Toolbox:
     """The ways to make and change a trip, the same for every contestant (rules §1).
 
-    Frozen with Baseline v1 for the season. Contestants decide who uses
-    these tools, when and how often; they may not add new ones.
+    Contestants decide who uses these tools, when and how often; they may
+    not add new ones. `crossover` and `mutation` make one child; the
+    `_many` versions do the same for a whole batch of children at once (one
+    row each). A toolbox without them makes a batch one child at a time.
     """
 
     population: int
     crossover: Callable[[np.random.Generator, np.ndarray, np.ndarray], np.ndarray]
     mutation: Callable[[np.random.Generator, np.ndarray], np.ndarray]
+    crossover_many: Callable[[np.random.Generator, np.ndarray, np.ndarray], np.ndarray] | None = None
+    mutation_many: Callable[[np.random.Generator, np.ndarray], np.ndarray] | None = None
 
     def random_tour(self, rng: np.random.Generator, cities: int) -> np.ndarray:
         return rng.permutation(cities)
 
+    def cross(self, rng: np.random.Generator, mothers: np.ndarray, fathers: np.ndarray) -> np.ndarray:
+        """One crossover child per row pair."""
+        if self.crossover_many is not None:
+            return self.crossover_many(rng, mothers, fathers)
+        return np.array([self.crossover(rng, m, f) for m, f in zip(mothers, fathers)],
+                        dtype=mothers.dtype).reshape(mothers.shape)
+
+    def mutate(self, rng: np.random.Generator, tours: np.ndarray) -> np.ndarray:
+        """Each row mutated once."""
+        if self.mutation_many is not None:
+            return self.mutation_many(rng, tours)
+        return np.array([self.mutation(rng, t) for t in tours], dtype=tours.dtype).reshape(tours.shape)
+
     def describe(self) -> dict:
-        return {"population": self.population, "crossover": self.crossover.__name__,
-                "mutation": self.mutation.__name__}
+        out = {"population": self.population, "crossover": self.crossover.__name__,
+               "mutation": self.mutation.__name__}
+        if self.crossover_many is not None or self.mutation_many is not None:
+            out["batch"] = True
+        return out
 
 
-# The season-1 toolbox, frozen with Baseline v1 (Round 0 tuning,
-# docs/round0.md). It never changes during the season.
-TOOLBOX = Toolbox(population=30, crossover=edge_crossover, mutation=inversion_mutation)
+# The nation toolbox (Rules 1.2, Round 0 rerun, docs/round0.md): 1,000
+# members, edge recombination and stretch reversal, a generation at a time.
+# It never changes during the season.
+TOOLBOX = Toolbox(population=POPULATION, crossover=edge_crossover, mutation=inversion_mutation,
+                  crossover_many=edge_crossover_many, mutation_many=inversion_mutation_many)
+
+# The tribe toolbox of Rules 1.1 (frozen with Baseline v1, retired before
+# any match was played). Kept so Round 0's first record can be rerun.
+TRIBE_TOOLBOX = Toolbox(population=TRIBE_POPULATION, crossover=edge_crossover,
+                        mutation=inversion_mutation)
 
 CURVE_POINTS = 20
 
