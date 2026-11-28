@@ -1,0 +1,1 @@
+{"job": ["run", 2, [["elite", 2], ["contest_size", 3], ["crossover_rate", 0.7], ["mutation_rate", 1.0]], 100, 1000000, 100001], "result": 12.037909068473576}
