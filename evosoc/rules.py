@@ -6,7 +6,11 @@ from dataclasses import dataclass
 
 SEASON = 1
 SEASON_NAME = "Open Books"
-RULES_VERSION = "1.1"
+RULES_VERSION = "1.2"
+
+# Members of every society (rules §1). Rules 1.1 had 30 (a tribe); 1.2 is a nation.
+POPULATION = 1_000
+TRIBE_POPULATION = 30
 
 
 @dataclass(frozen=True)
@@ -19,6 +23,14 @@ class Event:
 
 
 EVENTS = (
+    Event("sprint", "Sprint", 100, 100_000, "who gets good fast"),
+    Event("marathon", "Marathon", 100, 1_000_000, "who gets furthest with time"),
+    Event("big", "Big Country", 200, 1_000_000, "who copes with a harder problem than they have time for"),
+)
+
+# The tribe-era events of Rules 1.1 (30 members). No match was played under
+# them; kept so Round 0's first tuning record (Baseline v1) can be rerun.
+EVENTS_1_1 = (
     Event("sprint", "Sprint", 50, 10_000, "who gets good fast"),
     Event("marathon", "Marathon", 50, 100_000, "who gets furthest with time"),
     Event("big", "Big Country", 100, 100_000, "who copes with a harder problem than they have time for"),

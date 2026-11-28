@@ -13,6 +13,8 @@ from evosoc.rules import (EVENT_BY_KEY, FIRST_MATCH_SEED, MATTERS, charter_probl
                           match_seed, training_seed)
 from evosoc.tsp import distance_matrix, make_cities, tour_length
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 # --- Arena and budget -------------------------------------------------------
 
@@ -120,27 +122,51 @@ def test_every_contestant_declares_a_legal_charter():
 
 
 def test_baselines_pass_the_checks():
-    for cid in ("baseline_v0", "baseline_v1"):
+    for cid in ("baseline_v0", "baseline_v1", "baseline_v2"):
         assert all(row["passed"] for row in referee.check(load(cid))), cid
 
 
-def test_round0_froze_the_toolbox_and_the_baseline():
-    from evosoc import arena, match, tuning
-    assert arena.TOOLBOX.describe() == {"population": 30, "crossover": "edge_crossover",
-                                        "mutation": "inversion_mutation"}
-    assert match.BASELINE == "baseline_v1"
+def test_round0_first_record_still_reruns():
+    """Rules 1.1 (the tribe): Baseline v1 and its tuning record stay reproducible."""
+    from evosoc import arena, tuning
+    assert arena.TRIBE_TOOLBOX.describe() == {"population": 30, "crossover": "edge_crossover",
+                                              "mutation": "inversion_mutation"}
     v1 = load("baseline_v1")
-    frozen = {"population": arena.TOOLBOX.population, "crossover": arena.TOOLBOX.crossover.__name__,
+    frozen = {"population": 30, "crossover": "edge_crossover",
               "elite": v1.elite, "contest_size": v1.contest_size,
               "crossover_rate": v1.crossover_rate, "mutation_rate": v1.mutation_rate}
-    record = json.loads((Path(__file__).resolve().parents[1] / "data/tuning/baseline_v1.json").read_text())
+    record = json.loads((ROOT / "data/tuning/baseline_v1.json").read_text())
     assert record["winner"] == frozen
     tried = tuning.settings_to_try()
-    assert tried == tuning.settings_to_try() and tried[0] == tuning.UNTUNED
+    assert tried == tuning.settings_to_try(tuning.V1) and tried[0] == tuning.UNTUNED
     assert frozen in tried
     one = tuning.run_setting(frozen, 30, 1500, seed=5)
     assert one == tuning.run_setting(frozen, 30, 1500, seed=5)
-    assert one == referee.run_once(v1, 30, 1500, seed=5)["result"]
+    tribe = Arena(30, 1500, 5, arena.TRIBE_TOOLBOX)
+    with pytest.raises(BudgetSpent):
+        v1.play(tribe)
+    assert one == tribe.best_length
+
+
+def test_round0_froze_the_nation_toolbox_and_baseline_v2():
+    from evosoc import arena, match, rules, tuning
+    assert rules.RULES_VERSION == "1.2" and rules.POPULATION == 1_000
+    assert [(e.cities, e.budget) for e in rules.EVENTS] == [(100, 100_000), (100, 1_000_000),
+                                                           (200, 1_000_000)]
+    assert arena.TOOLBOX.describe() == {"population": 1_000, "crossover": "edge_crossover",
+                                        "mutation": "inversion_mutation", "batch": True}
+    assert match.BASELINE == "baseline_v2"
+    v2 = load("baseline_v2")
+    frozen = {"population": 1_000, "crossover": "edge_crossover",
+              "elite": v2.elite, "contest_size": v2.contest_size,
+              "crossover_rate": v2.crossover_rate, "mutation_rate": v2.mutation_rate}
+    record = json.loads((ROOT / "data/tuning/baseline_v2.json").read_text())
+    assert record["winner"] == frozen
+    tried = tuning.settings_to_try(tuning.V2)
+    assert tried[0] == tuning.V2.reference and len(tried) == 32
+    assert {k: frozen[k] for k in tuning.V2.space} in tried
+    one = tuning.run_setting(frozen, 30, 5000, seed=5, plan=tuning.V2)
+    assert one == referee.run_once(v2, 30, 5000, seed=5)["result"]
 
 
 def test_runs_are_deterministic_and_use_the_whole_budget():
@@ -186,10 +212,10 @@ def test_referee_catches_map_reading_and_randomness(monkeypatch):
 
 def test_dummy_match_end_to_end(tmp_path):
     out = tmp_path / "001.json"
-    main(["match", "1", "baseline_v0", "baseline_v0", "--maps", "3", "--event", "sprint",
+    main(["match", "1", "baseline_v2", "baseline_v2", "--maps", "3", "--event", "sprint",
           "--workers", "1", "--out", str(out)])
     record = json.loads(out.read_text())
-    assert record["contestants"] == {"a": "baseline_v0", "b": "baseline_v0", "baseline": "baseline_v1"}
+    assert record["contestants"] == {"a": "baseline_v2", "b": "baseline_v2", "baseline": "baseline_v2"}
     ev = record["events"][0]
     assert ev["maps_won"] == {"a": 0, "b": 0, "tied": 3}
     assert record["winner"] is None and record["score"] == "0–0" and record["forfeit"] is None
@@ -204,13 +230,13 @@ def test_match_records_are_repeatable():
         return [[m[r]["result"] for r in ("a", "b", "baseline")] + [m["yardstick"]]
                 for ev in rec["events"] for m in ev["maps"]]
     events = (EVENT_BY_KEY["sprint"],)
-    one = run_match(2, "baseline_v0", "baseline_v0", maps=2, events=events, workers=1)
-    two = run_match(2, "baseline_v0", "baseline_v0", maps=2, events=events, workers=2)
+    one = run_match(2, "baseline_v2", "baseline_v2", maps=2, events=events, workers=1)
+    two = run_match(2, "baseline_v2", "baseline_v2", maps=2, events=events, workers=2)
     assert results(one) == results(two)
 
 
 def test_training_stays_below_match_seeds():
-    rec = train("baseline_v0", maps=2, events=(EVENT_BY_KEY["sprint"],), workers=1)
+    rec = train("baseline_v2", maps=2, events=(EVENT_BY_KEY["sprint"],), workers=1)
     assert all(m["seed"] < FIRST_MATCH_SEED for ev in rec["events"] for m in ev["maps"])
 
 
@@ -222,15 +248,15 @@ def test_stopped_and_resumed_runs_give_the_same_record(tmp_path):
                  for row in ev["maps"]] for ev in record["events"]]
 
     events = EVENTS[:1]
-    whole = train("baseline_v0", "baseline_v1", events, maps=3, workers=1)
+    whole = train("baseline_v2", "baseline_v2", events, maps=3, workers=1)
     store = tmp_path / "runs"
-    first = train("baseline_v0", "baseline_v1", events, maps=3, workers=2, store=store)
+    first = train("baseline_v2", "baseline_v2", events, maps=3, workers=2, store=store)
     kept = sorted(store.glob("*.json"))
-    assert len(kept) == 3 * 3  # a yardstick and two distinct contestants per map
+    assert len(kept) == 3 * 2  # a yardstick and one distinct contestant per map
     for path in kept[::2]:
         path.unlink()  # as if the run had been stopped part way
     lines = []
-    resumed = train("baseline_v0", "baseline_v1", events, maps=3, workers=2, store=store,
+    resumed = train("baseline_v2", "baseline_v2", events, maps=3, workers=2, store=store,
                     log=lines.append)
     assert results(whole) == results(first) == results(resumed)
-    assert len(lines) == len(kept[::2]) and lines[-1].startswith("9/9 runs done")
+    assert len(lines) == len(kept[::2]) and lines[-1].startswith("6/6 runs done")

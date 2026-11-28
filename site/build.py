@@ -3,7 +3,7 @@
     python site/build.py [--data data] [--out _site]
 
 Reads data/contestants/*.json, data/matches/*.json and
-data/tuning/baseline_v1.json and writes static HTML.
+data/tuning/baseline_v*.json and writes static HTML.
 No dependencies beyond the standard library.
 """
 
@@ -89,19 +89,36 @@ def score(matches: list[dict], teams: dict[str, str]) -> dict[str, int]:
 def round0(tuning: dict) -> str:
     """The stage before the first match, once the Baseline is tuned."""
     final = tuning["final"]
-    untuned = next(r for r in final if r["settings"]["population"] == 100
-                   and r["settings"]["crossover"] == "order_crossover")
-    sprint_old = untuned["events"]["sprint"]["mean_gap"]
-    sprint_new = final[0]["events"]["sprint"]["mean_gap"]
     tried = tuning["method"]["screen_settings"]
+    if "reference_settings" not in tuning["method"]:  # Rules 1.1, the tribe (Baseline v1)
+        untuned = next(r for r in final if r["settings"]["population"] == 100
+                       and r["settings"]["crossover"] == "order_crossover")
+        sprint_old = untuned["events"]["sprint"]["mean_gap"]
+        sprint_new = final[0]["events"]["sprint"]["mean_gap"]
+        intro = (
+            "<p>Before the teams play, they need something to beat. This is it: a by-the-book "
+            "algorithm that belongs to nobody. Thirty trips, the two best are always kept, the rest are "
+            "replaced every round by children of strong parents, and every child gets shaken up a little. "
+            f"We tried {tried} ways to set it up on practice maps and kept the best. Out of the box it "
+            f"finished a quick game {sprint_old:.0f}% off a good trip; tuned, it's {sprint_new:.0f}% off.</p>")
+    else:  # Rules 1.2, the nation (Baseline v2)
+        w = tuning["winner"]
+        ref = next(r for r in final if r["settings"] == tuning["method"]["reference_settings"])
+        big_old = ref["events"]["big"]["mean_gap"]
+        big_new = final[0]["events"]["big"]["mean_gap"]
+        kept = "nobody is safe" if w["elite"] == 0 else f"the best {w['elite']:,} are always kept"
+        intro = (
+            "<p>Before the teams play, they need something to beat. This is it: a by-the-book "
+            f"algorithm that belongs to nobody, and it runs a whole nation: {w['population']:,} trips. "
+            f"Every round {kept}, and everyone else is replaced by children of parents who beat "
+            f"{w['contest_size'] - 1} rivals. "
+            f"We tried {tried} ways to set it up on practice maps and kept the best. "
+            f"On the 200-city Big Country, the old tribe recipe ended {big_old:.0f}% off a good trip; "
+            f"the nation's own recipe ends {big_new:.0f}% off.</p>")
     return (
         '<p class="kicker">Round 0</p>'
         '<h2 class="headline">Meet the Baseline</h2>'
-        "<p>Before the teams play, they need something to beat. This is it: a by-the-book "
-        "algorithm that belongs to nobody. Thirty trips, the two best are always kept, the rest are "
-        "replaced every round by children of strong parents, and every child gets shaken up a little. "
-        f"We tried {tried} ways to set it up on practice maps and kept the best. Out of the box it "
-        f"finished a quick game {sprint_old:.0f}% off a good trip; tuned, it's {sprint_new:.0f}% off.</p>"
+        + intro +
         "<p>Both teams now start from this exact copy. Next up: each one changes who gets to decide, "
         "and we find out whose way works.</p>"
         '<p><a href="https://github.com/ordialascent/evosoc/blob/main/docs/round0.md">'
@@ -116,8 +133,9 @@ def render(data: Path) -> str:
     if house:
         newest = max(house, key=lambda c: c["version"])
         contestants = [c for c in contestants if c.get("team", "neutral") != "neutral" or c is newest]
-    tuning_path = data / "tuning" / "baseline_v1.json"
-    tuning = json.loads(tuning_path.read_text()) if tuning_path.exists() else None
+    # The newest Round 0 record is on stage (v2: the nation; v1: the tribe).
+    tunings = sorted((data / "tuning").glob("baseline_v*.json"), key=lambda p: int(p.stem[10:]))
+    tuning = json.loads(tunings[-1].read_text()) if tunings else None
     matches = sorted(load_dir(data / "matches"), key=lambda m: m["match"], reverse=True)
     teams = {c["id"]: c.get("team", "neutral") for c in contestants}
     total = score(matches, teams)

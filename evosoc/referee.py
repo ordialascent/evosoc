@@ -128,7 +128,7 @@ def check(contestant: Contestant) -> list[dict]:
 
 
 def check_time(seconds: float, baseline_seconds: float) -> dict:
-    """Check 6: total running time at most 5 times Baseline v1 on the same maps."""
+    """Check 6: total running time at most 5 times the Baseline on the same maps."""
     ratio = seconds / baseline_seconds if baseline_seconds > 0 else 0.0
     return {"check": "running time", "passed": ratio <= MAX_SLOWDOWN,
             "note": f"{ratio:.2f} times the baseline (limit {MAX_SLOWDOWN:g})"}

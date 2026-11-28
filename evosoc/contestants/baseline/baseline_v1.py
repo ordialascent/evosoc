@@ -6,10 +6,12 @@ generation keeps the 2 shortest trips; every other place goes to a child
 whose two parents each win a contest of 7 random members; every child is an
 edge recombination of its parents with one stretch reversed. Every child is
 measured once. With it the season-1 toolbox is frozen: 30 members, edge
-recombination, stretch reversal (arena.TOOLBOX).
+recombination, stretch reversal (arena.TRIBE_TOOLBOX).
 
-The yardstick of every match and the common ancestor of both teams' first
-contestants. Never edited.
+Retired with Rules 1.1 (the tribe) before any match was played: Rules 1.2
+grew the society to 1,000 members, and Baseline v2 replaced it as the
+yardstick and common ancestor. Kept runnable; its record reruns with the
+tribe toolbox (arena.TRIBE_TOOLBOX).
 """
 
 from __future__ import annotations
