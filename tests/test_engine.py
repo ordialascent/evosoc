@@ -260,3 +260,26 @@ def test_stopped_and_resumed_runs_give_the_same_record(tmp_path):
                     log=lines.append)
     assert results(whole) == results(first) == results(resumed)
     assert len(lines) == len(kept[::2]) and lines[-1].startswith("6/6 runs done")
+
+
+def test_registrar_never_pays_twice_for_a_trip_while_it_can_avoid_it():
+    """The Control Room's Registrar v1: the Board sends known trips back to be changed."""
+    reg = load("registrar_v1")
+    assert reg.team == "centralizers" and reg.parent == "baseline_v2"
+    assert all(row["passed"] for row in referee.check(reg))
+    seen, repeats = set(), 0
+
+    class Spy(type(reg)):
+        def measure_children(self, arena, children):
+            nonlocal repeats
+            for row in children:
+                key = row.tobytes()
+                repeats += key in seen
+                seen.add(key)
+            return super().measure_children(arena, children)
+
+    with pytest.raises(BudgetSpent):
+        Spy().play(Arena(30, 40_000, 7))
+    # Baseline v2 repeats about half of its children here (19,137); the Board
+    # leaves at most the few it gave up on after 5 orders.
+    assert repeats < 0.05 * 40_000
