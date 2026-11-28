@@ -13,7 +13,9 @@ def test_builds_from_repo_data(tmp_path):
     page = (tmp_path / "out" / "index.html").read_text()
     assert "<h1>evosoc</h1>" in page and "Round 0" in page
     assert 'id="baseline_v2"' in page and 'id="baseline_v1"' not in page
-    assert "Meet the Baseline" in page
+    # A team has entered: the stage shows the challenger, not Round 0's Baseline.
+    assert "New challenger!" in page and "Meet the Baseline" not in page
+    assert 'id="registrar_v1"' in page and "The Control Room" in page
     assert "{{" not in page
     assert (tmp_path / "out" / "style.css").exists()
 
