@@ -1,0 +1,1006 @@
+{
+ "method": {
+  "search_seed": 2026,
+  "space": {
+   "elite": [
+    0,
+    2,
+    10,
+    50,
+    100
+   ],
+   "contest_size": [
+    2,
+    3,
+    5,
+    7,
+    10
+   ],
+   "crossover_rate": [
+    0.5,
+    0.7,
+    0.9,
+    1.0
+   ],
+   "mutation_rate": [
+    0.1,
+    0.3,
+    0.6,
+    1.0
+   ]
+  },
+  "screen_settings": 32,
+  "screen_maps": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "finalists": 5,
+  "final_maps": [
+   100,
+   119
+  ],
+  "score": "mean gap to the yardstick (%), averaged over the three events",
+  "fixed": {
+   "population": 1000,
+   "crossover": "edge_crossover"
+  },
+  "reference": "v1's rules",
+  "reference_settings": {
+   "elite": 2,
+   "contest_size": 7,
+   "crossover_rate": 1.0,
+   "mutation_rate": 1.0
+  },
+  "events": [
+   {
+    "key": "sprint",
+    "cities": 100,
+    "budget": 100000
+   },
+   {
+    "key": "marathon",
+    "cities": 100,
+    "budget": 1000000
+   },
+   {
+    "key": "big",
+    "cities": 200,
+    "budget": 1000000
+   }
+  ]
+ },
+ "screen": [
+  {
+   "settings": {
+    "elite": 2,
+    "contest_size": 7,
+    "crossover_rate": 1.0,
+    "mutation_rate": 0.1
+   },
+   "label": "elite 2, contest 7, cross 1, mutate 0.1",
+   "events": {
+    "sprint": {
+     "mean_gap": 4.866467684626965,
+     "median_gap": 5.905047856203904
+    },
+    "marathon": {
+     "mean_gap": -3.5245711915932567,
+     "median_gap": -2.4675985577773343
+    },
+    "big": {
+     "mean_gap": 2.4008866973949496,
+     "median_gap": 1.5943733754038791
+    }
+   },
+   "score": 1.2475943968095526
+  },
+  {
+   "settings": {
+    "elite": 100,
+    "contest_size": 5,
+    "crossover_rate": 1.0,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 100, contest 5, cross 1, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 7.653701568888345,
+     "median_gap": 9.871965240474555
+    },
+    "marathon": {
+     "mean_gap": -2.8000107128621092,
+     "median_gap": -1.132269415200693
+    },
+    "big": {
+     "mean_gap": 1.8284030240394027,
+     "median_gap": 1.889235591258298
+    }
+   },
+   "score": 2.227364626688546
+  },
+  {
+   "settings": {
+    "elite": 50,
+    "contest_size": 5,
+    "crossover_rate": 1.0,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 50, contest 5, cross 1, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 8.438609236647958,
+     "median_gap": 7.049520165173718
+    },
+    "marathon": {
+     "mean_gap": -1.4591239530604632,
+     "median_gap": -1.774956856892801
+    },
+    "big": {
+     "mean_gap": 1.5374782967317053,
+     "median_gap": 0.5842279958759189
+    }
+   },
+   "score": 2.8389878601064
+  },
+  {
+   "settings": {
+    "elite": 100,
+    "contest_size": 7,
+    "crossover_rate": 0.9,
+    "mutation_rate": 0.6
+   },
+   "label": "elite 100, contest 7, cross 0.9, mutate 0.6",
+   "events": {
+    "sprint": {
+     "mean_gap": 8.489861893058977,
+     "median_gap": 7.12836888902072
+    },
+    "marathon": {
+     "mean_gap": 0.33174554845189125,
+     "median_gap": 0.5202635131486499
+    },
+    "big": {
+     "mean_gap": 3.300330637878244,
+     "median_gap": 2.2316191738011746
+    }
+   },
+   "score": 4.040646026463038
+  },
+  {
+   "settings": {
+    "elite": 50,
+    "contest_size": 5,
+    "crossover_rate": 0.9,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 50, contest 5, cross 0.9, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 13.56551844211389,
+     "median_gap": 14.363134680405231
+    },
+    "marathon": {
+     "mean_gap": 1.2774737380246297,
+     "median_gap": 1.4129631968342493
+    },
+    "big": {
+     "mean_gap": 1.8124274564853438,
+     "median_gap": 0.4960781362497446
+    }
+   },
+   "score": 5.551806545541288
+  },
+  {
+   "settings": {
+    "elite": 10,
+    "contest_size": 7,
+    "crossover_rate": 0.7,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 10, contest 7, cross 0.7, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 12.402932187857012,
+     "median_gap": 11.267342907837474
+    },
+    "marathon": {
+     "mean_gap": 1.1288485507104207,
+     "median_gap": 0.1531824388956604
+    },
+    "big": {
+     "mean_gap": 3.3905846965853637,
+     "median_gap": 3.0529567871112717
+    }
+   },
+   "score": 5.640788478384265
+  },
+  {
+   "settings": {
+    "elite": 50,
+    "contest_size": 10,
+    "crossover_rate": 0.9,
+    "mutation_rate": 0.1
+   },
+   "label": "elite 50, contest 10, cross 0.9, mutate 0.1",
+   "events": {
+    "sprint": {
+     "mean_gap": 14.373666644138961,
+     "median_gap": 11.519735734711801
+    },
+    "marathon": {
+     "mean_gap": -0.20043504470205753,
+     "median_gap": -0.8352759500443729
+    },
+    "big": {
+     "mean_gap": 4.656354512885952,
+     "median_gap": 3.810500859834942
+    }
+   },
+   "score": 6.276528704107618
+  },
+  {
+   "settings": {
+    "elite": 10,
+    "contest_size": 10,
+    "crossover_rate": 0.5,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 10, contest 10, cross 0.5, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 18.82297510528835,
+     "median_gap": 18.603241948419445
+    },
+    "marathon": {
+     "mean_gap": 1.1095934646058865,
+     "median_gap": 1.609598386564759
+    },
+    "big": {
+     "mean_gap": 1.626493762473626,
+     "median_gap": 0.7762144833483697
+    }
+   },
+   "score": 7.186354110789288
+  },
+  {
+   "settings": {
+    "elite": 100,
+    "contest_size": 7,
+    "crossover_rate": 0.5,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 100, contest 7, cross 0.5, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 18.320717028493842,
+     "median_gap": 19.0681677852634
+    },
+    "marathon": {
+     "mean_gap": 0.962395695662908,
+     "median_gap": 0.8208623084115296
+    },
+    "big": {
+     "mean_gap": 2.3165588219508146,
+     "median_gap": 2.889413049072165
+    }
+   },
+   "score": 7.199890515369188
+  },
+  {
+   "settings": {
+    "elite": 10,
+    "contest_size": 5,
+    "crossover_rate": 0.9,
+    "mutation_rate": 0.1
+   },
+   "label": "elite 10, contest 5, cross 0.9, mutate 0.1",
+   "events": {
+    "sprint": {
+     "mean_gap": 18.11903836441102,
+     "median_gap": 17.117875376543
+    },
+    "marathon": {
+     "mean_gap": 0.7575561122062072,
+     "median_gap": 0.8134112649489877
+    },
+    "big": {
+     "mean_gap": 4.84622459853676,
+     "median_gap": 4.560701307883653
+    }
+   },
+   "score": 7.907606358384662
+  },
+  {
+   "settings": {
+    "elite": 50,
+    "contest_size": 5,
+    "crossover_rate": 0.7,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 50, contest 5, cross 0.7, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 19.790233838744783,
+     "median_gap": 20.26605092419407
+    },
+    "marathon": {
+     "mean_gap": 1.733624074284218,
+     "median_gap": 2.9373887462519566
+    },
+    "big": {
+     "mean_gap": 3.1016469083758955,
+     "median_gap": 2.720756940271296
+    }
+   },
+   "score": 8.208501607134965
+  },
+  {
+   "settings": {
+    "elite": 10,
+    "contest_size": 5,
+    "crossover_rate": 1.0,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 10, contest 5, cross 1, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 24.038395392067148,
+     "median_gap": 23.801937473556578
+    },
+    "marathon": {
+     "mean_gap": -0.11486478641343963,
+     "median_gap": -0.4468675291885216
+    },
+    "big": {
+     "mean_gap": 1.6878108174735673,
+     "median_gap": 0.7425298690529769
+    }
+   },
+   "score": 8.537113807709092
+  },
+  {
+   "settings": {
+    "elite": 10,
+    "contest_size": 7,
+    "crossover_rate": 0.5,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 10, contest 7, cross 0.5, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 21.882643911832325,
+     "median_gap": 22.710791562930268
+    },
+    "marathon": {
+     "mean_gap": 1.5632196666202098,
+     "median_gap": 1.2242222369357347
+    },
+    "big": {
+     "mean_gap": 2.567644934524066,
+     "median_gap": 1.4421019924758638
+    }
+   },
+   "score": 8.671169504325533
+  },
+  {
+   "settings": {
+    "elite": 100,
+    "contest_size": 5,
+    "crossover_rate": 0.5,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 100, contest 5, cross 0.5, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 21.71392318265075,
+     "median_gap": 20.32844186671732
+    },
+    "marathon": {
+     "mean_gap": 4.014615993204695,
+     "median_gap": 3.8109854702305324
+    },
+    "big": {
+     "mean_gap": 2.131905677517102,
+     "median_gap": 1.9209274707096435
+    }
+   },
+   "score": 9.286814951124182
+  },
+  {
+   "settings": {
+    "elite": 2,
+    "contest_size": 5,
+    "crossover_rate": 0.9,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 2, contest 5, cross 0.9, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 29.911704962715216,
+     "median_gap": 32.92816423673569
+    },
+    "marathon": {
+     "mean_gap": -1.198840734518325,
+     "median_gap": -0.02899008439580797
+    },
+    "big": {
+     "mean_gap": 1.9194936802463518,
+     "median_gap": 1.4850295516248724
+    }
+   },
+   "score": 10.210785969481082
+  },
+  {
+   "settings": {
+    "elite": 100,
+    "contest_size": 5,
+    "crossover_rate": 0.5,
+    "mutation_rate": 0.6
+   },
+   "label": "elite 100, contest 5, cross 0.5, mutate 0.6",
+   "events": {
+    "sprint": {
+     "mean_gap": 24.478397996528166,
+     "median_gap": 23.123901869064355
+    },
+    "marathon": {
+     "mean_gap": 3.567157228306041,
+     "median_gap": 4.744817256682888
+    },
+    "big": {
+     "mean_gap": 2.6989348200080547,
+     "median_gap": 2.498569484756241
+    }
+   },
+   "score": 10.248163348280753
+  },
+  {
+   "settings": {
+    "elite": 50,
+    "contest_size": 5,
+    "crossover_rate": 0.7,
+    "mutation_rate": 0.1
+   },
+   "label": "elite 50, contest 5, cross 0.7, mutate 0.1",
+   "events": {
+    "sprint": {
+     "mean_gap": 24.501943950520797,
+     "median_gap": 27.555323785604912
+    },
+    "marathon": {
+     "mean_gap": 1.6141581003491297,
+     "median_gap": 2.4842458435027637
+    },
+    "big": {
+     "mean_gap": 4.93607976944506,
+     "median_gap": 3.283565567135205
+    }
+   },
+   "score": 10.350727273438329
+  },
+  {
+   "settings": {
+    "elite": 2,
+    "contest_size": 5,
+    "crossover_rate": 0.5,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 2, contest 5, cross 0.5, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 29.578984407635872,
+     "median_gap": 27.95094816684076
+    },
+    "marathon": {
+     "mean_gap": -0.8959830884231302,
+     "median_gap": -0.6256348837976766
+    },
+    "big": {
+     "mean_gap": 2.5463930568265476,
+     "median_gap": 2.3364692692542377
+    }
+   },
+   "score": 10.40979812534643
+  },
+  {
+   "settings": {
+    "elite": 0,
+    "contest_size": 10,
+    "crossover_rate": 0.9,
+    "mutation_rate": 1.0
+   },
+   "label": "elite 0, contest 10, cross 0.9, mutate 1",
+   "events": {
+    "sprint": {
+     "mean_gap": 40.55147826955006,
+     "median_gap": 41.57915902301733
+    },
+    "marathon": {
+     "mean_gap": -2.7995932427332395,
+     "median_gap": -2.0129917415223355
+    },
+    "big": {
+     "mean_gap": 9.429925006097376,
+     "median_gap": 9.156578293438244
+    }
+   },
+   "score": 15.727270010971399
+  },
+  {
+   "settings": {
+    "elite": 0,
+    "contest_size": 3,
+    "crossover_rate": 0.5,
+    "mutation_rate": 0.1
+   },
+   "label": "elite 0, contest 3, cross 0.5, mutate 0.1",
+   "events": {
+    "sprint": {
+     "mean_gap": 47.26685559576037,
+     "median_gap": 49.09933608451129
+    },
+    "marathon": {
+     "mean_gap": -0.6452396038562199,
+     "median_gap": -1.4500759334774516
+    },
+    "big": {
+     "mean_gap": 7.625603742934125,
+     "median_gap": 7.933335144259324
+    }
+   },
+   "score": 18.082406578279425
+  },
+  {
+   "settings": {
+    "elite": 0,
+    "contest_size": 7,
+    "crossover_rate": 1.0,
+    "mutation_rate": 0.6
+   },
+   "label": "elite 0, contest 7, cross 1, mutate 0.6",
+   "events": {
+    "sprint": {
+     "mean_gap": 38.14041240506848,
+     "median_gap": 37.75030145974772
+    },
+    "marathon": {
+     "mean_gap": -1.8580216499604805,
+     "median_gap": -2.6536340672479897
+    },
+    "big": {
+     "mean_gap": 19.320971526959568,
+     "median_gap": 0.3668477752072796
+    }
+   },
+   "score": 18.53445409402252
+  },
+  {
+   "settings": {
+    "elite": 10,
+    "contest_size": 3,
+    "crossover_rate": 0.9,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 10, contest 3, cross 0.9, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 63.01858284719705,
+     "median_gap": 62.38841107730796
+    },
+    "marathon": {
+     "mean_gap": -0.17641806290002085,
+     "median_gap": 1.6267172539729646
+    },
+    "big": {
+     "mean_gap": 2.4032366162771566,
+     "median_gap": 2.3329862818753266
+    }
+   },
+   "score": 21.74846713352473
+  },
+  {
+   "settings": {
+    "elite": 2,
+    "contest_size": 7,
+    "crossover_rate": 0.9,
+    "mutation_rate": 1.0
+   },
+   "label": "elite 2, contest 7, cross 0.9, mutate 1",
+   "events": {
+    "sprint": {
+     "mean_gap": 53.495010197004696,
+     "median_gap": 52.710158354584834
+    },
+    "marathon": {
+     "mean_gap": -1.9380934058984185,
+     "median_gap": -1.4220931639256196
+    },
+    "big": {
+     "mean_gap": 15.527434310892142,
+     "median_gap": 14.455813568705024
+    }
+   },
+   "score": 22.361450367332807
+  },
+  {
+   "settings": {
+    "elite": 100,
+    "contest_size": 2,
+    "crossover_rate": 0.5,
+    "mutation_rate": 0.6
+   },
+   "label": "elite 100, contest 2, cross 0.5, mutate 0.6",
+   "events": {
+    "sprint": {
+     "mean_gap": 72.29229476626764,
+     "median_gap": 72.1110554951611
+    },
+    "marathon": {
+     "mean_gap": -0.7643196476053419,
+     "median_gap": -1.510004566267864
+    },
+    "big": {
+     "mean_gap": 3.2590544000461925,
+     "median_gap": 2.158615922294649
+    }
+   },
+   "score": 24.9290098395695
+  },
+  {
+   "settings": {
+    "elite": 2,
+    "contest_size": 7,
+    "crossover_rate": 1.0,
+    "mutation_rate": 1.0
+   },
+   "label": "elite 2, contest 7, cross 1, mutate 1",
+   "events": {
+    "sprint": {
+     "mean_gap": 55.89399849611703,
+     "median_gap": 53.04745435117134
+    },
+    "marathon": {
+     "mean_gap": -0.3244418681743799,
+     "median_gap": -0.9977124232572854
+    },
+    "big": {
+     "mean_gap": 23.422499314649542,
+     "median_gap": 24.566012918697755
+    }
+   },
+   "score": 26.330685314197396
+  },
+  {
+   "settings": {
+    "elite": 100,
+    "contest_size": 3,
+    "crossover_rate": 1.0,
+    "mutation_rate": 1.0
+   },
+   "label": "elite 100, contest 3, cross 1, mutate 1",
+   "events": {
+    "sprint": {
+     "mean_gap": 63.583790132124605,
+     "median_gap": 62.97497991834196
+    },
+    "marathon": {
+     "mean_gap": -3.4311983154875696,
+     "median_gap": -2.548020995946038
+    },
+    "big": {
+     "mean_gap": 44.99164847287608,
+     "median_gap": 41.64587058470577
+    }
+   },
+   "score": 35.04808009650437
+  },
+  {
+   "settings": {
+    "elite": 0,
+    "contest_size": 3,
+    "crossover_rate": 0.5,
+    "mutation_rate": 0.6
+   },
+   "label": "elite 0, contest 3, cross 0.5, mutate 0.6",
+   "events": {
+    "sprint": {
+     "mean_gap": 83.01557658882518,
+     "median_gap": 85.07852404025076
+    },
+    "marathon": {
+     "mean_gap": -1.6862291358252124,
+     "median_gap": -0.46525552688505556
+    },
+    "big": {
+     "mean_gap": 31.660496687280638,
+     "median_gap": 31.592209740392097
+    }
+   },
+   "score": 37.66328138009354
+  },
+  {
+   "settings": {
+    "elite": 50,
+    "contest_size": 3,
+    "crossover_rate": 1.0,
+    "mutation_rate": 1.0
+   },
+   "label": "elite 50, contest 3, cross 1, mutate 1",
+   "events": {
+    "sprint": {
+     "mean_gap": 76.22395303635706,
+     "median_gap": 76.90049535820404
+    },
+    "marathon": {
+     "mean_gap": 2.2002671625448036,
+     "median_gap": 2.038187496322247
+    },
+    "big": {
+     "mean_gap": 78.26083362791766,
+     "median_gap": 79.22211202485667
+    }
+   },
+   "score": 52.22835127560651
+  },
+  {
+   "settings": {
+    "elite": 50,
+    "contest_size": 2,
+    "crossover_rate": 0.5,
+    "mutation_rate": 1.0
+   },
+   "label": "elite 50, contest 2, cross 0.5, mutate 1",
+   "events": {
+    "sprint": {
+     "mean_gap": 113.72032782128242,
+     "median_gap": 115.08870821986886
+    },
+    "marathon": {
+     "mean_gap": 14.102860016792619,
+     "median_gap": 14.02295403438012
+    },
+    "big": {
+     "mean_gap": 85.78327631606759,
+     "median_gap": 86.21657293507151
+    }
+   },
+   "score": 71.20215471804754
+  },
+  {
+   "settings": {
+    "elite": 0,
+    "contest_size": 5,
+    "crossover_rate": 0.9,
+    "mutation_rate": 1.0
+   },
+   "label": "elite 0, contest 5, cross 0.9, mutate 1",
+   "events": {
+    "sprint": {
+     "mean_gap": 76.23096624706457,
+     "median_gap": 72.82865752248135
+    },
+    "marathon": {
+     "mean_gap": 23.444469081823733,
+     "median_gap": 18.010582768392325
+    },
+    "big": {
+     "mean_gap": 128.27503783820572,
+     "median_gap": 131.1114605326189
+    }
+   },
+   "score": 75.98349105569801
+  },
+  {
+   "settings": {
+    "elite": 2,
+    "contest_size": 3,
+    "crossover_rate": 0.7,
+    "mutation_rate": 1.0
+   },
+   "label": "elite 2, contest 3, cross 0.7, mutate 1",
+   "events": {
+    "sprint": {
+     "mean_gap": 104.45247393176902,
+     "median_gap": 107.58425129040161
+    },
+    "marathon": {
+     "mean_gap": 52.33464295635041,
+     "median_gap": 53.02283764560506
+    },
+    "big": {
+     "mean_gap": 168.90901729832441,
+     "median_gap": 164.75136139828737
+    }
+   },
+   "score": 108.56537806214794
+  },
+  {
+   "settings": {
+    "elite": 0,
+    "contest_size": 2,
+    "crossover_rate": 0.7,
+    "mutation_rate": 0.6
+   },
+   "label": "elite 0, contest 2, cross 0.7, mutate 0.6",
+   "events": {
+    "sprint": {
+     "mean_gap": 122.8339868869547,
+     "median_gap": 125.45906932563963
+    },
+    "marathon": {
+     "mean_gap": 88.62626410318269,
+     "median_gap": 90.35895433095641
+    },
+    "big": {
+     "mean_gap": 220.01943318350888,
+     "median_gap": 217.85785268272224
+    }
+   },
+   "score": 143.82656139121542
+  }
+ ],
+ "final": [
+  {
+   "settings": {
+    "elite": 2,
+    "contest_size": 7,
+    "crossover_rate": 1.0,
+    "mutation_rate": 0.1
+   },
+   "label": "elite 2, contest 7, cross 1, mutate 0.1",
+   "events": {
+    "sprint": {
+     "mean_gap": 5.74566639500202,
+     "median_gap": 5.894745930875223
+    },
+    "marathon": {
+     "mean_gap": -1.63498851873574,
+     "median_gap": -2.263207817916707
+    },
+    "big": {
+     "mean_gap": 3.196867757941,
+     "median_gap": 2.546577808321826
+    }
+   },
+   "score": 2.43584854473576
+  },
+  {
+   "settings": {
+    "elite": 100,
+    "contest_size": 7,
+    "crossover_rate": 0.9,
+    "mutation_rate": 0.6
+   },
+   "label": "elite 100, contest 7, cross 0.9, mutate 0.6",
+   "events": {
+    "sprint": {
+     "mean_gap": 10.796609062394657,
+     "median_gap": 9.186222232562248
+    },
+    "marathon": {
+     "mean_gap": 0.7349800755113206,
+     "median_gap": 1.499165376536904
+    },
+    "big": {
+     "mean_gap": 3.7152302548937555,
+     "median_gap": 4.019305890704505
+    }
+   },
+   "score": 5.0822731309332445
+  },
+  {
+   "settings": {
+    "elite": 100,
+    "contest_size": 5,
+    "crossover_rate": 1.0,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 100, contest 5, cross 1, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 12.350370547137633,
+     "median_gap": 10.903602575418958
+    },
+    "marathon": {
+     "mean_gap": -0.06376010632053175,
+     "median_gap": -0.5233927973884389
+    },
+    "big": {
+     "mean_gap": 3.5994028787799315,
+     "median_gap": 3.4536445950075434
+    }
+   },
+   "score": 5.295337773199011
+  },
+  {
+   "settings": {
+    "elite": 50,
+    "contest_size": 5,
+    "crossover_rate": 1.0,
+    "mutation_rate": 0.3
+   },
+   "label": "elite 50, contest 5, cross 1, mutate 0.3",
+   "events": {
+    "sprint": {
+     "mean_gap": 17.23037150427594,
+     "median_gap": 16.382351818228756
+    },
+    "marathon": {
+     "mean_gap": -0.9009998326245378,
+     "median_gap": -0.545939725366501
+    },
+    "big": {
+     "mean_gap": 4.259740185479725,
+     "median_gap": 5.501917256708444
+    }
+   },
+   "score": 6.863037285710376
+  },
+  {
+   "settings": {
+    "elite": 2,
+    "contest_size": 7,
+    "crossover_rate": 1.0,
+    "mutation_rate": 1.0
+   },
+   "label": "elite 2, contest 7, cross 1, mutate 1",
+   "events": {
+    "sprint": {
+     "mean_gap": 64.65221667438043,
+     "median_gap": 66.62612232541456
+    },
+    "marathon": {
+     "mean_gap": -0.42847043081947145,
+     "median_gap": -0.19273873026766086
+    },
+    "big": {
+     "mean_gap": 27.29066163920354,
+     "median_gap": 26.719807272210424
+    }
+   },
+   "score": 30.504802627588166
+  }
+ ],
+ "winner": {
+  "population": 1000,
+  "crossover": "edge_crossover",
+  "elite": 2,
+  "contest_size": 7,
+  "crossover_rate": 1.0,
+  "mutation_rate": 0.1
+ },
+ "minutes": 84,
+ "winner_vs_reference": {
+  "sprint": {
+   "maps_won": {
+    "a": 20,
+    "b": 0,
+    "tied": 0
+   },
+   "p_value": 1.9073486328125e-06,
+   "winner": "a"
+  },
+  "marathon": {
+   "maps_won": {
+    "a": 14,
+    "b": 6,
+    "tied": 0
+   },
+   "p_value": 0.11531829833984375,
+   "winner": null
+  },
+  "big": {
+   "maps_won": {
+    "a": 20,
+    "b": 0,
+    "tied": 0
+   },
+   "p_value": 1.9073486328125e-06,
+   "winner": "a"
+  }
+ }
+}
