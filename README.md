@@ -24,7 +24,7 @@ Python 3.10+, no other dependencies.
 python -m evosoc world 7                 # a training map and its hardship
 python -m evosoc contestants             # list contestants, write data/contestants/
 python -m evosoc check <id>              # automatic fair-play checks
-python -m evosoc train <id> --seeds 1-21 # training maps (seeds below 1,000,000)
+python -m evosoc train <id> --seeds 1-21 [--hardship drought]   # training (seeds < 1,000,000)
 python -m evosoc hardships               # the library of ways the world ends
 python -m evosoc match <N> <a> <b> --hardship <name>   # match N (the House)
 python site/build.py                     # the site, into _site/

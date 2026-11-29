@@ -125,8 +125,9 @@ def check(cid: str, seeds=(11, 12)) -> list[str]:
     return problems
 
 
-def train(cid: str, seeds, workers=None) -> list[dict]:
-    return run_many([(cid, s, None, 0) for s in seeds], workers)
+def train(cid: str, seeds, workers=None, hardship: str | None = None) -> list[dict]:
+    """Training maps: one named hardship, or (None) any one from the library per map."""
+    return run_many([(cid, s, hardship, 0) for s in seeds], workers)
 
 
 def score_maps(a: list[dict], b: list[dict]) -> dict:

@@ -2,7 +2,8 @@
 
     python -m evosoc contestants                 list contestants, write data/contestants/
     python -m evosoc check <id>                  the referee's automatic checks
-    python -m evosoc train <id> [--seeds 1-21]   run on training seeds (< 1,000,000)
+    python -m evosoc train <id> [--seeds 1-21] [--hardship <name>]
+                                                 run on training seeds (< 1,000,000)
     python -m evosoc match <N> <a> <b> --hardship <name>
                                                  run match N, write data/matches/NNN.json
     python -m evosoc hardships                   the House's library of hardships
@@ -41,6 +42,7 @@ def main(argv=None) -> int:
     t = sub.add_parser("train")
     t.add_argument("id")
     t.add_argument("--seeds", default="1-21")
+    t.add_argument("--hardship")
     t.add_argument("--workers", type=int)
     m = sub.add_parser("match")
     m.add_argument("number", type=int)
@@ -64,7 +66,7 @@ def main(argv=None) -> int:
         print("PASS" if not problems else f"{len(problems)} problem(s)")
         return 1 if problems else 0
     elif args.cmd == "train":
-        for r in referee.train(args.id, seed_range(args.seeds), args.workers):
+        for r in referee.train(args.id, seed_range(args.seeds), args.workers, args.hardship):
             if r["ok"]:
                 print(r["seed"], r["hardship"]["name"], "survived", r["survived"], r["summary"])
             else:
