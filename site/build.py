@@ -68,8 +68,9 @@ def contestant_card(c: dict, stage: bool = False) -> str:
     )
 
 
-def match_card(m: dict) -> str:
-    names = m["contestants"]
+def match_card(m: dict, display: dict[str, str] | None = None) -> str:
+    display = display or {}
+    names = {role: display.get(cid, cid) for role, cid in m["contestants"].items()}
     winner = m.get("winner")
     if winner:
         loser = "b" if winner == "a" else "a"
@@ -162,13 +163,14 @@ def render(data: Path) -> str:
     tuning = json.loads(tunings[-1].read_text()) if tunings else None
     matches = sorted(load_dir(data / "matches"), key=lambda m: m["match"], reverse=True)
     teams = {c["id"]: c.get("team", "neutral") for c in contestants}
+    display = {c["id"]: f'{c["name"]} v{c["version"]}' for c in load_dir(data / "contestants")}
     total = score(matches, teams)
     entrants = [c for c in contestants if c.get("team") in ("centralizers", "decentralizers")]
 
     if matches:
         latest = matches[0]
-        stage = (f'<p class="kicker">Last time on evosoc</p>{match_card(latest)}')
-        history = "\n".join(match_card(m) for m in matches)
+        stage = (f'<p class="kicker">Last time on evosoc</p>{match_card(latest, display)}')
+        history = "\n".join(match_card(m, display) for m in matches)
         ticker = [f"Match {latest['match']}: {latest.get('score', '')}",
                   f"{TEAMS['centralizers']} {total['centralizers']}, {TEAMS['decentralizers']} {total['decentralizers']}",
                   "The losers are back in the lab", "Stick around"]
