@@ -34,9 +34,9 @@ class ComputeLimit(Exception):
 
 class Creature:
     __slots__ = ("id", "x", "y", "sugar", "age", "vision", "metabolism", "max_age",
-                 "signal", "me", "born", "alive")
+                 "signal", "me", "born", "alive", "parents", "will")
 
-    def __init__(self, cid, x, y, sugar, vision, metabolism, max_age, me, born):
+    def __init__(self, cid, x, y, sugar, vision, metabolism, max_age, me, born, parents=()):
         self.id = cid
         self.x = x
         self.y = y
@@ -49,6 +49,8 @@ class Creature:
         self.me = me
         self.born = born
         self.alive = True
+        self.parents = parents
+        self.will = None
 
 
 @dataclass
@@ -165,9 +167,11 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
         for k, (dx, dy) in DIRS.items():
             o = grid[((y + dy) % SIZE) * SIZE + (x + dx) % SIZE]
             if o is not None:
-                nb[k] = Neighbour(o.sugar, o.age, o.vision, o.metabolism, fertile(o), o.signal)
+                nb[k] = Neighbour(o.sugar, o.age, o.vision, o.metabolism, fertile(o), o.signal,
+                                  o.id, o.parents)
         return View(t, x, y, c.sugar, c.age, c.vision, c.metabolism, c.metabolism + extra,
-                    c.max_age, fertile(c), c.signal, tuple(seen), nb, dice.random())
+                    c.max_age, fertile(c), c.signal, tuple(seen), nb, dice.random(),
+                    c.id, c.parents, c.will)
 
     def neighbour_of(c: Creature, direction) -> Creature | None:
         if direction not in DIRS:
@@ -287,7 +291,8 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                     genome[name_] = min(spec.hi, max(spec.lo, v))
                 me = Me(genome, {})
             child = Creature(next_id, k % SIZE, k // SIZE, ep + eq, pick(p.vision, q.vision),
-                             pick(p.metabolism, q.metabolism), pick(p.max_age, q.max_age), me, t)
+                             pick(p.metabolism, q.metabolism), pick(p.max_age, q.max_age), me, t,
+                             (p.id, q.id))
             next_id += 1
             creatures.append(child)
             grid[k] = child
@@ -302,10 +307,16 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
             for c, g in asks:
                 c.sugar += g * share
             treasury = max(0.0, treasury - total * share)
-        # signals
+        # signals and wills
         for c, a in zip(living, acts):
-            if a is not None and a.signal is not None:
+            if a is None:
+                continue
+            if a.signal is not None:
                 c.signal = min(1.0, max(0.0, _num(a.signal, "signal")))
+            if a.will is not None:
+                if isinstance(a.will, bool) or not isinstance(a.will, int):
+                    raise DomainError(f"a will names a creature id (an int), got {a.will!r}")
+                c.will = None if a.will < 0 else a.will
 
         # 4. Move phase: one at a time in random order; each looks again first.
         physics.shuffle(living)
@@ -332,6 +343,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
 
         # 5. Eat, age, die.
         starved = old = hungry = 0
+        estates = []
         for c in creatures:
             if not c.alive:
                 continue
@@ -348,7 +360,14 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                     starved += 1
                 else:
                     old += 1
+                    if c.will is not None and c.sugar > 0:
+                        estates.append((c.will, c.sugar))
         creatures = [c for c in creatures if c.alive]
+        if estates:  # what the old leave behind goes to their heir, if the heir is alive
+            by_id = {c.id: c for c in creatures}
+            for heir, amount in estates:
+                if heir in by_id:
+                    by_id[heir].sugar += amount
 
         # 6. The land regrows, as harsh as the hardship allows.
         g = hardship.growth(t + 1)

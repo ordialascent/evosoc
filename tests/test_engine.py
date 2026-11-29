@@ -7,7 +7,8 @@ from evosoc.engine import DomainError, run
 from evosoc import hardships
 from evosoc.world import FIRST_CREATURES, MAX_TICKS, SIZE, make_world
 
-from .examples import LearningMind, PlainGovernment, PlainMind, TaxingGovernment
+from . import examples
+from .examples import Forage, LearningMind, PlainGovernment, PlainMind, TaxingGovernment
 
 SHORT = 150
 
@@ -127,3 +128,30 @@ def test_government_sees_every_member():
 
     run(make_world(1), Watcher, max_ticks=3)
     assert seen[0] == FIRST_CREATURES
+
+
+def test_ids_parents_and_wills():
+    seen = {}
+
+    class Registrar(Government):
+        def legislate(self, census):
+            seen[census.tick] = [(r.id, r.parents) for r in census.reports]
+            return Forage() if census.tick == 0 else None
+
+    run(make_world(3), Registrar, max_ticks=SHORT)
+    first = seen[0]
+    assert sorted(i for i, _ in first) == list(range(FIRST_CREATURES))
+    assert all(p == () for _, p in first)
+    children = [(i, p) for i, p in seen[SHORT - 1] if p]
+    assert children and all(len(p) == 2 and max(p) < i for i, p in children)
+
+    # leaving sugar to an heir keeps it in the nation
+    w = make_world(3)
+    plain = run(w, examples.PlainGovernment, max_ticks=SHORT)
+    heirs = run(w, examples.Heirs, max_ticks=SHORT)
+    assert sum(heirs.series["mean_sugar"]) != sum(plain.series["mean_sugar"])
+
+
+def test_a_will_names_an_id():
+    with pytest.raises(DomainError, match="will"):
+        run(make_world(1), _bad_mind(social=lambda me, v: Act(will="my son")), max_ticks=5)

@@ -70,3 +70,16 @@ class LearningMind(PlainMind):
             me.genome["threshold"] += 1.0
             me.memory["hungry"] = me.memory.get("hungry", 0) + 1
         return view.best_cell()
+
+
+class Heirs(PlainGovernment):
+    """Everyone leaves its sugar to the creature with the next id."""
+
+    class Rule(Forage):
+        def social(self, view):
+            a = super().social(view) or Act()
+            a.will = view.id + 1
+            return a
+
+    def legislate(self, census):
+        return self.Rule() if census.tick == 0 else None

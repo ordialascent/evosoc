@@ -12,20 +12,23 @@ DIRS = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
 
 
 class Neighbour:
-    """A creature on a neighbouring cell, as anyone can see it."""
+    """A creature on a neighbouring cell, as anyone can see it: its body, its state,
+    its id (unique for life) and its parents' ids (empty for the first creatures)."""
 
-    __slots__ = ("sugar", "age", "vision", "metabolism", "fertile", "signal")
+    __slots__ = ("sugar", "age", "vision", "metabolism", "fertile", "signal", "id", "parents")
 
-    def __init__(self, sugar, age, vision, metabolism, fertile, signal):
+    def __init__(self, sugar, age, vision, metabolism, fertile, signal, id=0, parents=()):
         self.sugar = sugar
         self.age = age
         self.vision = vision
         self.metabolism = metabolism
         self.fertile = fertile
         self.signal = signal
+        self.id = id
+        self.parents = parents
 
     def __repr__(self):
-        return (f"Neighbour(sugar={self.sugar:.2f}, age={self.age}, vision={self.vision}, "
+        return (f"Neighbour(id={self.id}, sugar={self.sugar:.2f}, age={self.age}, vision={self.vision}, "
                 f"metabolism={self.metabolism}, fertile={self.fertile}, signal={self.signal:.2f})")
 
 
@@ -38,13 +41,16 @@ class View:
     hunger: the sugar the creature burns this tick (its metabolism plus any
         hardship), so it knows what it needs.
     dice: a fresh random number in [0, 1), the only source of chance a team may use.
+    id, parents: the creature's own id and its parents' ids.
+    will: the id of the creature that inherits its sugar if it dies of old age (or None).
     """
 
     __slots__ = ("tick", "x", "y", "sugar", "age", "vision", "metabolism", "hunger",
-                 "max_age", "fertile", "signal", "cells", "neighbours", "dice")
+                 "max_age", "fertile", "signal", "cells", "neighbours", "dice",
+                 "id", "parents", "will")
 
     def __init__(self, tick, x, y, sugar, age, vision, metabolism, hunger, max_age, fertile,
-                 signal, cells, neighbours, dice):
+                 signal, cells, neighbours, dice, id=0, parents=(), will=None):
         self.tick = tick
         self.x = x
         self.y = y
@@ -59,6 +65,9 @@ class View:
         self.cells = cells
         self.neighbours = neighbours
         self.dice = dice
+        self.id = id
+        self.parents = parents
+        self.will = will
 
     def best_cell(self):
         """The visible free cell with the most sugar, nearest first on ties (Sugarscape's rule M)."""
@@ -79,12 +88,15 @@ class Act:
     endow: sugar this creature gives the child.
     give, amount: direction of a neighbour and sugar to give it.
     signal: a number in [0, 1] its neighbours see from now on.
+    will: id of the creature that inherits this one's sugar if it dies of old age
+        (any living creature, anywhere); -1 revokes the will. It stays until changed.
     tax, grant: sugar paid to / asked from the treasury. Laws only.
     """
 
-    __slots__ = ("mate", "endow", "give", "amount", "signal", "tax", "grant")
+    __slots__ = ("mate", "endow", "give", "amount", "signal", "tax", "grant", "will")
 
-    def __init__(self, mate=None, endow=0.0, give=None, amount=0.0, signal=None, tax=0.0, grant=0.0):
+    def __init__(self, mate=None, endow=0.0, give=None, amount=0.0, signal=None, tax=0.0, grant=0.0,
+                 will=None):
         self.mate = mate
         self.endow = endow
         self.give = give
@@ -92,6 +104,7 @@ class Act:
         self.signal = signal
         self.tax = tax
         self.grant = grant
+        self.will = will
 
 
 @dataclass(frozen=True)

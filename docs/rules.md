@@ -18,7 +18,8 @@ The world is a Sugarscape (Epstein & Axtell, *Growing Artificial Societies*, 199
   - *max age* 60–100 ticks.
 
   It starts with 5–25 sugar and age 0.
-- **Death.** A creature dies when its sugar falls below zero (starved) or its age passes its max age (old age). Its sugar is lost.
+- **Identity.** Every creature has an id, unique for life, and knows its parents' ids (the first creatures have none). Its neighbours see both.
+- **Death.** A creature dies when its sugar falls below zero (starved) or its age passes its max age (old age). A creature that dies of old age leaves its sugar to the heir named in its **will** (any living creature, anywhere), if the heir is alive; otherwise the sugar is lost. A starved creature leaves nothing.
 - **Children.** Two neighbouring creatures (sharing an edge) can have a child if both ask for it in the same tick, both are fertile (age 12–50) and there is a free cell next to one of them. Each parent gives the child as much sugar as it chooses (up to all it has); that is the child's starting sugar. The child is placed on a random free cell next to a parent. Each body trait comes from one parent, chosen at random. A creature has at most one child per tick.
 
 ## 2. A tick
@@ -27,7 +28,7 @@ Every tick runs in this order:
 
 1. **Look.** Every living creature gets its *view* (section 4).
 2. **Legislate** (Control Room only). The government receives the census and may pass a new law.
-3. **Social phase.** Every creature decides on the same snapshot: whom to have a child with and how much to give it, whether to give sugar to a neighbour, what signal to show. Then the House carries it out: taxes, gifts (in random order), children (pairs in random order), grants, signals.
+3. **Social phase.** Every creature decides on the same snapshot: whom to have a child with and how much to give it, whether to give sugar to a neighbour, what signal to show, whom to name in its will. Then the House carries it out: taxes, gifts (in random order), children (pairs in random order), grants, signals and wills.
 4. **Move phase.** One creature at a time, in random order, looks again and then moves to any free cell it can see, or stays. It collects all the sugar on the cell where it ends up. Creatures born this tick don't move yet.
 5. **Eat, age, die.** Every creature burns its metabolism (plus any hardship), ages by one tick and dies if it starved or is too old.
 6. **Regrow** under the hardship.
@@ -56,9 +57,9 @@ The library at the start of season 1:
 A creature's **view** holds:
 
 - the tick and its own position;
-- its own sugar, age, body, hunger this tick (metabolism plus hardship), whether it is fertile, and its signal;
+- its own id, its parents' ids, sugar, age, body, hunger this tick (metabolism plus hardship), whether it is fertile, its signal and its will;
 - every cell it can see (its own, then along the four directions up to its vision): the sugar on it and whether it is occupied;
-- for each occupied neighbouring cell: that creature's sugar, age, vision, metabolism, fertility and signal;
+- for each occupied neighbouring cell: that creature's id, parents' ids, sugar, age, vision, metabolism, fertility and signal;
 - one random number, *dice*, in [0, 1).
 
 Nothing else. In particular, nobody sees capacities, the hardship, or the creatures beyond its view, except through what it sees.
@@ -76,7 +77,7 @@ Both teams use the same verbs. They differ in **who decides**.
 | Inheritance | Bodies only. | Bodies and genes. A child's genes come one by one from either parent, then the House adds a small copying error (see below). Its memory starts empty. |
 | Money | The law may **tax** a member (sugar to the treasury) and **grant** from the treasury (paid pro rata if the treasury is short). | Creatures may give sugar to neighbours. No treasury. |
 
-Both: a creature can have a child with a neighbour, give sugar to a neighbour, show a signal in [0, 1] and move.
+Both: a creature can have a child with a neighbour, give sugar to a neighbour, show a signal in [0, 1], name an heir in its will and move.
 
 **Copying error.** Each gene of a child gets random noise with a standard deviation of 1% of its range, then is clipped to the range. So no lineage stays frozen.
 
