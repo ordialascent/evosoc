@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,12 +19,6 @@
 <p class="tagline">The game show where algorithms fight over who gets to call the shots.</p>
 </header>
 
-<details class="intro">
-<summary class="spiel">Here's how it works</summary>
-<p>Two teams of little programs get dropped into a country they've never seen and have to find the shortest road trip through every city. There's no map. All they can do is try a route and ask how long it was, and every time they ask, it comes out of their budget.</p>
-<p>On one side, <strong class="c">{{team_c}}</strong>, where a small group calls the shots for everybody. On the other, <strong class="d">{{team_d}}</strong>, where everybody calls their own. Both teams get the exact same cities, the exact same budget and the exact same dice rolls.</p>
-<p>Shorter trips win the match. The losing team goes back, changes one thing, and comes back to challenge the champ. Then we do it again.</p>
-</details>
 
 <section class="scoreboard" aria-label="Running score">
 <div class="side c"><span class="label">{{team_c}}</span><span class="num">{{score_c}}</span></div>
@@ -33,6 +27,18 @@
 </section>
 
 <div class="ticker" aria-hidden="true"><div class="track">{{ticker}}</div></div>
+
+<details class="intro">
+<summary class="spiel">Here's how it works</summary>
+<p>Two teams of little programs get dropped into a country they've never seen and have to find the shortest road trip through every city. There's no map. All they can do is try a route and ask how long it was, and every time they ask, it comes out of their budget.</p>
+<p>On one side, <strong class="c">{{team_c}}</strong>, where a small group calls the shots for everybody. On the other, <strong class="d">{{team_d}}</strong>, where everybody calls their own. Both teams get the exact same cities, the exact same budget and the exact same dice rolls.</p>
+<p>Shorter trips win the match. The losing team goes back, changes one thing, and comes back to challenge the champ. Then we do it again.</p>
+</details>
+
+<section class="meet" aria-label="Meet the teams">
+<h2 class="spiel">Meet the teams</h2>
+{{teams}}
+</section>
 
 <main>
 <section class="stage">
@@ -55,5 +61,21 @@
 <footer>
 <p>evosoc is a real competition. Every match can be replayed move for move from its seed, and the full rules are <a href="https://github.com/ordialascent/evosoc/blob/main/docs/rules.md">right here</a>. No cities were harmed.</p>
 </footer>
+<script>
+document.documentElement.classList.remove("no-js");
+document.querySelectorAll(".team-pick").forEach(function (pick) {
+  pick.addEventListener("click", function () {
+    var open = pick.getAttribute("aria-expanded") === "true";
+    document.querySelectorAll(".team-pick").forEach(function (other) {
+      other.setAttribute("aria-expanded", "false");
+      document.getElementById(other.getAttribute("aria-controls")).hidden = true;
+    });
+    if (!open) {
+      pick.setAttribute("aria-expanded", "true");
+      document.getElementById(pick.getAttribute("aria-controls")).hidden = false;
+    }
+  });
+});
+</script>
 </body>
 </html>

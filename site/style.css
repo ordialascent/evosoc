@@ -72,6 +72,30 @@ details[open] > .spiel::before { content: "▾ "; }
 strong.c { color: var(--c); }
 strong.d { color: var(--d); }
 
+.meet { max-width: 38rem; margin: 0 auto; }
+.meet .spiel { cursor: default; }
+.meet .spiel::before { content: none; }
+.meet .spiel:hover { text-decoration: none; }
+.team-picks { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.team-pick {
+  font: 400 clamp(1.2rem, 4.5vw, 1.6rem)/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase;
+  padding: .8rem .5rem; background: var(--bg2); color: var(--ink);
+  border: 2px solid var(--line); border-radius: 8px; cursor: pointer;
+}
+.team-pick.centralizers { border-color: var(--c); color: var(--c); }
+.team-pick.decentralizers { border-color: var(--d); color: var(--d); }
+.team-pick[aria-expanded="true"].centralizers { background: var(--c); color: var(--bg); }
+.team-pick[aria-expanded="true"].decentralizers { background: var(--d); color: var(--bg); }
+.team-pick:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.team-panel { margin-top: .75rem; padding: 1rem 1.2rem; background: var(--bg2); border: 1px solid var(--line); border-top: 5px solid; border-radius: 8px; }
+.team-panel.centralizers { border-top-color: var(--c); }
+.team-panel.decentralizers { border-top-color: var(--d); }
+.team-panel p { margin: 0 0 .7rem; }
+.motto { font: 400 1.5rem/1.2 var(--display); letter-spacing: .02em; margin-bottom: 0 !important; }
+.team-panel.centralizers .motto { color: var(--c); }
+.team-panel.decentralizers .motto { color: var(--d); }
+.no-js .team-panel { display: block; }
+
 .scoreboard {
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   gap: .5rem; margin: 2rem 0 0;
@@ -116,6 +140,8 @@ h2.section {
 .team { font: 700 .72rem var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
 .ver { color: var(--muted); font-size: 1rem; }
 .cry { font-style: italic; color: var(--gold); }
+.card.centralizers .cry { color: var(--c); }
+.card.decentralizers .cry { color: var(--d); }
 .winner { font: 400 2rem/1.1 var(--display); color: var(--gold); }
 .loser { color: var(--muted); font-size: .9rem; }
 .takeaway { margin-top: .6rem !important; }

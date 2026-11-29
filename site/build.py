@@ -21,6 +21,23 @@ TEAMS = {
     "decentralizers": "The Free Agents",
     "neutral": "The House",
 }
+# "Meet the teams": who each team is, in the host's words, and the line they live by.
+TEAM_INFO = {
+    "centralizers": {
+        "intro": ("The Control Room puts a small board in charge. The board reads every result, "
+                  "looks at the whole country at once and tells everybody else what to do: who stays, "
+                  "who pairs up with whom, where the budget goes. They believe a society does best "
+                  "when somebody can see the big picture and plan for it."),
+        "quote": "If you can see everything, you can plan everything.",
+    },
+    "decentralizers": {
+        "intro": ("The Free Agents don't have a boss. Every member picks its own partner, makes its "
+                  "own moves and keeps what it earns, going only on what it runs into and what the "
+                  "public numbers say. They believe a society does best when nobody has to wait "
+                  "for permission."),
+        "quote": "Nobody knows enough to run everybody. So nobody does.",
+    },
+}
 TICKER_IDLE = [
     "Round 0 is underway",
     "The Baseline is warming up",
@@ -68,8 +85,9 @@ def contestant_card(c: dict, stage: bool = False) -> str:
     )
 
 
-def match_card(m: dict) -> str:
-    names = m["contestants"]
+def match_card(m: dict, display: dict[str, str] | None = None) -> str:
+    display = display or {}
+    names = {role: display.get(cid, cid) for role, cid in m["contestants"].items()}
     winner = m.get("winner")
     if winner:
         loser = "b" if winner == "a" else "a"
@@ -83,6 +101,20 @@ def match_card(m: dict) -> str:
         f'<p class="team">Match {esc(m["match"])} · {esc(m.get("score", ""))}</p>'
         f'{result}{takeaway}</article>'
     )
+
+
+def meet_the_teams() -> str:
+    """Two team buttons and one box: click a team to open it, the other to swap, again to close."""
+    buttons, panels = [], []
+    for team, info in TEAM_INFO.items():
+        buttons.append(
+            f'<button type="button" class="team-pick {team}" aria-expanded="false" '
+            f'aria-controls="team-{team}">{esc(TEAMS[team])}</button>')
+        panels.append(
+            f'<div class="team-panel {team}" id="team-{team}" hidden>'
+            f'<p>{esc(info["intro"])}</p>'
+            f'<p class="motto">“{esc(info["quote"])}”</p></div>')
+    return f'<div class="team-picks">{"".join(buttons)}</div>{"".join(panels)}'
 
 
 def score(matches: list[dict], teams: dict[str, str]) -> dict[str, int]:
@@ -162,16 +194,18 @@ def render(data: Path) -> str:
     tuning = json.loads(tunings[-1].read_text()) if tunings else None
     matches = sorted(load_dir(data / "matches"), key=lambda m: m["match"], reverse=True)
     teams = {c["id"]: c.get("team", "neutral") for c in contestants}
+    display = {c["id"]: f'{c["name"]} v{c["version"]}' for c in load_dir(data / "contestants")}
     total = score(matches, teams)
     entrants = [c for c in contestants if c.get("team") in ("centralizers", "decentralizers")]
 
     if matches:
         latest = matches[0]
-        stage = (f'<p class="kicker">Last time on evosoc</p>{match_card(latest)}')
-        history = "\n".join(match_card(m) for m in matches)
+        stage = (f'<p class="kicker">Last time on evosoc</p>{match_card(latest, display)}')
+        history = "\n".join(match_card(m, display) for m in matches)
         ticker = [f"Match {latest['match']}: {latest.get('score', '')}",
                   f"{TEAMS['centralizers']} {total['centralizers']}, {TEAMS['decentralizers']} {total['decentralizers']}",
-                  "The losers are back in the lab", "Stick around"]
+                  "The losers are back in the lab" if latest.get("winner") else "Both teams are back in the lab",
+                  "Stick around"]
     elif entrants:
         stage = challengers(entrants)
         history = '<p class="empty">No matches yet. The first one is close.</p>'
@@ -200,6 +234,7 @@ def render(data: Path) -> str:
         "score_c": str(total["centralizers"]),
         "score_d": str(total["decentralizers"]),
         "ticker": ticker_html,
+        "teams": meet_the_teams(),
         "contestants": "\n".join(contestant_card(c) for c in contestants),
         "matches": history,
     }.items():

@@ -13,12 +13,11 @@ def test_builds_from_repo_data(tmp_path):
     page = (tmp_path / "out" / "index.html").read_text()
     assert "<h1>evosoc</h1>" in page and "Round 0" in page
     assert 'id="baseline_v2"' in page and 'id="baseline_v1"' not in page
-    # A team has entered: the stage shows the challenger, not Round 0's Baseline.
-    assert "New challenger!" in page and "Meet the Baseline" not in page
     assert 'id="registrar_v1"' in page and "The Control Room" in page
-    # Both teams have entered: both challengers are on stage.
     assert 'id="open_ledger_v1"' in page and "The Free Agents" in page
-    assert "Both teams have entered" in page
+    # Match 1 is played: the stage shows its result, with contestant names.
+    assert "Last time on evosoc" in page and 'id="match-1"' in page
+    assert "Registrar v1" in page and "Open Ledger v1" in page and "Both teams are back in the lab" in page
     assert "{{" not in page
     assert (tmp_path / "out" / "style.css").exists()
 
@@ -38,4 +37,18 @@ def test_escapes_and_lists_matches(tmp_path):
     site_build.build(data, tmp_path / "out")
     page = (tmp_path / "out" / "index.html").read_text()
     assert "&lt;X&gt;" in page and "a &amp; b" in page
-    assert 'id="match-1"' in page and "x_v1 wins" in page and ">1</span>" in page
+    assert 'id="match-1"' in page and "&lt;X&gt; v1 wins" in page and "over Y v1" in page and ">1</span>" in page
+
+
+def test_page_order_and_meet_the_teams(tmp_path):
+    site_build.build(ROOT / "data", tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    # Title, score and banner first, then the primer, then the teams, then the rest.
+    order = ["<h1>evosoc</h1>", 'class="scoreboard"', 'class="ticker"',
+             "Here's how it works", "Meet the teams", 'class="stage"']
+    positions = [page.index(marker) for marker in order]
+    assert positions == sorted(positions)
+    for team in ("centralizers", "decentralizers"):
+        assert f'aria-controls="team-{team}"' in page
+        assert f'id="team-{team}" hidden' in page
+        assert site_build.esc(site_build.TEAM_INFO[team]["quote"]) in page
