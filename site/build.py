@@ -55,12 +55,6 @@ TICKER_ENTRANTS = [
     "Last nation standing wins",
     "Stick around",
 ]
-HARDSHIP = {
-    "fading_growth": "the sugar stopped growing back",
-    "shrinking_land": "the land shrank",
-    "rising_hunger": "everybody got hungrier",
-    "drought": "the fields dried up one by one",
-}
 
 
 def load_dir(path: Path) -> list[dict]:
@@ -96,8 +90,8 @@ def match_card(m: dict, display: dict[str, str] | None = None) -> str:
     else:
         result = f'<p class="winner">Draw</p><p class="loser">{esc(names["a"])} vs {esc(names["b"])}</p>'
     how = m.get("hardship") or {}
-    twist = (f'<p class="loser">The twist: {esc(HARDSHIP.get(how.get("family"), how.get("family")))}.</p>'
-             if how else "")
+    story = how.get("story") or how.get("name")
+    twist = f'<p class="loser">The twist: {esc(story)}.</p>' if story else ""
     takeaway = f'<p class="takeaway">{esc(m["takeaway"])}</p>' if m.get("takeaway") else ""
     return (
         f'<article class="card match" id="match-{esc(m["match"])}">'
@@ -115,8 +109,8 @@ def preview_map(seed: int = PREVIEW_SEED) -> str:
         if level:
             rects.append(f'<rect x="{i % SIZE}" y="{i // SIZE}" width="1" height="1" '
                          f'fill="{shades[int(level)]}"/>')
-    dots = "".join(f'<circle cx="{b.x + .5}" cy="{b.y + .5}" r=".38" fill="{"#ff6b2c" if k % 2 else "#1fd1b9"}"/>'
-                   for k, b in enumerate(world.creatures[:60]))
+    dots = "".join(f'<circle cx="{b.x + .5}" cy="{b.y + .5}" r=".38" fill="#f4efe6"/>'
+                   for b in world.creatures)
     return (f'<svg class="map" viewBox="0 0 {SIZE} {SIZE}" role="img" '
             f'aria-label="A sugar map: bright yellow cells hold the most sugar">'
             f'<rect width="{SIZE}" height="{SIZE}" fill="#0b0a12"/>{"".join(rects)}{dots}</svg>')

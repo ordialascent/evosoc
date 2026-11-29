@@ -37,7 +37,7 @@ def test_escapes_and_lists_matches(tmp_path):
     assert "New challenger!" in page and "&lt;X&gt;" in page and "a &amp; b" in page
     (data / "matches" / "001.json").write_text(json.dumps({
         "match": 1, "contestants": {"a": "x_v1", "b": "y_v1"}, "winner": "a", "score": "12–9",
-        "hardship": {"family": "drought", "end": 900}}))
+        "hardship": {"name": "drought", "story": "the fields dried up one by one"}}))
     site_build.build(data, tmp_path / "out")
     page = (tmp_path / "out" / "index.html").read_text()
     assert 'id="match-1"' in page and "&lt;X&gt; v1 wins" in page and "over Y v1" in page

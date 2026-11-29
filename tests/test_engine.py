@@ -4,7 +4,8 @@ import pytest
 
 from evosoc.api import Act, Gene, Government, Law, Mind
 from evosoc.engine import DomainError, run
-from evosoc.world import FAMILIES, FIRST_CREATURES, SIZE, Hardship, make_world
+from evosoc import hardships
+from evosoc.world import FIRST_CREATURES, MAX_TICKS, SIZE, make_world
 
 from .examples import LearningMind, PlainGovernment, PlainMind, TaxingGovernment
 
@@ -13,22 +14,26 @@ SHORT = 150
 
 def test_world_is_a_pure_function_of_the_seed():
     a, b, c = make_world(5), make_world(5), make_world(6)
-    assert a.capacity == b.capacity and a.creatures == b.creatures and a.hardship == b.hardship
+    assert a.capacity == b.capacity and a.creatures == b.creatures and a.hardship.public() == b.hardship.public()
     assert a.capacity != c.capacity
     assert len(a.capacity) == SIZE * SIZE and len(a.creatures) == FIRST_CREATURES
     assert len({(x.x, x.y) for x in a.creatures}) == FIRST_CREATURES
     # a match draws one hardship for all its maps
-    assert make_world(7, 99).hardship == make_world(8, 99).hardship
+    assert make_world(7, 99).hardship.public() == make_world(8, 99).hardship.public()
 
 
-def test_every_hardship_family_appears_and_ends_the_world():
-    seen = {make_world(s).hardship.family for s in range(40)}
-    assert seen == set(FAMILIES)
-    for family, params in [("fading_growth", {"end": 10}), ("shrinking_land", {"end": 10}),
-                           ("drought", {"end": 10})]:
-        h = Hardship(family, params, list(range(SIZE * SIZE)))
-        assert h.growth(10) * h.capacity(10) == 0 or h.barren(10) == SIZE * SIZE
-    assert Hardship("rising_hunger", {"every": 10}).extra_hunger(35) == 3
+def test_every_hardship_in_the_library_is_played_and_ends_the_world():
+    seen = {make_world(s).hardship.name for s in range(40)}
+    assert seen == set(hardships.LIBRARY)
+    cells = SIZE * SIZE
+    base = [4.0] * cells
+    for name in hardships.LIBRARY:
+        for seed in range(5):
+            h = hardships.make(name, seed, cells)
+            t = MAX_TICKS // 2
+            caps = h.capacity(t, base) or base
+            assert h.growth(t) == 0 or max(caps) == 0 or h.extra_hunger(t) >= 5, name
+    assert make_world(5, 9, "drought").hardship.public()["name"] == "drought"
 
 
 @pytest.mark.parametrize("team", [PlainGovernment, TaxingGovernment, PlainMind, LearningMind])
@@ -42,7 +47,8 @@ def test_runs_are_repeatable(team):
 
 def test_nations_die_out_on_a_harsh_world():
     w = make_world(1)
-    w.hardship = Hardship("fading_growth", {"end": 50})
+    w.hardship = hardships.make("fading_growth", 0, SIZE * SIZE)
+    w.hardship.params["end"] = 50
     r = run(w, PlainGovernment)
     assert 50 < r.survived < 1000
     assert r.series["population"][-1] == 0

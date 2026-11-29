@@ -1,0 +1,121 @@
+"""How the world ends. The House's library of hardships.
+
+Every match has one hardship. The House picks it on match day, or invents a
+new one and adds it here in the match PR, after both contestants are final,
+so no team can know it in advance. Once played, it is public and teams can
+train on it. The map's hardship seed only fills in the details (when, where,
+how fast).
+
+A hardship must end every world: by MAX_TICKS no nation can survive it.
+To add one, subclass Hardship, set `name` and `story`, draw its details in
+setup(), override what it changes, and decorate it with @register.
+"""
+
+from __future__ import annotations
+
+import random
+
+LIBRARY: dict[str, type["Hardship"]] = {}
+
+
+def register(cls):
+    if cls.name in LIBRARY:
+        raise ValueError(f"hardship {cls.name} exists already")
+    LIBRARY[cls.name] = cls
+    return cls
+
+
+class Hardship:
+    name = ""
+    story = ""   # what viewers are told afterwards ("the fields dried up one by one")
+
+    def __init__(self, rng: random.Random, cells: int):
+        self.cells = cells
+        self.params: dict = {}
+        self.setup(rng)
+
+    def setup(self, rng: random.Random) -> None:
+        """Draw the details from the map's hardship seed into self.params."""
+
+    def growth(self, t: int) -> float:
+        """Sugar each cell regrows after tick t."""
+        return 1.0
+
+    def extra_hunger(self, t: int) -> int:
+        """Sugar every creature burns in tick t on top of its metabolism."""
+        return 0
+
+    def capacity(self, t: int, base: list[float]) -> list[float] | None:
+        """Each cell's capacity after tick t, or None for the map's own."""
+        return None
+
+    def public(self) -> dict:
+        return {"name": self.name, "story": self.story, **self.params}
+
+
+@register
+class FadingGrowth(Hardship):
+    name = "fading_growth"
+    story = "the sugar stopped growing back"
+
+    def setup(self, rng):
+        self.params["end"] = rng.randint(500, 2000)
+
+    def growth(self, t):
+        return max(0.0, 1.0 - t / self.params["end"])
+
+
+@register
+class ShrinkingLand(Hardship):
+    name = "shrinking_land"
+    story = "the land shrank"
+
+    def setup(self, rng):
+        self.params["end"] = rng.randint(500, 2000)
+
+    def capacity(self, t, base):
+        share = max(0.0, 1.0 - t / self.params["end"])
+        return [c * share for c in base]
+
+
+@register
+class RisingHunger(Hardship):
+    name = "rising_hunger"
+    story = "everybody got hungrier"
+
+    def setup(self, rng):
+        self.params["every"] = rng.randint(100, 400)
+
+    def extra_hunger(self, t):
+        return t // self.params["every"]
+
+
+@register
+class Drought(Hardship):
+    name = "drought"
+    story = "the fields dried up one by one"
+
+    def setup(self, rng):
+        self.params["end"] = rng.randint(500, 2000)
+        self.order = rng.sample(range(self.cells), self.cells)
+
+    def capacity(self, t, base):
+        dry = min(self.cells, (self.cells * t) // self.params["end"])
+        if not dry:
+            return None
+        caps = list(base)
+        for i in self.order[:dry]:
+            caps[i] = 0.0
+        return caps
+
+
+def make(name: str, seed, cells: int) -> Hardship:
+    if name not in LIBRARY:
+        raise SystemExit(f"unknown hardship {name!r}; the library has {sorted(LIBRARY)}")
+    return LIBRARY[name](random.Random(f"evosoc-hardship-{name}-{seed}"), cells)
+
+
+def for_training(seed: int, cells: int) -> Hardship:
+    """Training maps draw any hardship from the public library."""
+    name = random.Random(f"evosoc-hardship-pick-{seed}").choice(sorted(LIBRARY))
+    return make(name, seed, cells)

@@ -1,4 +1,4 @@
-"""The world: the sugar landscape, the first creatures and the hardship.
+"""The world: the sugar landscape and the first creatures (hardships: hardships.py).
 
 Everything here is drawn from the map seed alone, so both nations get the
 same map, the same first creatures and the same hardship.
@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+
+from . import hardships
+from .hardships import Hardship
 
 SIZE = 50              # the grid is SIZE x SIZE and wraps around (a torus)
 MAX_LEVEL = 4          # richest cell capacity
@@ -58,58 +61,6 @@ def first_creatures(rng: random.Random) -> list[Body]:
 
 
 @dataclass
-class Hardship:
-    """How the world gets harsher over time. One family per match, drawn by the
-    House from the match seed and revealed only in the match record.
-
-    growth(t): sugar each cell regrows per tick.
-    capacity(t): share of its capacity a cell can hold.
-    extra_hunger(t): sugar every creature burns per tick on top of its metabolism.
-    barren(t): number of cells (in a fixed random order) that have dried up for good.
-    """
-
-    family: str
-    params: dict
-    order: list[int] = field(default_factory=list, repr=False)
-
-    def growth(self, t: int) -> float:
-        if self.family == "fading_growth":
-            return max(0.0, 1.0 - t / self.params["end"])
-        return 1.0
-
-    def capacity(self, t: int) -> float:
-        if self.family == "shrinking_land":
-            return max(0.0, 1.0 - t / self.params["end"])
-        return 1.0
-
-    def extra_hunger(self, t: int) -> int:
-        if self.family == "rising_hunger":
-            return t // self.params["every"]
-        return 0
-
-    def barren(self, t: int) -> int:
-        if self.family == "drought":
-            return min(SIZE * SIZE, (SIZE * SIZE * t) // self.params["end"])
-        return 0
-
-    def public(self) -> dict:
-        return {"family": self.family, **self.params}
-
-
-FAMILIES = ("fading_growth", "shrinking_land", "rising_hunger", "drought")
-
-
-def draw_hardship(rng: random.Random) -> Hardship:
-    family = rng.choice(FAMILIES)
-    if family == "rising_hunger":
-        return Hardship(family, {"every": rng.randint(100, 400)})
-    h = Hardship(family, {"end": rng.randint(500, 2000)})
-    if family == "drought":
-        h.order = rng.sample(range(SIZE * SIZE), SIZE * SIZE)
-    return h
-
-
-@dataclass
 class World:
     seed: int
     capacity: list[float]
@@ -117,11 +68,14 @@ class World:
     hardship: Hardship
 
 
-def make_world(seed: int, hardship_seed: int | None = None) -> World:
-    """The map for a seed. The hardship comes from hardship_seed (one per match);
-    by default from the map seed itself (training)."""
+def make_world(seed: int, hardship_seed: int | None = None, hardship: str | None = None) -> World:
+    """The map for a seed. On match day the House names the hardship and the
+    match's hardship seed fills in its details; for training, both come from
+    the map seed and the hardship is any one from the public library."""
     rng = random.Random(f"evosoc-map-{seed}")
     capacity = landscape(rng)
     creatures = first_creatures(rng)
-    hrng = random.Random(f"evosoc-hardship-{seed if hardship_seed is None else hardship_seed}")
-    return World(seed, capacity, creatures, draw_hardship(hrng))
+    hseed = seed if hardship_seed is None else hardship_seed
+    h = (hardships.make(hardship, hseed, SIZE * SIZE) if hardship
+         else hardships.for_training(hseed, SIZE * SIZE))
+    return World(seed, capacity, creatures, h)

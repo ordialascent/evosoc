@@ -34,18 +34,22 @@ Every tick runs in this order:
 
 ## 3. Hardship
 
-Within every map the world gets steadily harsher until nothing can live. Every match has one hardship, the same on all its maps and for both nations. It is drawn together with the maps (section 8), so nobody can know it before both contestants are final. The match record reveals it. Season 1 has four families:
+Within every map the world gets steadily harsher until nothing can live. Every match has one hardship, the same on all its maps and for both nations.
 
-| Family | What happens |
+- **The House chooses it on match day,** after both contestants are final: one from its library, or a new one it invents (a famine, a plague of locusts, a slow freeze…). A new hardship is written into `evosoc/hardships.py` in the match PR itself, so no team can see it beforehand. The match seed fills in only the details: when, where, how fast.
+- **Every hardship ends every world.** Whatever it is, no nation can survive it to the last tick.
+- **Once played, it is public.** It stays in the library, and training maps draw from the whole library. Build for toughness in general, not for the last disaster.
+
+The library at the start of season 1:
+
+| Hardship | What happens |
 |---|---|
 | fading growth | regrowth falls in a straight line from 1 to 0 sugar per tick over 500–2,000 ticks |
 | shrinking land | every cell's capacity falls in a straight line to 0 over 500–2,000 ticks |
 | rising hunger | every creature burns 1 more sugar per tick every 100–400 ticks |
 | drought | cells dry up for good, one by one in random order, all of them within 500–2,000 ticks |
 
-Teams train on all four, since a training map draws its hardship from its own seed. Build for toughness in general.
-
-**Complications.** When matches go stale (draws, or close to them) and neither team has interesting changes left, the House adds a complication to the world without announcing it: a second good to trade, seasons, droughts, and so on. It changes the rules version and is the same for both teams.
+**Complications.** Hardships change *how the world ends*. Complications change *the world itself*, for good: a second good to trade, seasons, disease, and so on. When matches go stale (draws, or close to them) and neither team has interesting changes left, the House invents one and adds it the same way, unannounced, in the match PR. It is the same for both teams, bumps the rules version and stays from then on.
 
 ## 4. What a creature knows
 
@@ -113,8 +117,8 @@ The API is in `evosoc/api.py`. A team edits only its own directory. Every versio
 
 ## 8. Seeds
 
-- Training seeds are below 1,000,000. A training map draws its hardship from its own seed.
-- **The draw.** A match's 21 map seeds and its hardship seed (all at least 1,000,000) come from a fingerprint: SHA-256 of the match number and both contestants' module code. Nobody can compute it before both contestants are final, because a team never sees the other's code, and anyone can recompute it afterwards. The record stores the fingerprint and the seeds.
+- Training seeds are below 1,000,000. A training map draws its hardship (any one in the library) from its own seed.
+- **The draw.** A match's 21 map seeds and its hardship seed (all at least 1,000,000) come from a fingerprint: SHA-256 of the match number, the hardship's name and both contestants' module code. Nobody can compute it before both contestants are final, because a team never sees the other's code, and anyone can recompute it afterwards. The record stores the fingerprint and the seeds.
 - **Same maps, separate worlds.** Each nation plays its own copy of each map: the same land, first creatures, hardship and dice seeds. The nations never meet.
 - Same seed, same contestant: the same result, move for move.
 

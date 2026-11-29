@@ -3,7 +3,9 @@
     python -m evosoc contestants                 list contestants, write data/contestants/
     python -m evosoc check <id>                  the referee's automatic checks
     python -m evosoc train <id> [--seeds 1-21]   run on training seeds (< 1,000,000)
-    python -m evosoc match <N> <a> <b>           run match N, write data/matches/NNN.json
+    python -m evosoc match <N> <a> <b> --hardship <name>
+                                                 run match N, write data/matches/NNN.json
+    python -m evosoc hardships                   the House's library of hardships
     python -m evosoc world <seed>                show a map and its hardship
 """
 
@@ -16,6 +18,7 @@ from pathlib import Path
 
 from . import referee
 from .referee import FIRST_MATCH_SEED
+from .hardships import LIBRARY
 from .world import SIZE, make_world
 
 
@@ -43,8 +46,10 @@ def main(argv=None) -> int:
     m.add_argument("number", type=int)
     m.add_argument("a")
     m.add_argument("b")
+    m.add_argument("--hardship", required=True)
     m.add_argument("--workers", type=int)
     m.add_argument("--data", type=Path, default=Path("data"))
+    sub.add_parser("hardships")
     w = sub.add_parser("world")
     w.add_argument("seed", type=int)
     args = p.parse_args(argv)
@@ -61,14 +66,17 @@ def main(argv=None) -> int:
     elif args.cmd == "train":
         for r in referee.train(args.id, seed_range(args.seeds), args.workers):
             if r["ok"]:
-                print(r["seed"], r["hardship"]["family"], "survived", r["survived"], r["summary"])
+                print(r["seed"], r["hardship"]["name"], "survived", r["survived"], r["summary"])
             else:
                 print(r["seed"], "FAIL", r["error"])
     elif args.cmd == "match":
-        record = referee.match(args.number, args.a, args.b, args.workers)
+        record = referee.match(args.number, args.a, args.b, args.hardship, args.workers)
         path = referee.save(record, args.data)
         print(json.dumps({k: record[k] for k in ("winner", "decided_by", "score", "fouls", "hardship")}))
         print(f"written {path}")
+    elif args.cmd == "hardships":
+        for name, cls in sorted(LIBRARY.items()):
+            print(f"{name:16} {cls.story}")
     elif args.cmd == "world":
         world = make_world(args.seed)
         print("hardship (training draw):", world.hardship.public())

@@ -48,10 +48,10 @@ def _forget_teams():
 
 
 def test_draw_depends_on_both_contestants(entrants, tmp_path):
-    d = referee.draw(1, "gov_v1", "mind_v1")
-    assert d == referee.draw(1, "gov_v1", "mind_v1")              # anyone can recompute it
-    assert d["map_seeds"] != referee.draw(2, "gov_v1", "mind_v1")["map_seeds"]
-    assert d["fingerprint"] != referee.draw(1, "taxer_v2", "mind_v1")["fingerprint"]
+    d = referee.draw(1, "gov_v1", "mind_v1", "drought")
+    assert d == referee.draw(1, "gov_v1", "mind_v1", "drought")              # anyone can recompute it
+    assert d["map_seeds"] != referee.draw(2, "gov_v1", "mind_v1", "drought")["map_seeds"]
+    assert d["fingerprint"] != referee.draw(1, "taxer_v2", "mind_v1", "drought")["fingerprint"]
     assert len(d["map_seeds"]) % 2 == 1 and min(d["map_seeds"]) >= referee.FIRST_MATCH_SEED
     assert referee.contestant_ids()["cheat_v1"] == "decentralizers"   # subfolders count
 
@@ -69,14 +69,14 @@ def test_check_passes_fair_contestants(entrants):
 
 
 def test_match_and_record(entrants, tmp_path):
-    rec = referee.match(1, "gov_v1", "mind_v1", workers=1)
+    rec = referee.match(1, "gov_v1", "mind_v1", "rising_hunger", workers=1)
     assert rec["decided_by"] == "maps" and not rec["fouls"]
     assert len(rec["maps"]) == 3
     assert all(m["a"] == m["b"] == 60 for m in rec["maps"])  # nobody dies in 60 ticks: all tied
     assert rec["winner"] is None
     path = referee.save(rec, tmp_path)
     compact = json.loads(path.read_text())
-    assert compact["draw"]["fingerprint"]
+    assert compact["draw"]["fingerprint"] and compact["hardship"]["name"] == "rising_hunger"
     assert "results" not in compact and len(compact["summary"]["a"]) == 3
     assert (tmp_path / "runs" / "001.json").exists()
 

@@ -117,8 +117,6 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
     sugar = list(capacity)
     cells = SIZE * SIZE
     grid: list[Creature | None] = [None] * cells
-    barren_mask = [False] * cells
-    barren_done = 0
 
     if kind == "mind":
         _check_genes(contestant)
@@ -353,14 +351,11 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
         creatures = [c for c in creatures if c.alive]
 
         # 6. The land regrows, as harsh as the hardship allows.
-        target = hardship.barren(t + 1)
-        while barren_done < target:
-            barren_mask[hardship.order[barren_done]] = True
-            barren_done += 1
-        g, share = hardship.growth(t + 1), hardship.capacity(t + 1)
+        g = hardship.growth(t + 1)
+        caps = hardship.capacity(t + 1, capacity) or capacity
         for i in range(cells):
-            cap = 0.0 if barren_mask[i] else capacity[i] * share
             s = sugar[i] + g
+            cap = caps[i]
             sugar[i] = cap if s > cap else s
 
         # 7. Checks and records.

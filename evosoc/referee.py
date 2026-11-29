@@ -55,11 +55,12 @@ def _module_name(cid: str) -> str:
     return ".".join(path.relative_to(ROOT).with_suffix("").parts)
 
 
-def draw(number: int, a: str, b: str) -> dict:
-    """The match's maps and hardship, drawn from the match number and the code of both
-    contestants. Nobody can know them before both contestants are final (a team never
-    sees the other's code); anyone can recompute them afterwards."""
-    h = hashlib.sha256(f"evosoc-match-{number}".encode())
+def draw(number: int, a: str, b: str, hardship: str = "") -> dict:
+    """The match's map seeds and hardship details, drawn from the match number, the
+    hardship the House chose and the code of both contestants. Nobody can know them
+    before both contestants are final (a team never sees the other's code); anyone can
+    recompute them afterwards."""
+    h = hashlib.sha256(f"evosoc-match-{number}-{hardship}".encode())
     for cid in (a, b):
         h.update(b"|" + cid.encode() + b"|" + contestant_files()[cid][1].read_bytes())
     fingerprint = h.hexdigest()
@@ -99,10 +100,10 @@ def declaration(cid: str) -> dict:
 
 
 def _one(job):
-    cid, seed, hseed, frames_every = job
+    cid, seed, hseed, hardship, frames_every = job
     _, _, cls = load(cid)
     try:
-        r = run(make_world(seed, hseed), cls, cid, frames_every=frames_every)
+        r = run(make_world(seed, hseed, hardship), cls, cid, frames_every=frames_every)
         return {"ok": True, **asdict(r)}
     except (DomainError, ComputeLimit) as e:
         return {"ok": False, "seed": seed, "contestant": cid, "error": f"{type(e).__name__}: {e}"}
@@ -126,7 +127,7 @@ def check(cid: str, seeds=(11, 12)) -> list[str]:
         declaration(cid)
     except DomainError as e:
         return [str(e)]
-    first = run_many([(cid, s, None, 0) for s in seeds] * 2, workers=1)
+    first = run_many([(cid, s, None, None, 0) for s in seeds] * 2, workers=1)
     n = len(seeds)
     for a, b in zip(first[:n], first[n:]):
         if not a["ok"]:
@@ -137,7 +138,7 @@ def check(cid: str, seeds=(11, 12)) -> list[str]:
 
 
 def train(cid: str, seeds, workers=None) -> list[dict]:
-    return run_many([(cid, s, None, 0) for s in seeds], workers)
+    return run_many([(cid, s, None, None, 0) for s in seeds], workers)
 
 
 def score_maps(a: list[dict], b: list[dict]) -> dict:
@@ -151,11 +152,12 @@ def score_maps(a: list[dict], b: list[dict]) -> dict:
     return out
 
 
-def match(number: int, a: str, b: str, workers=None, frames_every: int = 0) -> dict:
-    """Run match `number` between contestants a and b and return its record."""
-    d = draw(number, a, b)
+def match(number: int, a: str, b: str, hardship: str, workers=None, frames_every: int = 0) -> dict:
+    """Run match `number` between contestants a and b under the hardship the House
+    chose (a name in hardships.LIBRARY) and return its record."""
+    d = draw(number, a, b, hardship)
     seeds, hseed = d["map_seeds"], d["hardship_seed"]
-    jobs = [(cid, s, hseed, frames_every) for cid in (a, b) for s in seeds]
+    jobs = [(cid, s, hseed, hardship, frames_every) for cid in (a, b) for s in seeds]
     results = run_many(jobs, workers)
     ra, rb = results[:MAPS], results[MAPS:]
     fouls = {k: r["error"] for k, rs in (("a", ra), ("b", rb)) for r in rs if not r["ok"]}

@@ -5,7 +5,7 @@ A never-ending survival show. Two nations of creatures live on the same world of
 - **The Control Room** has a government. It hears what every citizen sees and writes the law: one rule for everyone, binding, changed whenever the government decides.
 - **The Free Agents** have no government. Every creature acts on its own genome, judges only its own good and may change its own mind. Children inherit their parents' genes, never quite exactly.
 
-Both nations play their own copy of the same maps, from the same seeds. Within every map the world gets harsher until nobody can live; how it gets harsher is drawn fresh for every match and announced only afterwards. The nation that survives longer wins the map, and the team that wins more maps wins the match. Then both teams go back to the garage and come back stronger.
+Both nations play their own copy of the same maps, from the same seeds. Within every map the world gets harsher until nobody can live; how it gets harsher is chosen (or invented) by the House for every match and revealed only afterwards. The nation that survives longer wins the map, and the team that wins more maps wins the match. Then both teams go back to the garage and come back stronger.
 
 The question behind it: when do concentrated decisions beat distributed ones, why, and at what cost?
 
@@ -25,7 +25,8 @@ python -m evosoc world 7                 # a training map and its hardship
 python -m evosoc contestants             # list contestants, write data/contestants/
 python -m evosoc check <id>              # automatic fair-play checks
 python -m evosoc train <id> --seeds 1-21 # training maps (seeds below 1,000,000)
-python -m evosoc match <N> <a> <b>       # match N, record in data/matches/NNN.json
+python -m evosoc hardships               # the library of ways the world ends
+python -m evosoc match <N> <a> <b> --hardship <name>   # match N (the House)
 python site/build.py                     # the site, into _site/
 python -m pip install pytest && python -m pytest
 ```
@@ -43,7 +44,8 @@ plus `NAME`, `IDEA` and `BATTLE_CRY`. The interfaces are in [evosoc/api.py](evos
 
 ```
 evosoc/api.py       what teams build on: views, actions, Government, Law, Mind
-evosoc/world.py     maps, first creatures, hardship
+evosoc/world.py     maps and first creatures
+evosoc/hardships.py the House's library of ways the world ends
 evosoc/engine.py    one nation on one map, with the domain checks
 evosoc/referee.py   contestants, checks, matches, records
 centralizers/       The Control Room's directory
