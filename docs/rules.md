@@ -36,9 +36,9 @@ Every tick runs in this order:
 
 Within every map the world gets steadily harsher until nothing can live. Every match has one hardship, the same on all its maps and for both nations.
 
-- **The House chooses it on match day,** after both contestants are final: one from its library, or a new one it invents (a famine, a plague of locusts, a slow freeze…). A new hardship is written into `evosoc/hardships.py` in the match PR itself, so no team can see it beforehand. The match seed fills in only the details: when, where, how fast.
+- **The House chooses it on match day,** after both contestants are final. It may keep the same hardship for as long as it stays interesting, so teams can innovate on the same problem, and switch when it goes stale. A switch is unannounced: the House picks another from its library or invents a new one (a famine, a plague of locusts, a slow freeze…) and writes it into `evosoc/hardships.py` in the match PR itself, so no team sees it beforehand. The match seed fills in only the details: when, where, how fast.
 - **Every hardship ends every world.** Whatever it is, no nation can survive it to the last tick.
-- **Once played, it is public.** It stays in the library, and training maps draw from the whole library. Build for toughness in general, not for the last disaster.
+- **Once played, it is public.** It stays in the library, and training maps draw from the whole library. Build for the current hardship if you like, but expect it to change.
 
 The library at the start of season 1:
 
