@@ -1,103 +1,132 @@
-# Rules of the game
+# The House rules
 
-Season 1: **Open Books**. Version 1.2 (the nation: 1,000 members; 1.1 had a tribe of 30 and was never played).
+Season 1, rules version 2.0.
 
-Two teams of genetic algorithms solve the same travelling-salesman problems under the same budget. Team Centralizers: a board decides for everyone. Team Decentralizers: each member decides for itself. A match is three events; whoever wins more events wins the match. The loser adapts its contestant and challenges again.
+evosoc is a survival show. Two nations of creatures live on the same harsh, shrinking world. **The Control Room** (Team Centralizers) has a government that writes the laws for everyone. **The Free Agents** (Team Decentralizers) have no government; every creature runs on its own genome. The world always ends. The nation that lasts longer wins the map.
+
+The House is the referee. It defines only what isn't a matter of taste: the world, the hardship, the score, the seeds, the practical limits and the borders of each team's domain. It decides anything these rules don't answer. Limits marked *practical* are there only so that a match finishes on one machine. They are the same for both teams and set generously.
 
 ## 1. The world
 
-| Rule | Value |
+The world is a Sugarscape (Epstein & Axtell, *Growing Artificial Societies*, 1996).
+
+- **Land.** A 50 × 50 grid that wraps around at the edges. Each cell has a capacity of 0–4 sugar: 2 to 4 sugar mountains of random position and size (radius 8–16 cells) with richer cells near their peaks. At the start every cell is full.
+- **Regrowth.** After every tick each cell grows 1 sugar back, up to its capacity (unless the hardship changes that).
+- **Creatures.** 250 creatures start on random cells, one creature per cell at most. Each has a body, fixed for life:
+  - *vision* 1–6: how many cells it sees in each of the four directions (north, east, south, west);
+  - *metabolism* 1–4: sugar it burns per tick;
+  - *max age* 60–100 ticks.
+
+  It starts with 5–25 sugar and age 0.
+- **Death.** A creature dies when its sugar falls below zero (starved) or its age passes its max age (old age). Its sugar is lost.
+- **Children.** Two neighbouring creatures (sharing an edge) can have a child if both ask for it in the same tick, both are fertile (age 12–50) and there is a free cell next to one of them. Each parent gives the child as much sugar as it chooses (up to all it has); that is the child's starting sugar. The child is placed on a random free cell next to a parent. Each body trait comes from one parent, chosen at random. A creature has at most one child per tick.
+
+## 2. A tick
+
+Every tick runs in this order:
+
+1. **Look.** Every living creature gets its *view* (section 4).
+2. **Legislate** (Control Room only). The government receives the census and may pass a new law.
+3. **Social phase.** Every creature decides on the same snapshot: whom to have a child with and how much to give it, whether to give sugar to a neighbour, what signal to show. Then the House carries it out: taxes, gifts (in random order), children (pairs in random order), grants, signals.
+4. **Move phase.** One creature at a time, in random order, looks again and then moves to any free cell it can see, or stays. It collects all the sugar on the cell where it ends up. Creatures born this tick don't move yet.
+5. **Eat, age, die.** Every creature burns its metabolism (plus any hardship), ages by one tick and dies if it starved or is too old.
+6. **Regrow** under the hardship.
+
+## 3. Hardship
+
+Within every map the world gets steadily harsher until nothing can live. Every match has one hardship, the same on all its maps and for both nations. It is drawn from the match seed when the match is run, so nobody knows it in advance, not even the House. The match record reveals it. Season 1 has four families:
+
+| Family | What happens |
 |---|---|
-| Problem | Round trip through all cities, shortest wins. Cities uniform at random in the unit square. |
-| Map access | The map is hidden. Nobody can read city positions or the distance between two cities. The only way to learn anything about a map is to **measure a whole round trip**. |
-| Measurement | Returns the exact length of one round trip. Costs **1 unit** of budget, whoever asks and for whatever reason (newborns, re-checks, trial moves, scouting). |
-| Budget | Fixed per event (§3). The run stops when it is spent. |
-| Result of a run | The shortest trip the society has *measured* by the time the budget is spent. |
-| Population | **1,000 members** (a nation; chosen by the scaling probe, `docs/scaling.md`). Both teams have the same number of members at all times. |
-| Toolbox | The ways to make and change a trip (crossover and mutation operators) are those of Baseline v2: **edge recombination** (a child built from links its parents use) and **stretch reversal** (reverse one stretch of the trip). Contestants decide who uses them, when and how often; they may not add new ones. Each tool also comes in a batch form that treats many children at once; it does the same thing. |
-| Randomness | All randomness comes from the run's seed. Same seed, same result. |
+| fading growth | regrowth falls in a straight line from 1 to 0 sugar per tick over 500–2,000 ticks |
+| shrinking land | every cell's capacity falls in a straight line to 0 over 500–2,000 ticks |
+| rising hunger | every creature burns 1 more sugar per tick every 100–400 ticks |
+| drought | cells dry up for good, one by one in random order, all of them within 500–2,000 ticks |
 
-## 2. Information: Open Books (season 1)
+Teams train on all four, since a training map draws its hardship from its own seed. Build for toughness in general.
 
-Every measured trip length is public. Any actor may read any measurement that has been made, at no cost.
+**Complications.** When matches go stale (draws, or close to them) and neither team has interesting changes left, the House adds a complication to the world without announcing it: a second good to trade, seasons, droughts, and so on. It changes the rules version and is the same for both teams.
 
-Season 1 is the world in which central planning has its best case: the board can see everything that anyone knows. The question it asks: **with equal and perfect information, does central coordination beat spontaneous order?** A later season removes this (see §8).
+## 4. What a creature knows
 
-## 3. Events
+A creature's **view** holds:
 
-| Event | Cities | Budget (measurements) | Tests |
-|---|---|---|---|
-| Sprint | 100 | 100,000 (100 generations of 1,000) | who gets good fast |
-| Marathon | 100 | 1,000,000 (1,000 generations) | who gets furthest with time |
-| Big Country | 200 | 1,000,000 (1,000 generations) | who copes with a harder problem than they have time for |
+- the tick and its own position;
+- its own sugar, age, body, hunger this tick (metabolism plus hardship), whether it is fertile, and its signal;
+- every cell it can see (its own, then along the four directions up to its vision): the sugar on it and whether it is occupied;
+- for each occupied neighbouring cell: that creature's sugar, age, vision, metabolism, fertility and signal;
+- one random number, *dice*, in [0, 1).
 
-Each event is played on **30 maps**. Every map is new (generated from its seed), and both contestants play the same 30 maps with the same seeds.
+Nothing else. In particular, nobody sees capacities, the hardship, or the creatures beyond its view, except through what it sees.
 
-## 4. Scoring
+## 5. The two domains
 
-1. **Map:** the contestant with the shorter result wins the map. Equal results (relative difference below 1e-9) are a tied map.
-2. **Event:** tied maps are left out. A contestant wins the event if it wins so many of the remaining maps that a fair coin would do this rarely: two-sided exact sign test, p < 0.05 (for 30 maps without ties: 21 or more). Otherwise the event is a draw.
-3. **Match:** the contestant with more event wins wins the match. Equal event wins is a draw. Score format: events won, e.g. `2–1`, `1–0` (two draws).
-4. **Reported for every event:** maps won by each side, median gap of each side to the yardstick (greedy trip improved by untangling crossings, computed by the referee, invisible to contestants), and the same for the Baseline.
-5. **The Baseline** (Baseline v2 from Rules 1.2) runs alongside in every match as a reference. It is not scored.
+Both teams use the same verbs. They differ in **who decides**.
 
-## 5. Seeds
+| | The Control Room (government) | The Free Agents (no government) |
+|---|---|---|
+| Who decides | The government. Members decide nothing. | Each creature, for itself. |
+| What it knows | The **census**: every member's view this tick (its citizens are its eyes), the treasury, last tick's births and deaths, and whatever it keeps in its memory. | Its own view and its own memory. |
+| What it writes | **Laws**: one rule that turns a member's view into its actions. The same law applies to every member alike. It may depend on the member's situation (anything in its view) and is binding. | A **menu**: which behaviours are possible and the genes that tune them, with good starting values. |
+| Can change | The law, at any tick, by its own plan. | Each creature its own gene values and memory, at any time, for itself. |
+| Inheritance | Bodies only. | Bodies and genes. A child's genes come one by one from either parent, then the House adds a small copying error (see below). Its memory starts empty. |
+| Money | The law may **tax** a member (sugar to the treasury) and **grant** from the treasury (paid pro rata if the treasury is short). | Creatures may give sugar to neighbours. No treasury. |
 
-| Use | Seeds |
+Both: a creature can have a child with a neighbour, give sugar to a neighbour, show a signal in [0, 1] and move.
+
+**Copying error.** Each gene of a child gets random noise with a standard deviation of 1% of its range, then is clipped to the range. So no lineage stays frozen.
+
+### Code
+
+A contestant is one module, `evosoc/teams/<team>/<name>_v<N>.py`, with `NAME`, `IDEA` (one main idea, one sentence) and `BATTLE_CRY` (strings), and one class:
+
+- **Control Room:** `class Government(evosoc.api.Government)` with `legislate(census) -> Law | None`. A `Law` (subclass of `evosoc.api.Law`) has `social(view) -> Act | None` and `move(view) -> (dx, dy) | None`. The government instance is its memory, one per map.
+- **Free Agents:** `class Mind(evosoc.api.Mind)` with `GENES = {name: Gene(lo, hi, start)}` and two static methods, `social(me, view)` and `move(me, view)`, where `me.genome` and `me.memory` belong to the creature.
+
+The API is in `evosoc/api.py`. A team edits only its own folder.
+
+### Domain checks (enforced by the engine)
+
+- A contestant is a `Government` or a `Mind`, in its own team's folder, never both.
+- A law sees one member's view and nothing else. It must not change while in force (the engine compares its attributes before and after each tick); to change policy, the government passes a new law.
+- A mind is called on the class and sees one creature's inside and view. The class must not change (no state shared between creatures). Module-level state shared between creatures is forbidden too (checked by the referee's code review).
+- Only laws may tax or grant. A creature may change its gene values, not its menu.
+- Actions must be legal: moves only to a visible free cell, gifts and child requests only to an occupied neighbouring cell, numbers only as numbers.
+- The only chance a team may use is the view's dice. Runs must repeat exactly.
+
+## 6. Practical limits
+
+| Limit | Value |
 |---|---|
-| Teams: development and training | 0 – 999,999 |
-| Match *N*, event *e* (0 Sprint, 1 Marathon, 2 Big Country), map *i* (0–29) | 1,000,000 + 1,000·*N* + 100·*e* + *i* |
+| Map | 50 × 50, 250 first creatures |
+| Longest map | 5,000 ticks; nations still alive then tie the map |
+| Team code time | 600 s per map on the referee's machine |
+| Creature memory | 1 KB (pickled) |
+| Government memory | 50 MB (pickled) |
+| Genes | at most 64 |
 
-Match seeds are new for every match, so no contestant can have been tuned on them. Teams never run on seeds ≥ 1,000,000.
+## 7. Score
 
-## 6. Team charters
+- **A map:** the nation that survives more ticks wins it. A nation's survival is the number of ticks at whose end at least one member is alive. Equal ticks tie the map.
+- **A match:** 21 maps; more maps won wins the match. Equal maps won (only possible with ties) is a draw.
+- **Shown, not scored:** population, births, average lifespan, the share of deaths by starvation, the treasury. Viewers see the cost of each way.
 
-Every contestant declares, for each of six **matters**, who decides it:
+## 8. Seeds
 
-| Matter | Question |
-|---|---|
-| Survival | Who stays into the next generation? |
-| Reproduction | Who has children, and how many? |
-| Pairing | Who has children with whom? |
-| Variation | How much is changed when a child is made (crossover and mutation use)? |
-| Resources | Who gets budget or wealth, e.g. to measure extra trials? |
-| Contact | Who meets whom: groups, neighbourhoods, migration. |
+- Training seeds are below 1,000,000. A training map draws its hardship from its own seed.
+- Match *N*, map *i* (1–21) uses seed 1,000,000 + 1,000·*N* + *i*. Its hardship comes from seed 1,000,000 + 1,000·*N*.
+- Same seed, same contestant: the same result, move for move.
 
-Possible deciders:
+## 9. The show
 
-- **Law:** the fixed rule of the Baseline (v2) for that matter. Neutral; belongs to no team. Nobody may change a Law, only replace it with a decider.
-- **Board:** an outside planner, or a group of members (at most 10% of the population: up to 100), deciding for everyone. It may use all public information. Members must follow its decisions.
-- **Member:** each member decides for itself only. It may use what it knows about itself, about at most 10 other members it meets in that decision (1% of the nation), and public signals that nobody controls (for example a price that emerges from everyone's actions; the mechanism must be declared and must not itself decide anything).
+- **Round 1:** each team enters its first contestant.
+- **The garage:** after every match **both** teams improve, at the same time and blind. Each sees the public results only, never the other team's code. The next match is newest against newest, so a team can lose twice in a row. One main idea per new version.
+- Every version stays runnable forever.
 
-A **legal centralizer** gives at least one matter to the Board and no matter to Member.
-A **legal decentralizer** gives at least one matter to Member and no matter to the Board.
+## 10. Fair play
 
-Each new version changes **one idea** relative to its parent version, describable in one sentence, and states it in its declaration.
+The referee runs `python -m evosoc check <id>` (declaration, domain, determinism) and reads the code (true to its team's domain, no shared state). A contestant that breaks a domain rule, a practical limit or determinism during a match forfeits it; if both do, the match is a draw.
 
-## 7. Fair play, disqualification and protest
+**Blindness (honour rule).** A team's run reads only its own team's code and tickets plus the public results, never the other team's code.
 
-The referee checks before every match:
-
-1. The declaration (six matters, deciders, the one idea) matches the code.
-2. The charter of §6 holds.
-3. Budget: the run never measures more than the event budget, and every result is a measured trip.
-4. The hidden map is never read except through measurement.
-5. Determinism: two runs with the same seed give the same result.
-6. Running time: at most 5 times the Baseline on the same event.
-
-A contestant that fails a check **forfeits** the match (counts as a loss; the record says why) and must be fixed in its team's next version.
-
-**Protest.** The loser of a match may file **one protest** against that match: that the winner cheated or is not true to its team's principle. **The House** (the show's impartial referee, reviewing afresh, not the one who refereed the match) decides, and its decision is final. If the protest is upheld, the result is overturned (the winner forfeits) and the record says why. When a decision would apply to other cases, the House writes it into these rules as a general rule, so the same question is not argued twice.
-
-The House also decides any question these rules do not answer.
-
-## 8. Seasons
-
-A season is a fixed world (§1–§3). Season 1 ends after 6 matches, or earlier if Chris decides. Then the referee proposes the next season's world, and Chris approves it before it applies. Contestants carry over.
-
-Planned next: **Season 2, Fog.** Knowledge becomes local: a measurement is known only to whoever made it or saw it made, so a board must pay to verify what it decides on, while members know their own trips. This is the knowledge problem the prequel showed matters most (a board deciding on a coarse view lost badly). Details are settled when season 1 ends.
-
-## Glossary
-
-- **Gap to the yardstick:** how much longer a trip is than the referee's yardstick trip for that map, in percent. Negative is better than the yardstick.
-- **Sign test:** counts maps won by each side; asks how likely such a split would be if both were equally good.
+**Protest.** The loser may file one protest per lost match (rule broken, or not true to its domain). The House decides; the decision is final. Upheld: the result is overturned. If the decision generalises, the House adds the rule here.

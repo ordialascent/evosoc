@@ -1,134 +1,184 @@
-"""The referee: fair-play checks (rules §7) and scoring (rules §4)."""
+"""The House's tools: find contestants, check them, train them, run matches.
+
+Contestants live in evosoc/teams/<team>/<name>_v<N>.py. A module declares
+NAME, IDEA and BATTLE_CRY and defines exactly one contestant class:
+`Government` (a subclass of evosoc.api.Government) for the Centralizers,
+`Mind` (a subclass of evosoc.api.Mind) for the Decentralizers.
+"""
 
 from __future__ import annotations
 
-import inspect
+import importlib
+import json
+import pkgutil
 import re
-import time
-from math import comb
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import asdict
+from pathlib import Path
 
-from .arena import Arena
-from .contestant import Contestant
-from .rules import EVENTS, charter_problems, training_seed
+from . import api
+from .engine import ComputeLimit, DomainError, run
+from .world import make_world
 
-SIGNIFICANCE = 0.05
-TIE = 1e-9
-MAX_SLOWDOWN = 5.0
-
-# Names a contestant's code may not use: they would read the hidden map, or
-# reach around the arena to do so.
-FORBIDDEN = ("_lengths", "_meter", "distance_matrix", "make_cities", "tsp", "__closure__",
-             "__dict__", "vars(", "gc", "inspect", "ctypes", "globals(", "getattr(", "setattr(")
+TEAMS = {"centralizers": api.Government, "decentralizers": api.Mind}
+CLASS_NAME = {"centralizers": "Government", "decentralizers": "Mind"}
+MAPS = 21                 # odd, so maps can't split evenly unless some tie
+FIRST_MATCH_SEED = 1_000_000
 
 
-def _token(word: str) -> str:
-    """Regex for `word` as a whole name (not as part of a longer name)."""
-    end = r"(?!\w)" if word[-1].isalnum() or word[-1] == "_" else ""
-    return r"(?<!\w)" + re.escape(word) + end
+def map_seeds(match: int) -> list[int]:
+    return [FIRST_MATCH_SEED + 1_000 * match + i for i in range(1, MAPS + 1)]
 
 
-def sign_test(wins: int, losses: int) -> float:
-    """Two-sided exact sign test: how likely a split this uneven is for two equals."""
-    n = wins + losses
-    if n == 0:
-        return 1.0
-    k = max(wins, losses)
-    tail = sum(comb(n, i) for i in range(k, n + 1)) / 2**n
-    return min(1.0, 2 * tail)
+def hardship_seed(match: int) -> int:
+    return FIRST_MATCH_SEED + 1_000 * match
 
 
-def compare(a: float, b: float) -> int:
-    """+1 if `a` is the shorter trip, -1 if `b` is, 0 for a tied map."""
-    if abs(a - b) <= TIE * max(abs(a), abs(b)):
-        return 0
-    return 1 if a < b else -1
-
-
-def score_event(a_results, b_results) -> dict:
-    """Maps won, sign test and verdict for one event (`a_results`, `b_results`: per map)."""
-    outcomes = [compare(a, b) for a, b in zip(a_results, b_results, strict=True)]
-    won_a, won_b = outcomes.count(1), outcomes.count(-1)
-    p = sign_test(won_a, won_b)
-    winner = None
-    if p < SIGNIFICANCE:
-        winner = "a" if won_a > won_b else "b"
-    return {"maps_won": {"a": won_a, "b": won_b, "tied": outcomes.count(0)},
-            "p_value": p, "winner": winner}
-
-
-def score_match(event_winners: list) -> dict:
-    a, b = event_winners.count("a"), event_winners.count("b")
-    return {"events_won": {"a": a, "b": b}, "score": f"{a}–{b}",
-            "winner": "a" if a > b else "b" if b > a else None}
-
-
-def source_of(contestant: Contestant) -> str:
-    """Source of every class in the contestant's own lineage of contestant modules."""
-    parts = []
-    for cls in type(contestant).__mro__:
-        if cls.__module__.startswith("evosoc.contestants."):
-            parts.append(inspect.getsource(cls))
-    parts.append(inspect.getsource(inspect.getmodule(type(contestant))))
-    return "\n".join(parts)
-
-
-def run_once(contestant: Contestant, cities: int, budget: int, seed: int) -> dict:
-    """Play one map. Returns the result, the budget used, the curve and the time taken."""
-    from .arena import BudgetSpent
-
-    arena = Arena(cities, budget, seed)
-    start = time.perf_counter()
-    try:
-        contestant.play(arena)
-    except BudgetSpent:
-        pass
-    seconds = time.perf_counter() - start
-    if arena.best_tour is None:
-        raise RuntimeError(f"{contestant.id} measured no trip")
-    return {"result": arena.best_length, "used": arena.used, "seconds": seconds,
-            "curve": arena.curve()}
-
-
-def check(contestant: Contestant) -> list[dict]:
-    """The pre-match checks of rules §7 that can be run before the match.
-
-    Check 6 (running time) needs the match's timings; see `check_time`.
-    Check 1 (declaration matches the code) needs a human read; this only
-    checks that a complete declaration is there.
-    """
-    out = []
-    d = contestant.declaration
-    complete = (contestant.name and contestant.idea and len(d) == 6
-                and all(isinstance(v, tuple) and len(v) == 2 and v[1] for v in d.values()))
-    out.append({"check": "declaration", "passed": bool(complete),
-                "note": "complete; code reviewed by the referee" if complete
-                else "declaration incomplete: name, idea and six (decider, how) entries needed"})
-    problems = charter_problems(contestant.team, contestant.charter)
-    out.append({"check": "charter", "passed": not problems, "note": "; ".join(problems) or "legal"})
-
-    event = EVENTS[0]
-    seed = training_seed(0, 0)
-    budget = 2_000
-    first = run_once(contestant, event.cities, budget, seed)
-    out.append({"check": "budget", "passed": first["used"] <= budget,
-                "note": f"used {first['used']} of {budget}; results are measured trips by construction"})
-
-    source = source_of(contestant)
-    hits = sorted({w for w in FORBIDDEN if re.search(_token(w), source)})
-    out.append({"check": "hidden map", "passed": not hits,
-                "note": "no access to the map except measurement" if not hits
-                else f"forbidden names in code: {', '.join(hits)}"})
-
-    second = run_once(contestant, event.cities, budget, seed)
-    same = first["result"] == second["result"] and first["used"] == second["used"]
-    out.append({"check": "determinism", "passed": same,
-                "note": "same seed, same result" if same
-                else f"{first['result']} vs {second['result']} on the same seed"})
+def contestant_ids() -> dict[str, str]:
+    """id -> team, for every contestant module."""
+    out = {}
+    for team in TEAMS:
+        pkg = importlib.import_module(f"evosoc.teams.{team}")
+        for m in pkgutil.iter_modules(pkg.__path__):
+            if re.fullmatch(r"[a-z][a-z0-9_]*_v\d+", m.name):
+                out[m.name] = team
     return out
 
 
-def check_time(seconds: float, baseline_seconds: float) -> dict:
-    """Check 6: total running time at most 5 times the Baseline on the same maps."""
-    ratio = seconds / baseline_seconds if baseline_seconds > 0 else 0.0
-    return {"check": "running time", "passed": ratio <= MAX_SLOWDOWN,
-            "note": f"{ratio:.2f} times the baseline (limit {MAX_SLOWDOWN:g})"}
+def load(cid: str):
+    """(team, module, contestant class) for a contestant id."""
+    team = contestant_ids().get(cid)
+    if team is None:
+        raise SystemExit(f"unknown contestant {cid!r}")
+    module = importlib.import_module(f"evosoc.teams.{team}.{cid}")
+    cls = getattr(module, CLASS_NAME[team], None)
+    if not (isinstance(cls, type) and issubclass(cls, TEAMS[team])):
+        raise DomainError(f"{cid}: a {team} contestant must define class {CLASS_NAME[team]} "
+                          f"subclassing evosoc.api.{TEAMS[team].__name__}")
+    other = api.Mind if team == "centralizers" else api.Government
+    if issubclass(cls, other):
+        raise DomainError(f"{cid}: a contestant is a Government or a Mind, not both")
+    for field in ("NAME", "IDEA", "BATTLE_CRY"):
+        if not isinstance(getattr(module, field, None), str):
+            raise DomainError(f"{cid}: missing {field} (a string)")
+    return team, module, cls
+
+
+def declaration(cid: str) -> dict:
+    team, module, cls = load(cid)
+    version = int(cid.rsplit("_v", 1)[1])
+    d = {"id": cid, "team": team, "name": module.NAME, "version": version,
+         "idea": module.IDEA, "battle_cry": module.BATTLE_CRY}
+    if team == "decentralizers":
+        d["genes"] = {k: {"lo": g.lo, "hi": g.hi, "start": g.start} for k, g in cls.GENES.items()}
+    return d
+
+
+def _one(job):
+    cid, seed, hseed, frames_every = job
+    _, _, cls = load(cid)
+    try:
+        r = run(make_world(seed, hseed), cls, cid, frames_every=frames_every)
+        return {"ok": True, **asdict(r)}
+    except (DomainError, ComputeLimit) as e:
+        return {"ok": False, "seed": seed, "contestant": cid, "error": f"{type(e).__name__}: {e}"}
+
+
+def run_many(jobs, workers: int | None = None) -> list[dict]:
+    if workers == 1:
+        return [_one(j) for j in jobs]
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(_one, jobs))
+
+
+def check(cid: str, seeds=(11, 12)) -> list[str]:
+    """Referee's automatic checks. Returns a list of problems (empty = pass).
+
+    Declaration and domain are checked by load() and by the engine during the
+    runs; determinism by running every map twice.
+    """
+    problems = []
+    try:
+        declaration(cid)
+    except DomainError as e:
+        return [str(e)]
+    first = run_many([(cid, s, None, 0) for s in seeds] * 2, workers=1)
+    n = len(seeds)
+    for a, b in zip(first[:n], first[n:]):
+        if not a["ok"]:
+            problems.append(a["error"])
+        elif {**a, "compute_seconds": 0} != {**b, "compute_seconds": 0}:
+            problems.append(f"map {a['seed']}: two runs differ (not deterministic)")
+    return problems
+
+
+def train(cid: str, seeds, workers=None) -> list[dict]:
+    return run_many([(cid, s, None, 0) for s in seeds], workers)
+
+
+def score_maps(a: list[dict], b: list[dict]) -> dict:
+    """Per map: more ticks survived wins. A nation that broke the rules forfeits the match."""
+    out = {"a": 0, "b": 0, "tied": 0, "maps": []}
+    for ra, rb in zip(a, b):
+        ta, tb = ra.get("survived", -1), rb.get("survived", -1)
+        w = "a" if ta > tb else "b" if tb > ta else None
+        out["a" if w == "a" else "b" if w == "b" else "tied"] += 1
+        out["maps"].append({"seed": ra["seed"], "a": ta, "b": tb, "winner": w})
+    return out
+
+
+def match(number: int, a: str, b: str, workers=None, frames_every: int = 0) -> dict:
+    """Run match `number` between contestants a and b and return its record."""
+    seeds = map_seeds(number)
+    hseed = hardship_seed(number)
+    jobs = [(cid, s, hseed, frames_every) for cid in (a, b) for s in seeds]
+    results = run_many(jobs, workers)
+    ra, rb = results[:MAPS], results[MAPS:]
+    fouls = {k: r["error"] for k, rs in (("a", ra), ("b", rb)) for r in rs if not r["ok"]}
+    s = score_maps(ra, rb)
+    if fouls:
+        winner = None if len(fouls) == 2 else ("b" if "a" in fouls else "a")
+        how = "forfeit"
+    else:
+        winner = "a" if s["a"] > s["b"] else "b" if s["b"] > s["a"] else None
+        how = "maps"
+    hardship = next((r["hardship"] for r in results if r.get("ok")), None)
+    return {
+        "match": number,
+        "contestants": {"a": a, "b": b},
+        "winner": winner,
+        "decided_by": how,
+        "fouls": fouls,
+        "score": f"{s['a']}–{s['b']}" + (f" ({s['tied']} tied)" if s["tied"] else ""),
+        "maps": s["maps"],
+        "hardship": hardship,
+        "results": {"a": ra, "b": rb},
+        "takeaway": "",
+    }
+
+
+def save(record: dict, data: Path = Path("data")) -> Path:
+    """Write the compact match record (no per-tick series) and the full one."""
+    data.mkdir(parents=True, exist_ok=True)
+    (data / "matches").mkdir(exist_ok=True)
+    (data / "runs").mkdir(exist_ok=True)
+    n = f"{record['match']:03d}"
+    full = data / "runs" / f"{n}.json"
+    full.write_text(json.dumps(record, separators=(",", ":")))
+    compact = {k: v for k, v in record.items() if k != "results"}
+    compact["summary"] = {side: [{"seed": r["seed"], "survived": r.get("survived"),
+                                  **r.get("summary", {})} for r in rs]
+                          for side, rs in record["results"].items()}
+    path = data / "matches" / f"{n}.json"
+    path.write_text(json.dumps(compact, indent=1, ensure_ascii=False) + "\n")
+    return path
+
+
+def write_contestants(data: Path = Path("data")) -> list[str]:
+    """data/contestants/<id>.json for every contestant, for the site."""
+    (data / "contestants").mkdir(parents=True, exist_ok=True)
+    ids = sorted(contestant_ids())
+    for cid in ids:
+        (data / "contestants" / f"{cid}.json").write_text(
+            json.dumps(declaration(cid), indent=1, ensure_ascii=False) + "\n")
+    return ids
