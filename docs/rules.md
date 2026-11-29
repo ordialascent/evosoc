@@ -118,7 +118,7 @@ The API is in `evosoc/api.py`. A team edits only its own directory. Every versio
 ## 8. Seeds
 
 - Training seeds are below 1,000,000. A training map draws its hardship (any one in the library) from its own seed.
-- **The draw.** A match's 21 map seeds and its hardship seed (all at least 1,000,000) come from a fingerprint: SHA-256 of the match number, the hardship's name and both contestants' module code. Nobody can compute it before both contestants are final, because a team never sees the other's code, and anyone can recompute it afterwards. The record stores the fingerprint and the seeds.
+- Match *N*, map *i* (1–21) uses seed 1,000,000 + 1,000·*N* + *i*. The seed sets the land, the first creatures, the dice and the details of the hardship (when, where, how fast); the House chooses which hardship.
 - **Same maps, separate worlds.** Each nation plays its own copy of each map: the same land, first creatures, hardship and dice seeds. The nations never meet.
 - Same seed, same contestant: the same result, move for move.
 

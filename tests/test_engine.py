@@ -18,8 +18,8 @@ def test_world_is_a_pure_function_of_the_seed():
     assert a.capacity != c.capacity
     assert len(a.capacity) == SIZE * SIZE and len(a.creatures) == FIRST_CREATURES
     assert len({(x.x, x.y) for x in a.creatures}) == FIRST_CREATURES
-    # a match draws one hardship for all its maps
-    assert make_world(7, 99).hardship.public() == make_world(8, 99).hardship.public()
+    # on match day the House names the hardship; the seed only fills in details
+    assert make_world(7, "drought").hardship.name == make_world(8, "drought").hardship.name
 
 
 def test_every_hardship_in_the_library_is_played_and_ends_the_world():
@@ -33,7 +33,7 @@ def test_every_hardship_in_the_library_is_played_and_ends_the_world():
             t = MAX_TICKS // 2
             caps = h.capacity(t, base) or base
             assert h.growth(t) == 0 or max(caps) == 0 or h.extra_hunger(t) >= 5, name
-    assert make_world(5, 9, "drought").hardship.public()["name"] == "drought"
+    assert make_world(5, "drought").hardship.public()["name"] == "drought"
 
 
 @pytest.mark.parametrize("team", [PlainGovernment, TaxingGovernment, PlainMind, LearningMind])

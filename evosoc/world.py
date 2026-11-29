@@ -68,14 +68,12 @@ class World:
     hardship: Hardship
 
 
-def make_world(seed: int, hardship_seed: int | None = None, hardship: str | None = None) -> World:
-    """The map for a seed. On match day the House names the hardship and the
-    match's hardship seed fills in its details; for training, both come from
-    the map seed and the hardship is any one from the public library."""
+def make_world(seed: int, hardship: str | None = None) -> World:
+    """The map for a seed. On match day the House names the hardship; for training,
+    any one from the public library is drawn. The seed fills in its details."""
     rng = random.Random(f"evosoc-map-{seed}")
     capacity = landscape(rng)
     creatures = first_creatures(rng)
-    hseed = seed if hardship_seed is None else hardship_seed
-    h = (hardships.make(hardship, hseed, SIZE * SIZE) if hardship
-         else hardships.for_training(hseed, SIZE * SIZE))
+    h = (hardships.make(hardship, seed, SIZE * SIZE) if hardship
+         else hardships.for_training(seed, SIZE * SIZE))
     return World(seed, capacity, creatures, h)

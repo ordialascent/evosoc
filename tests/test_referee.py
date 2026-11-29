@@ -47,12 +47,9 @@ def _forget_teams():
         sys.modules.pop(name)
 
 
-def test_draw_depends_on_both_contestants(entrants, tmp_path):
-    d = referee.draw(1, "gov_v1", "mind_v1", "drought")
-    assert d == referee.draw(1, "gov_v1", "mind_v1", "drought")              # anyone can recompute it
-    assert d["map_seeds"] != referee.draw(2, "gov_v1", "mind_v1", "drought")["map_seeds"]
-    assert d["fingerprint"] != referee.draw(1, "taxer_v2", "mind_v1", "drought")["fingerprint"]
-    assert len(d["map_seeds"]) % 2 == 1 and min(d["map_seeds"]) >= referee.FIRST_MATCH_SEED
+def test_seeds_and_directories(entrants):
+    assert referee.map_seeds(2)[:2] == [1_002_001, 1_002_002]
+    assert len(referee.map_seeds(1)) % 2 == 1
     assert referee.contestant_ids()["cheat_v1"] == "decentralizers"   # subfolders count
 
 
@@ -76,7 +73,7 @@ def test_match_and_record(entrants, tmp_path):
     assert rec["winner"] is None
     path = referee.save(rec, tmp_path)
     compact = json.loads(path.read_text())
-    assert compact["draw"]["fingerprint"] and compact["hardship"]["name"] == "rising_hunger"
+    assert compact["hardship"]["name"] == "rising_hunger"
     assert "results" not in compact and len(compact["summary"]["a"]) == 3
     assert (tmp_path / "runs" / "001.json").exists()
 
