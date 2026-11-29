@@ -16,6 +16,9 @@ def test_builds_from_repo_data(tmp_path):
     # A team has entered: the stage shows the challenger, not Round 0's Baseline.
     assert "New challenger!" in page and "Meet the Baseline" not in page
     assert 'id="registrar_v1"' in page and "The Control Room" in page
+    # Both teams have entered: both challengers are on stage.
+    assert 'id="open_ledger_v1"' in page and "The Free Agents" in page
+    assert "Both teams have entered" in page
     assert "{{" not in page
     assert (tmp_path / "out" / "style.css").exists()
 

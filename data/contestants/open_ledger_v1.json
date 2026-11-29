@@ -1,0 +1,36 @@
+{
+ "id": "open_ledger_v1",
+ "name": "Open Ledger",
+ "version": 1,
+ "team": "decentralizers",
+ "parent": "baseline_v2",
+ "idea": "Each child reads the public record of measured trips itself and, if its own trip is already known, changes it before it is measured.",
+ "battle_cry": "The books are open. We don't need a clerk to read them for us: every one of us checks for itself, and nobody waits for orders.",
+ "declaration": {
+  "survival": {
+   "decider": "law",
+   "how": "the 2 shortest trips are kept unchanged"
+  },
+  "reproduction": {
+   "decider": "law",
+   "how": "each child's mother wins a contest of 7 random members"
+  },
+  "pairing": {
+   "decider": "law",
+   "how": "each child's father wins a separate contest of 7 random members"
+  },
+  "variation": {
+   "decider": "member",
+   "how": "every child: edge recombination of its parents; 1 in 10 also gets a reversed stretch; children are born in 20 waves of 50; each child reads the public record of measured trips and meets the 10 children born just before it in its wave; if its trip is among them it reverses one more stretch of its own trip, up to 5 times"
+  },
+  "resources": {
+   "decider": "law",
+   "how": "every child is measured once; nothing else is measured"
+  },
+  "contact": {
+   "decider": "law",
+   "how": "everyone can meet everyone"
+  }
+ },
+ "module": "evosoc.contestants.decentralizers.open_ledger_v1"
+}
