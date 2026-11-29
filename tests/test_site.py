@@ -38,3 +38,17 @@ def test_escapes_and_lists_matches(tmp_path):
     page = (tmp_path / "out" / "index.html").read_text()
     assert "&lt;X&gt;" in page and "a &amp; b" in page
     assert 'id="match-1"' in page and "&lt;X&gt; v1 wins" in page and "over Y v1" in page and ">1</span>" in page
+
+
+def test_page_order_and_meet_the_teams(tmp_path):
+    site_build.build(ROOT / "data", tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    # Title, score and banner first, then the primer, then the teams, then the rest.
+    order = ["<h1>evosoc</h1>", 'class="scoreboard"', 'class="ticker"',
+             "Here's how it works", "Meet the teams", 'class="stage"']
+    positions = [page.index(marker) for marker in order]
+    assert positions == sorted(positions)
+    for team in ("centralizers", "decentralizers"):
+        assert f'aria-controls="team-{team}"' in page
+        assert f'id="team-{team}" hidden' in page
+        assert site_build.esc(site_build.TEAM_INFO[team]["quote"]) in page
