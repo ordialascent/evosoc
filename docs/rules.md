@@ -34,7 +34,7 @@ Every tick runs in this order:
 
 ## 3. Hardship
 
-Within every map the world gets steadily harsher until nothing can live. Every match has one hardship, the same on all its maps and for both nations. It is drawn from the match seed when the match is run, so nobody knows it in advance, not even the House. The match record reveals it. Season 1 has four families:
+Within every map the world gets steadily harsher until nothing can live. Every match has one hardship, the same on all its maps and for both nations. It is drawn together with the maps (section 8), so nobody can know it before both contestants are final. The match record reveals it. Season 1 has four families:
 
 | Family | What happens |
 |---|---|
@@ -78,12 +78,12 @@ Both: a creature can have a child with a neighbour, give sugar to a neighbour, s
 
 ### Code
 
-A contestant is one module, `evosoc/teams/<team>/<name>_v<N>.py`, with `NAME`, `IDEA` (one main idea, one sentence) and `BATTLE_CRY` (strings), and one class:
+Each team owns one top-level directory, `centralizers/` or `decentralizers/`, and organises it as it likes: helper modules, notes, tools. A contestant is any module `<name>_v<N>.py` in it (subfolders too; ids are unique), with `NAME`, `IDEA` (one main idea, one sentence) and `BATTLE_CRY` (strings), and one class:
 
 - **Control Room:** `class Government(evosoc.api.Government)` with `legislate(census) -> Law | None`. A `Law` (subclass of `evosoc.api.Law`) has `social(view) -> Act | None` and `move(view) -> (dx, dy) | None`. The government instance is its memory, one per map.
 - **Free Agents:** `class Mind(evosoc.api.Mind)` with `GENES = {name: Gene(lo, hi, start)}` and two static methods, `social(me, view)` and `move(me, view)`, where `me.genome` and `me.memory` belong to the creature.
 
-The API is in `evosoc/api.py`. A team edits only its own folder.
+The API is in `evosoc/api.py`. A team edits only its own directory. Every version stays runnable, so don't break old versions when you change shared helpers.
 
 ### Domain checks (enforced by the engine)
 
@@ -114,7 +114,8 @@ The API is in `evosoc/api.py`. A team edits only its own folder.
 ## 8. Seeds
 
 - Training seeds are below 1,000,000. A training map draws its hardship from its own seed.
-- Match *N*, map *i* (1–21) uses seed 1,000,000 + 1,000·*N* + *i*. Its hardship comes from seed 1,000,000 + 1,000·*N*.
+- **The draw.** A match's 21 map seeds and its hardship seed (all at least 1,000,000) come from a fingerprint: SHA-256 of the match number and both contestants' module code. Nobody can compute it before both contestants are final, because a team never sees the other's code, and anyone can recompute it afterwards. The record stores the fingerprint and the seeds.
+- **Same maps, separate worlds.** Each nation plays its own copy of each map: the same land, first creatures, hardship and dice seeds. The nations never meet.
 - Same seed, same contestant: the same result, move for move.
 
 ## 9. The show

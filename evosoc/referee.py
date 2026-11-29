@@ -1,17 +1,20 @@
 """The House's tools: find contestants, check them, train them, run matches.
 
-Contestants live in evosoc/teams/<team>/<name>_v<N>.py. A module declares
-NAME, IDEA and BATTLE_CRY and defines exactly one contestant class:
+Each team owns one top-level directory (centralizers/, decentralizers/) and
+organises it as it likes. A contestant is any module <name>_v<N>.py in it
+(subfolders too) that declares NAME, IDEA and BATTLE_CRY and defines one class:
 `Government` (a subclass of evosoc.api.Government) for the Centralizers,
 `Mind` (a subclass of evosoc.api.Mind) for the Decentralizers.
 """
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import json
-import pkgutil
+import random
 import re
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
@@ -20,29 +23,50 @@ from . import api
 from .engine import ComputeLimit, DomainError, run
 from .world import make_world
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 TEAMS = {"centralizers": api.Government, "decentralizers": api.Mind}
 CLASS_NAME = {"centralizers": "Government", "decentralizers": "Mind"}
 MAPS = 21                 # odd, so maps can't split evenly unless some tie
 FIRST_MATCH_SEED = 1_000_000
 
 
-def map_seeds(match: int) -> list[int]:
-    return [FIRST_MATCH_SEED + 1_000 * match + i for i in range(1, MAPS + 1)]
-
-
-def hardship_seed(match: int) -> int:
-    return FIRST_MATCH_SEED + 1_000 * match
+def contestant_files() -> dict[str, tuple[str, Path]]:
+    """id -> (team, file), for every contestant module in the team directories."""
+    out = {}
+    for team in TEAMS:
+        for path in sorted((ROOT / team).rglob("*_v*.py")):
+            if not re.fullmatch(r"[a-z][a-z0-9_]*_v\d+", path.stem):
+                continue
+            if path.stem in out:
+                raise DomainError(f"two contestants are called {path.stem}")
+            out[path.stem] = (team, path)
+    return out
 
 
 def contestant_ids() -> dict[str, str]:
-    """id -> team, for every contestant module."""
-    out = {}
-    for team in TEAMS:
-        pkg = importlib.import_module(f"evosoc.teams.{team}")
-        for m in pkgutil.iter_modules(pkg.__path__):
-            if re.fullmatch(r"[a-z][a-z0-9_]*_v\d+", m.name):
-                out[m.name] = team
-    return out
+    """id -> team, for every contestant."""
+    return {cid: team for cid, (team, _) in contestant_files().items()}
+
+
+def _module_name(cid: str) -> str:
+    team, path = contestant_files()[cid]
+    return ".".join(path.relative_to(ROOT).with_suffix("").parts)
+
+
+def draw(number: int, a: str, b: str) -> dict:
+    """The match's maps and hardship, drawn from the match number and the code of both
+    contestants. Nobody can know them before both contestants are final (a team never
+    sees the other's code); anyone can recompute them afterwards."""
+    h = hashlib.sha256(f"evosoc-match-{number}".encode())
+    for cid in (a, b):
+        h.update(b"|" + cid.encode() + b"|" + contestant_files()[cid][1].read_bytes())
+    fingerprint = h.hexdigest()
+    rng = random.Random(fingerprint)
+    seeds = [rng.randrange(FIRST_MATCH_SEED, 10**12) for _ in range(MAPS)]
+    return {"fingerprint": fingerprint, "map_seeds": seeds,
+            "hardship_seed": rng.randrange(FIRST_MATCH_SEED, 10**12)}
 
 
 def load(cid: str):
@@ -50,7 +74,7 @@ def load(cid: str):
     team = contestant_ids().get(cid)
     if team is None:
         raise SystemExit(f"unknown contestant {cid!r}")
-    module = importlib.import_module(f"evosoc.teams.{team}.{cid}")
+    module = importlib.import_module(_module_name(cid))
     cls = getattr(module, CLASS_NAME[team], None)
     if not (isinstance(cls, type) and issubclass(cls, TEAMS[team])):
         raise DomainError(f"{cid}: a {team} contestant must define class {CLASS_NAME[team]} "
@@ -129,8 +153,8 @@ def score_maps(a: list[dict], b: list[dict]) -> dict:
 
 def match(number: int, a: str, b: str, workers=None, frames_every: int = 0) -> dict:
     """Run match `number` between contestants a and b and return its record."""
-    seeds = map_seeds(number)
-    hseed = hardship_seed(number)
+    d = draw(number, a, b)
+    seeds, hseed = d["map_seeds"], d["hardship_seed"]
     jobs = [(cid, s, hseed, frames_every) for cid in (a, b) for s in seeds]
     results = run_many(jobs, workers)
     ra, rb = results[:MAPS], results[MAPS:]
@@ -152,6 +176,7 @@ def match(number: int, a: str, b: str, workers=None, frames_every: int = 0) -> d
         "score": f"{s['a']}–{s['b']}" + (f" ({s['tied']} tied)" if s["tied"] else ""),
         "maps": s["maps"],
         "hardship": hardship,
+        "draw": d,
         "results": {"a": ra, "b": rb},
         "takeaway": "",
     }

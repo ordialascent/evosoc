@@ -1,7 +1,7 @@
 import functools
 import json
 import sys
-import types
+from pathlib import Path
 
 import pytest
 
@@ -11,34 +11,49 @@ from evosoc.engine import DomainError
 from . import examples
 
 
-def _module(team, cid, **attrs):
-    m = types.ModuleType(f"evosoc.teams.{team}.{cid}")
-    m.NAME, m.IDEA, m.BATTLE_CRY = cid.title(), "an idea", "a cry"
-    m.__dict__.update(attrs)
-    sys.modules[m.__name__] = m
-    return m
+SOURCE = """from tests import examples
+NAME, IDEA, BATTLE_CRY = {name!r}, "an idea", "a cry"
+{cls} = examples.{example}
+"""
 
 
 @pytest.fixture
-def entrants(monkeypatch):
-    _module("centralizers", "gov_v1", Government=examples.PlainGovernment)
-    _module("decentralizers", "mind_v1", Mind=examples.PlainMind)
-    _module("decentralizers", "cheat_v1", Mind=examples.PlainGovernment)
-    _module("centralizers", "taxer_v2", Government=examples.TaxingGovernment)
-    ids = {"gov_v1": "centralizers", "mind_v1": "decentralizers",
-           "cheat_v1": "decentralizers", "taxer_v2": "centralizers"}
-    monkeypatch.setattr(referee, "contestant_ids", lambda: ids)
+def entrants(monkeypatch, tmp_path):
+    files = {
+        ("centralizers", "gov_v1"): ("Government", "PlainGovernment"),
+        ("decentralizers", "mind_v1"): ("Mind", "PlainMind"),
+        ("decentralizers", "sub/cheat_v1"): ("Mind", "PlainGovernment"),
+        ("centralizers", "taxer_v2"): ("Government", "TaxingGovernment"),
+    }
+    pkg = f"teamroot_{tmp_path.name}"
+    _forget_teams()
+    for team in ("centralizers", "decentralizers"):
+        (tmp_path / pkg / team).mkdir(parents=True)
+        (tmp_path / pkg / team / "__init__.py").write_text("")
+    for (team, path), (cls, example) in files.items():
+        f = tmp_path / pkg / team / f"{path}.py"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(SOURCE.format(name=Path(path).name.title(), cls=cls, example=example))
+    monkeypatch.setattr(referee, "ROOT", tmp_path / pkg)
+    monkeypatch.syspath_prepend(str(tmp_path / pkg))
     monkeypatch.setattr(referee, "run", functools.partial(engine.run, max_ticks=60))
     monkeypatch.setattr(referee, "MAPS", 3)
-    yield ids
-    for team, cid in [(t, c) for c, t in ids.items()]:
-        sys.modules.pop(f"evosoc.teams.{team}.{cid}", None)
+    yield
+    _forget_teams()
 
 
-def test_seeds():
-    assert referee.map_seeds(2)[:2] == [1_002_001, 1_002_002]
-    assert len(referee.map_seeds(1)) % 2 == 1
-    assert referee.hardship_seed(2) == 1_002_000
+def _forget_teams():
+    for name in [m for m in sys.modules if m.split(".")[0] in ("centralizers", "decentralizers")]:
+        sys.modules.pop(name)
+
+
+def test_draw_depends_on_both_contestants(entrants, tmp_path):
+    d = referee.draw(1, "gov_v1", "mind_v1")
+    assert d == referee.draw(1, "gov_v1", "mind_v1")              # anyone can recompute it
+    assert d["map_seeds"] != referee.draw(2, "gov_v1", "mind_v1")["map_seeds"]
+    assert d["fingerprint"] != referee.draw(1, "taxer_v2", "mind_v1")["fingerprint"]
+    assert len(d["map_seeds"]) % 2 == 1 and min(d["map_seeds"]) >= referee.FIRST_MATCH_SEED
+    assert referee.contestant_ids()["cheat_v1"] == "decentralizers"   # subfolders count
 
 
 def test_declaration_and_team_domain(entrants):
@@ -61,6 +76,7 @@ def test_match_and_record(entrants, tmp_path):
     assert rec["winner"] is None
     path = referee.save(rec, tmp_path)
     compact = json.loads(path.read_text())
+    assert compact["draw"]["fingerprint"]
     assert "results" not in compact and len(compact["summary"]["a"]) == 3
     assert (tmp_path / "runs" / "001.json").exists()
 

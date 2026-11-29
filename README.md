@@ -5,7 +5,7 @@ A never-ending survival show. Two nations of creatures live on the same world of
 - **The Control Room** has a government. It hears what every citizen sees and writes the law: one rule for everyone, binding, changed whenever the government decides.
 - **The Free Agents** have no government. Every creature acts on its own genome, judges only its own good and may change its own mind. Children inherit their parents' genes, never quite exactly.
 
-Both nations play the same maps with the same seeds. Within every map the world gets harsher until nobody can live; how it gets harsher is drawn fresh for every match and announced only afterwards. The nation that survives longer wins the map, and the team that wins more maps wins the match. Then both teams go back to the garage and come back stronger.
+Both nations play their own copy of the same maps, from the same seeds. Within every map the world gets harsher until nobody can live; how it gets harsher is drawn fresh for every match and announced only afterwards. The nation that survives longer wins the map, and the team that wins more maps wins the match. Then both teams go back to the garage and come back stronger.
 
 The question behind it: when do concentrated decisions beat distributed ones, why, and at what cost?
 
@@ -32,10 +32,10 @@ python -m pip install pytest && python -m pytest
 
 ## Writing a contestant
 
-One module per version in your team's folder:
+Each team owns a top-level directory and organises it as it likes. A contestant is a module `<name>_v<N>.py` anywhere in it:
 
-- `evosoc/teams/centralizers/<name>_v<N>.py` with `class Government(evosoc.api.Government)`
-- `evosoc/teams/decentralizers/<name>_v<N>.py` with `class Mind(evosoc.api.Mind)`
+- `centralizers/…/<name>_v<N>.py` with `class Government(evosoc.api.Government)`
+- `decentralizers/…/<name>_v<N>.py` with `class Mind(evosoc.api.Mind)`
 
 plus `NAME`, `IDEA` and `BATTLE_CRY`. The interfaces are in [evosoc/api.py](evosoc/api.py); what each side may and may not do is in [the rules](docs/rules.md#5-the-two-domains).
 
@@ -46,7 +46,8 @@ evosoc/api.py       what teams build on: views, actions, Government, Law, Mind
 evosoc/world.py     maps, first creatures, hardship
 evosoc/engine.py    one nation on one map, with the domain checks
 evosoc/referee.py   contestants, checks, matches, records
-evosoc/teams/       the contestants, one folder per team
+centralizers/       The Control Room's directory
+decentralizers/     The Free Agents' directory
 data/               contestant declarations and match records (read by the site)
 site/               the static site
 ```
