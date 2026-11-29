@@ -173,7 +173,8 @@ def render(data: Path) -> str:
         history = "\n".join(match_card(m, display) for m in matches)
         ticker = [f"Match {latest['match']}: {latest.get('score', '')}",
                   f"{TEAMS['centralizers']} {total['centralizers']}, {TEAMS['decentralizers']} {total['decentralizers']}",
-                  "The losers are back in the lab", "Stick around"]
+                  "The losers are back in the lab" if latest.get("winner") else "Both teams are back in the lab",
+                  "Stick around"]
     elif entrants:
         stage = challengers(entrants)
         history = '<p class="empty">No matches yet. The first one is close.</p>'
