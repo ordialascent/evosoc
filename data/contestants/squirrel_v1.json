@@ -1,0 +1,105 @@
+{
+ "id": "squirrel_v1",
+ "team": "decentralizers",
+ "name": "Squirrel",
+ "version": 1,
+ "idea": "Every creature hoards a reserve sized by its own genes, breeds only when that reserve is full, and passes its hoard down its family line by gift and by will.",
+ "battle_cry": "Nobody plans the winter. Everybody fills their own nest.",
+ "genes": {
+  "reserve_ticks": {
+   "lo": 0.0,
+   "hi": 60.0,
+   "start": 12.0
+  },
+  "reserve_base": {
+   "lo": 0.0,
+   "hi": 100.0,
+   "start": 20.0
+  },
+  "endow": {
+   "lo": 0.05,
+   "hi": 0.8,
+   "start": 0.35
+  },
+  "partner_ticks": {
+   "lo": 0.0,
+   "hi": 40.0,
+   "start": 5.0
+  },
+  "kin_rich": {
+   "lo": 1.0,
+   "hi": 6.0,
+   "start": 2.0
+  },
+  "kin_share": {
+   "lo": 0.0,
+   "hi": 0.5,
+   "start": 0.15
+  },
+  "handover_lead": {
+   "lo": 0.0,
+   "hi": 10.0,
+   "start": 1.0
+  },
+  "scout_persist": {
+   "lo": 1.0,
+   "hi": 40.0,
+   "start": 20.0
+  },
+  "stay_bias": {
+   "lo": 0.0,
+   "hi": 2.0,
+   "start": 0.0
+  },
+  "caution": {
+   "lo": 0.0,
+   "hi": 3.0,
+   "start": 0.0
+  },
+  "urgency": {
+   "lo": 0.0,
+   "hi": 3.0,
+   "start": 1.0
+  },
+  "max_kids": {
+   "lo": 0.0,
+   "hi": 8.0,
+   "start": 3.0
+  },
+  "crowd": {
+   "lo": 0.0,
+   "hi": 1.0,
+   "start": 0.3
+  },
+  "famine_ratio": {
+   "lo": 0.0,
+   "hi": 4.0,
+   "start": 2.2
+  },
+  "famine_memory": {
+   "lo": 0.01,
+   "hi": 0.5,
+   "start": 0.1
+  },
+  "famine_reserve": {
+   "lo": 0.5,
+   "hi": 10.0,
+   "start": 3.0
+  },
+  "sacrifice_ticks": {
+   "lo": 0.0,
+   "hi": 400.0,
+   "start": 150.0
+  },
+  "gather": {
+   "lo": 0.0,
+   "hi": 1.0,
+   "start": 1.0
+  },
+  "partner_met": {
+   "lo": 1.0,
+   "hi": 4.99,
+   "start": 4.99
+  }
+ }
+}
