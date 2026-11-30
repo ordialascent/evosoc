@@ -81,14 +81,16 @@ def test_match_card_has_the_show(tmp_path):
     site_build.build(data, tmp_path / "out")
     page = (tmp_path / "out" / "index.html").read_text()
     assert "Photo finish" in page and "outlasted Mind v1 by 10 ticks" in page
-    assert "Moment of the match" in page and "tick 100: Gov v1 went from 200 to 40" in page
+    assert "Did you notice?" in page and "tick 100: Gov v1 went from 200 to 40" in page
     assert '<svg class="race"' in page and "The cost" in page and "Biggest treasury" in page
     assert 'data-src="replays/001.json"' in page and 'src="replay.js"' in page
     assert page.index('<svg class="race"') < page.index('class="replay"') < page.index("The story")
-    assert page.count('<details class="fold') == 5 and page.count('<svg class="popchart"') == 2
+    assert page.count('<details class="fold') == 4 and page.count('<svg class="popchart"') == 2
     assert 'href="matches.html#match-1"' in page and "Running total" not in page
     assert page.index('class="replay"') < page.index('class="teaser">Gov &lt;wins&gt; it!') < page.index("The story")
-    assert page.index("Gov held on.") < page.index("What it tells us") < page.index("Plans can work.") < page.index("The twist")
+    assert page.index("Gov held on.") < page.index("What it tells us") < page.index("Plans can work.") < page.index("Did you notice?")
+    assert page.index('<svg class="race"') < page.index("How the world ends:</span> The fields dried up.") < page.index('class="replay"')
+    assert "The twist" not in page
     assert (tmp_path / "out" / "replays" / "001.json").exists()
     assert (tmp_path / "out" / "replay.js").exists()
 
@@ -109,3 +111,15 @@ def test_detail_logs(tmp_path):
     assert "gov_v1" in cr and ">won<" in cr and ">2–1<" in cr and "treasury" in cr
     assert ">lost<" in fa and ">1–2<" in fa and "<th>gene</th>" in fa and "treasury" not in fa
     assert "Match 1: A gov_v1 vs B mind_v1" in ml and "drought (end=400)" in ml and ">1001003<" in ml
+
+
+def test_quirk_replaces_the_automatic_moment(tmp_path):
+    data = _match_data(tmp_path)
+    path = data / "matches" / "001.json"
+    m = json.loads(path.read_text())
+    m["quirk"], m["quirk_tick"] = "The loser had more people.", 50
+    path.write_text(json.dumps(m))
+    site_build.build(data, tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    assert "Did you notice?</summary><p>The loser had more people.</p>" in page
+    assert "went from 200 to 40" not in page and 'class="mark" x1="30.0"' in page

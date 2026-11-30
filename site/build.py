@@ -260,22 +260,25 @@ def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, 
         if m.get("lesson"):
             story_body += f'<p class="lesson"><span class="tag">What it tells us</span> {esc(m["lesson"])}</p>'
         folds.append(fold("The story", story_body))
-    how = m.get("hardship") or {}
-    story = how.get("story") or how.get("name")
-    if story:
-        folds.append(fold("The twist", f"<p>{esc(story[:1].upper() + story[1:])}.</p>"))
     if m.get("decided_by") == "forfeit":
         folds.append(fold("Forfeit", f'<p>{esc(", ".join(names[s] for s in m.get("fouls", {})))} broke the rules.</p>'))
     pf = photo(m, names)
     if pf:
         folds.append(fold("Photo finish", f"<p>{esc(pf)}</p>" + (pop_chart(rep, side_team, finish=True) if rep else "")))
+    # "Did you notice?": the host's hand-written quirk of the match, else the automatic moment.
     mo = moment(m, names, rep)
+    if m.get("quirk"):
+        mo = (m["quirk"], m.get("quirk_tick", mo[1] if mo else None))
     if mo:
-        folds.append(fold("Moment of the match",
+        folds.append(fold("Did you notice?",
                           f"<p>{esc(mo[0])}</p>" + (pop_chart(rep, side_team, mark=mo[1]) if rep else "")))
     cost = cost_panel(m, names, side_team)
     if cost:
         folds.append(cost)
+    how = m.get("hardship") or {}
+    story = how.get("story") or how.get("name")
+    ending = (f'<p class="ending"><span class="label">How the world ends:</span> '
+              f'{esc(story[:1].upper() + story[1:])}.</p>' if story else "")
     teaser = f'<p class="teaser">{esc(m["teaser"])}</p>' if m.get("teaser") else ""
     details = (f'<p class="details-link"><a href="matches.html#match-{esc(m["match"])}">'
                f'All the numbers for match {esc(m["match"])} →</a></p>')
@@ -283,7 +286,7 @@ def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, 
         f'<article class="card match" id="match-{esc(m["match"])}">'
         f'<h3 class="match-no">Match {esc(m["match"])}</h3>'
         f'{result}<p class="mapscore">maps {esc(m.get("score", ""))}</p>'
-        f'{race_chart(m, side_team)}{replay}{teaser}<div class="folds">{"".join(folds)}</div>{details}</article>'
+        f'{race_chart(m, side_team)}{ending}{replay}{teaser}<div class="folds">{"".join(folds)}</div>{details}</article>'
     )
 
 
