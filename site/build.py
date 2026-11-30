@@ -253,7 +253,7 @@ def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, 
         replay = (f'<div class="replay" data-src="replays/{m["match"]:03d}.json" '
                   f'data-a="{esc(side_team["a"])}" data-b="{esc(side_team["b"])}" '
                   f'data-na="{esc(names["a"])}" data-nb="{esc(names["b"])}">'
-                  f'<button type="button" class="play-replay">▶ Watch map {rep["map"]} side by side</button></div>')
+                  f'<p class="replay-wait">Loading the replay of map {rep["map"]}…</p></div>')
     folds = []
     if m.get("takeaway"):
         folds.append(fold("The story", f'<p>{esc(m["takeaway"])}</p>'))
