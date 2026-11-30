@@ -90,8 +90,8 @@ def test_domain_checks():
     with pytest.raises(DomainError, match="must not change"):
         run(w, Shared, max_ticks=5)
     # memory has a practical limit
-    with pytest.raises(DomainError, match="memory"):
-        run(w, _bad_mind(move=lambda me, v: me.memory.update(x="y" * 5000)), max_ticks=5)
+    with pytest.raises(DomainError, match="brain"):
+        run(w, _bad_mind(move=lambda me, v: me.memory.update(x="y" * 20_000)), max_ticks=5)
     # moves only to visible free cells
     with pytest.raises(DomainError, match="visible"):
         run(w, _bad_mind(move=lambda me, v: (20, 20)), max_ticks=5)

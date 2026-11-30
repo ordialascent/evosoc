@@ -101,14 +101,15 @@ The API is in `evosoc/api.py`. A team edits only its own directory. Every versio
 
 ## 6. Practical limits
 
+Equal between the teams: every member brings the same brain, and a government's brain is as big as a nation of 1,000 (about the largest a nation gets).
+
 | Limit | Value |
 |---|---|
 | Map | 50 × 50, 250 first creatures |
 | Longest map | 5,000 ticks; nations still alive then tie the map |
-| Team code time | 600 s per map on the referee's machine |
-| Creature memory | 1 KB (pickled) |
-| Government memory | 50 MB (pickled) |
-| Genes | at most 64 |
+| Team code time | 600 s per map on the referee's machine, for each team |
+| A creature's brain | genes + private memory ≤ 16 KB (pickled), at most 1,024 genes |
+| A government's brain | its memory + the law in force ≤ 16 MB (pickled), = 1,000 creature brains |
 
 ## 7. Score
 

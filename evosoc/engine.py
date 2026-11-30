@@ -19,8 +19,11 @@ from .api import DIRS, Act, Census, Government, Law, Me, Mind, Neighbour, View
 from .world import FERTILE, MAX_TICKS, SIZE, World
 
 GENE_ERROR = 0.01            # copying error: sd as a share of a gene's range
-MIND_MEMORY_BYTES = 1024     # practical: a creature's private memory
-GOVERNMENT_MEMORY_BYTES = 50_000_000  # practical: a government's memory
+# Practical limits, equal between the teams: a government's brain is as big as
+# the brains of a nation of 1,000 creatures (about the largest a nation gets).
+BRAIN_BYTES = 16 * 1024                     # a creature: genes + memory, pickled
+MAX_GENES = 1024
+GOVERNMENT_BRAIN_BYTES = 1000 * BRAIN_BYTES  # a government: its memory + the law in force
 COMPUTE_SECONDS = 600.0      # practical: team code time per map
 
 
@@ -96,8 +99,8 @@ def _state(obj) -> bytes:
 
 def _check_genes(cls):
     genes = cls.GENES
-    if not isinstance(genes, dict) or len(genes) > 64:
-        raise DomainError("GENES must be a dict of at most 64 genes")
+    if not isinstance(genes, dict) or len(genes) > MAX_GENES:
+        raise DomainError(f"GENES must be a dict of at most {MAX_GENES} genes")
     for name, g in genes.items():
         if not (g.lo <= g.start <= g.hi) or not g.lo < g.hi:
             raise DomainError(f"gene {name}: need lo < hi and lo <= start <= hi")
@@ -383,13 +386,14 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                 raise DomainError("a Mind class must not change (no shared state between creatures)")
             if t % 50 == 0:
                 for c in creatures:
-                    if len(pickle.dumps(c.me.memory)) > MIND_MEMORY_BYTES:
-                        raise DomainError(f"a creature's memory is over {MIND_MEMORY_BYTES} bytes")
+                    if len(pickle.dumps((c.me.genome, c.me.memory))) > BRAIN_BYTES:
+                        raise DomainError(f"a creature's brain (genes + memory) is over {BRAIN_BYTES} bytes")
         else:
             if _state(law) != law_state:
                 raise DomainError("a Law must not change while in force; legislate a new one")
-            if t % 100 == 0 and len(_state(government)) > GOVERNMENT_MEMORY_BYTES:
-                raise DomainError(f"the government's memory is over {GOVERNMENT_MEMORY_BYTES} bytes")
+            if t % 50 == 0 and len(_state(government)) + len(law_state) > GOVERNMENT_BRAIN_BYTES:
+                raise DomainError(f"the government's brain (memory + law) is over "
+                                  f"{GOVERNMENT_BRAIN_BYTES} bytes")
         if team_time > compute_seconds:
             raise ComputeLimit(f"team code used {team_time:.0f} s on map {world.seed}")
 
