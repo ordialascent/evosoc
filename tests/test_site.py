@@ -72,8 +72,9 @@ def _match_data(tmp_path, with_replay=True):
         pop_b = [150] * 490
         (data / "replays" / "001.json").write_text(json.dumps({
             "match": 1, "map": 3, "seed": 1_001_003, "every": 5,
-            "a": {"survived": 500, "frames": [frame] * 100, "series": {"population": pop_a}},
-            "b": {"survived": 490, "frames": [frame] * 98, "series": {"population": pop_b}}}))
+            "a": {"survived": 500, "frames": [frame] * 100, "series": {"population": pop_a, "laws": [[0, 0, "Law"], [5, 9, "Law"]]}},
+            "b": {"survived": 490, "frames": [frame] * 98, "series": {"population": pop_b, "genes": [
+                {"tick": 0, "g": [1.0, 0.5]}, {"tick": 50, "g": [1.5, 0.2]}]}}}))
     return data
 
 
@@ -111,6 +112,8 @@ def test_detail_logs(tmp_path):
     ml = (tmp_path / "out" / "matches.html").read_text()
     assert "gov_v1" in cr and ">won<" in cr and ">2–1<" in cr and "treasury" in cr
     assert ">lost<" in fa and ">1–2<" in fa and "<th>gene</th>" in fa and "treasury" not in fa
+    assert "Laws in force" in cr and "new laws in force" in cr and 'class="lawstrip"' in cr
+    assert "Gene drift" in fa and 'class="gene"' in fa
     assert "Match 1: A gov_v1 vs B mind_v1" in ml and "drought (end=400)" in ml and ">1001003<" in ml
 
 

@@ -99,6 +99,9 @@ def test_replay_matches_the_match(entrants, tmp_path):
     assert rep["map"] == pf["map"] and rep["a"]["survived"] == pf["a"] and rep["b"]["survived"] == pf["b"]
     assert rep["a"]["frames"] and len(rep["a"]["frames"][0]["sugar"]) == 2500
     assert referee.save_replay(rep, tmp_path).exists()
+    laws, genes = rep["a"]["series"]["laws"], rep["b"]["series"]["genes"]
+    assert laws[0][0] == 0 and all(a <= b < c for (a, b, _), (c, _, _) in zip(laws, laws[1:]))
+    assert genes and genes[0]["tick"] == 0
 
 
 def test_arrival_is_kept_and_protests_are_written(monkeypatch, tmp_path):

@@ -6,6 +6,7 @@
                                                  run on training seeds (< 1,000,000)
     python -m evosoc match <N> <a> <b> --hardship <name>
                                                  run match N, write data/matches/NNN.json
+    python -m evosoc replay <N>                  rerun match N's photo-finish map for the site
     python -m evosoc protest <team> --after <N> "<text>"
                                                  file a protest after match N (the loser)
     python -m evosoc hardships                   the House's library of hardships
@@ -53,6 +54,10 @@ def main(argv=None) -> int:
     m.add_argument("--hardship", required=True)
     m.add_argument("--workers", type=int)
     m.add_argument("--data", type=Path, default=Path("data"))
+    rp = sub.add_parser("replay")
+    rp.add_argument("number", type=int)
+    rp.add_argument("--workers", type=int)
+    rp.add_argument("--data", type=Path, default=Path("data"))
     pr = sub.add_parser("protest")
     pr.add_argument("team", choices=sorted(referee.TEAMS))
     pr.add_argument("--after", type=int, required=True)
@@ -85,6 +90,10 @@ def main(argv=None) -> int:
         rep = referee.replay(record, args.workers)
         if rep:
             print(f"written {referee.save_replay(rep, args.data)}")
+    elif args.cmd == "replay":
+        record = json.loads((args.data / "matches" / f"{args.number:03d}.json").read_text())
+        rep = referee.replay(record, args.workers)
+        print(f"written {referee.save_replay(rep, args.data)}" if rep else "no photo finish to replay")
     elif args.cmd == "protest":
         print(f"written {referee.write_protest(args.team, args.after, args.text)}")
     elif args.cmd == "hardships":

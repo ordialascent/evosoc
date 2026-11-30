@@ -240,6 +240,18 @@ body.log::after { content: none; }
 body.log h2 { font: 700 1rem var(--mono); text-transform: uppercase; letter-spacing: .08em; margin: 2rem 0 .5rem; border-bottom: 1px solid var(--line); }
 body.log h3 { font: 700 .95rem var(--mono); margin: 1rem 0 .2rem; }
 .scroll { overflow-x: auto; }
+.popchart.inside { height: 2.5rem; margin-bottom: 0; }
+.lawstrip { display: block; width: 100%; height: .6rem; background: rgba(255,255,255,.04); }
+.lawstrip rect { fill: var(--c); }
+.axis { display: flex; justify-content: space-between; margin: 0 0 .6rem; font: .7rem var(--mono); color: var(--muted); }
+.genes { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .4rem 1rem; margin: .6rem 0; }
+.gene { margin: 0; }
+.gene figcaption { font: .75rem var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gene figcaption span { color: var(--muted); }
+.gene svg { display: block; width: 100%; height: 2.2rem; background: rgba(255,255,255,.04); }
+.gene polygon { fill: var(--d); opacity: .25; }
+.gene polyline { fill: none; stroke: var(--d); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.gene .axis { margin: 0; }
 table.data { border-collapse: collapse; font: .8rem var(--mono); margin: .4rem 0 1rem; }
 table.data th, table.data td { padding: .15rem .6rem .15rem 0; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 table.data th { color: var(--muted); font-weight: 400; }

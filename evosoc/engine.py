@@ -151,6 +151,8 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
     lifespans: list[int] = []
     frames = []
     gene_log = []  # Decentralizers: mean and sd of each gene every 50 ticks
+    law_log = []   # Centralizers: [first, last, law class]: a different law came into force on
+                   # every tick from first to last (runs of consecutive ticks, to stay small)
     births_last = deaths_last = 0
     survived = 0
     fert_lo, fert_hi = FERTILE
@@ -214,7 +216,14 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                 law = new
             if law is None:
                 law = Law()
-            law_state = _state(law)
+            new_state = _state(law)
+            cls_name = type(law).__name__
+            if t == 0 or new_state != law_state or cls_name != law_log[-1][2]:
+                if law_log and law_log[-1][1] == t - 1 and law_log[-1][2] == cls_name:
+                    law_log[-1][1] = t
+                else:
+                    law_log.append([t, t, cls_name])
+            law_state = new_state
 
         # 3. Social phase: everyone decides on the same snapshot.
         acts: list[Act | None] = []
@@ -432,5 +441,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
     }
     if kind == "mind":
         series["genes"] = gene_log
+    else:
+        series["laws"] = law_log
     return Result(world.seed, name, survived, hardship.public(), series, summary, frames,
                   round(team_time, 2))
