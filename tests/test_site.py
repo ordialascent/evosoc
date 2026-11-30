@@ -40,7 +40,7 @@ def test_escapes_and_lists_matches(tmp_path):
         "hardship": {"name": "drought", "story": "the fields dried up one by one"}}))
     site_build.build(data, tmp_path / "out")
     page = (tmp_path / "out" / "index.html").read_text()
-    assert 'id="match-1"' in page and "&lt;X&gt; v1 wins" in page and "over Y v1" in page
+    assert 'id="match-1"' in page and "&lt;X&gt; v1 wins" in page and 'Y v1</strong> of The Free Agents' in page
     assert "dried up" in page and ">1</span>" in page
 
 
@@ -83,6 +83,9 @@ def test_match_card_has_the_show(tmp_path):
     assert "Moment of the match" in page and "tick 100: Gov v1 went from 200 to 40" in page
     assert '<svg class="race"' in page and "The cost" in page and "Biggest treasury" in page
     assert 'data-src="replays/001.json"' in page and 'src="replay.js"' in page
+    assert page.index('<svg class="race"') < page.index('class="replay"') < page.index("The twist")
+    assert page.count('<details class="fold') == 4 and page.count('<svg class="popchart"') == 2
+    assert 'href="matches.html#match-1"' in page and "Running total" not in page
     assert (tmp_path / "out" / "replays" / "001.json").exists()
     assert (tmp_path / "out" / "replay.js").exists()
 
