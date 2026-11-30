@@ -519,7 +519,69 @@ def f3(x) -> str:
     return "–" if x is None else f"{x:.3f}"
 
 
-def team_log(team: str, contestants: list[dict], matches: list[dict], teams: dict) -> str:
+def inside_run(team: str, m: dict, rep: dict, side: str, genes: dict | None) -> str:
+    """What happened inside one nation on the photo-finish map: the Control Room's law
+    changes, or the drift of the Free Agents' genes (mean ± spread)."""
+    ser = rep[side]["series"]
+    pop = ser["population"]
+    n = max(len(rep[s]["series"]["population"]) for s in "ab") or 1
+    W, H = 300, 40
+    x = lambda t: W * t / n  # noqa: E731
+    top = max(pop + [1])
+    pts = " ".join(f"{x(t):.1f},{H - H * v / top:.1f}" for t, v in enumerate(pop))
+    head = (f'<h3 id="match-{m["match"]}-inside">Match {m["match"]}, map {rep["map"]} (photo finish, '
+            f'seed {rep["seed"]}): {esc(m["contestants"][side])}, {len(pop):,} ticks</h3>')
+    popline = (f'<svg class="popchart inside" viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" '
+               f'aria-label="Population, tick by tick"><polyline class="{esc(team)}" points="{pts}"/></svg>')
+    if team == "centralizers":
+        laws = ser.get("laws")
+        if laws is None:
+            return head + '<p class="empty">No law record for this match.</p>'
+        bars = "".join(f'<rect x="{x(a):.2f}" y="0" width="{max(0.4, x(b + 1) - x(a)):.2f}" height="8"/>'
+                       for a, b, _ in laws)
+        strip = (f'<svg class="lawstrip" viewBox="0 0 {W} 8" preserveAspectRatio="none" role="img" '
+                 f'aria-label="Ticks on which a new law came into force">{bars}</svg>')
+        changes = sum(b - a + 1 for a, b, _ in laws)
+        kinds = sorted({k for *_, k in laws})
+        quiet = [laws[i + 1][0] - laws[i][1] - 1 for i in range(len(laws) - 1)] + [len(pop) - 1 - laws[-1][1]]
+        rows = [["new laws in force", f"{changes:,} (on {changes / max(1, len(pop)):.0%} of ticks)"],
+                ["first / last change", f"tick {laws[0][0]:,} / tick {laws[-1][1]:,}"],
+                ["longest stretch without a change", f"{max(quiet):,} ticks"],
+                ["law types", ", ".join(kinds)]]
+        return (head + popline + strip + '<p class="axis"><span>tick 0</span><span>tick '
+                f'{n - 1:,}</span></p>' + table(["", ""], rows, "facts")
+                + '<p class="note">Top: population. Bottom: a mark on every tick on which the government '
+                  'put a different law in force (it may keep a law for as long as it likes).</p>')
+    log = ser.get("genes")
+    if not log:
+        return head + '<p class="empty">No gene record for this match.</p>'
+    cells = []
+    for g in [k for k in log[0] if k != "tick"]:
+        lo, hi = (genes or {}).get(g, {}).get("lo"), (genes or {}).get(g, {}).get("hi")
+        means = [e[g][0] for e in log]
+        sds = [e[g][1] for e in log]
+        if lo is None or hi is None or hi <= lo:
+            lo, hi = min(mu - sd for mu, sd in zip(means, sds)), max(mu + sd for mu, sd in zip(means, sds))
+            hi = hi if hi > lo else lo + 1
+        y = lambda v: 30 - 30 * (min(hi, max(lo, v)) - lo) / (hi - lo)  # noqa: E731
+        up = [f"{x(e['tick']):.1f},{y(mu + sd):.1f}" for e, mu, sd in zip(log, means, sds)]
+        down = [f"{x(e['tick']):.1f},{y(mu - sd):.1f}" for e, mu, sd in zip(log, means, sds)][::-1]
+        line = " ".join(f"{x(e['tick']):.1f},{y(mu):.1f}" for e, mu in zip(log, means))
+        cells.append(f'<figure class="gene"><figcaption><b>{esc(g)}</b> {means[0]:.3g} → {means[-1]:.3g}'
+                     f' <span>± {sds[-1]:.2g}</span></figcaption><svg viewBox="0 0 {W} 30" preserveAspectRatio="none" '
+                     f'role="img" aria-label="{esc(g)}: mean and spread over time, scale {lo:g} to {hi:g}">'
+                     f'<polygon points="{" ".join(up + down)}"/><polyline points="{line}"/></svg>'
+                     f'<p class="axis"><span>{lo:g}</span><span>{hi:g}</span></p></figure>')
+    return (head + popline + f'<p class="axis"><span>tick 0</span><span>tick {n - 1:,}</span></p>'
+            + f'<div class="genes">{"".join(cells)}</div>'
+            + '<p class="note">Top: population. Then one chart per gene, over the same ticks: the mean '
+              'value among living creatures (line) ± one standard deviation (band), every 50 ticks, '
+              'on the gene\'s full range (lo to hi, printed under each chart). Title: mean at the first '
+              'and last record, and the last spread.</p>')
+
+
+def team_log(team: str, contestants: list[dict], matches: list[dict], teams: dict,
+             replays: dict[int, dict] | None = None) -> str:
     mine = [c for c in contestants if c.get("team") == team]
     parts = ["<h2>Versions</h2>"]
     if not mine:
@@ -553,6 +615,15 @@ def team_log(team: str, contestants: list[dict], matches: list[dict], teams: dic
     parts.append('<p class="note">Per-match columns are means over the maps: ticks survived, peak population, '
                  'children born, mean lifespan, share of deaths by starvation, share of creature-ticks '
                  'spent hungry' + (", peak treasury" if team == "centralizers" else "") + ".</p>")
+    inside = []
+    genes = {c["id"]: c.get("genes") for c in contestants}
+    for m in sorted(matches, key=lambda m: m["match"], reverse=True):
+        rep = (replays or {}).get(m["match"])
+        side = next((s for s in "ab" if sides(m, teams)[s] == team), None)
+        if rep and side and side in rep:
+            inside.append(inside_run(team, m, rep, side, genes.get(m["contestants"][side])))
+    parts.append("<h2>" + ("Laws in force" if team == "centralizers" else "Gene drift") + "</h2>")
+    parts.extend(inside or ['<p class="empty">No matches yet.</p>'])
     return "\n".join(parts)
 
 
@@ -585,11 +656,13 @@ def match_log(matches: list[dict]) -> str:
     return "\n".join(parts)
 
 
-def render_logs(data: Path) -> dict[str, str]:
+def render_logs(data: Path, replays: dict[int, dict] | None = None) -> dict[str, str]:
     contestants = load_dir(data / "contestants")
     matches = load_dir(data / "matches")
     teams = {c["id"]: c.get("team") for c in contestants}
-    pages = {LOGS[t]: LOG_SHELL.format(title=f"{TEAMS[t]} log", body=team_log(t, contestants, matches, teams))
+    replays = load_replays(data) if replays is None else replays
+    pages = {LOGS[t]: LOG_SHELL.format(title=f"{TEAMS[t]} log",
+                                       body=team_log(t, contestants, matches, teams, replays))
              for t in TEAM_ORDER}
     pages["matches.html"] = LOG_SHELL.format(title="Match log", body=match_log(matches))
     return pages
@@ -601,7 +674,7 @@ def build(data: Path, out: Path) -> None:
     out.mkdir(parents=True)
     replays = load_replays(data)
     (out / "index.html").write_text(render(data, replays))
-    for name, page in render_logs(data).items():
+    for name, page in render_logs(data, replays).items():
         (out / name).write_text(page)
     if replays:
         (out / "replays").mkdir()

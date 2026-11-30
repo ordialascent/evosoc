@@ -203,7 +203,8 @@ def replay(record: dict, workers=None) -> dict | None:
             return None
         keep = ("population", "hungry", "starved", "births", "treasury")
         out[side] = {"survived": r["survived"], "frames": r["frames"],
-                     "series": {k: r["series"][k] for k in keep}}
+                     "series": {k: r["series"][k] for k in keep + ("genes", "laws")
+                                if k in r["series"]}}
     return out
 
 
