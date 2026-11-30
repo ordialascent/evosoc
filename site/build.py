@@ -255,8 +255,11 @@ def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, 
                   f'data-na="{esc(names["a"])}" data-nb="{esc(names["b"])}">'
                   f'<p class="replay-wait">Loading the replay of map {rep["map"]}…</p></div>')
     folds = []
-    if m.get("takeaway"):
-        folds.append(fold("The story", f'<p>{esc(m["takeaway"])}</p>'))
+    if m.get("takeaway") or m.get("lesson"):
+        story_body = f'<p>{esc(m["takeaway"])}</p>' if m.get("takeaway") else ""
+        if m.get("lesson"):
+            story_body += f'<p class="lesson"><span class="tag">What it tells us</span> {esc(m["lesson"])}</p>'
+        folds.append(fold("The story", story_body))
     how = m.get("hardship") or {}
     story = how.get("story") or how.get("name")
     if story:
@@ -273,12 +276,13 @@ def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, 
     cost = cost_panel(m, names, side_team)
     if cost:
         folds.append(cost)
+    teaser = f'<p class="teaser">{esc(m["teaser"])}</p>' if m.get("teaser") else ""
     details = (f'<p class="details-link"><a href="matches.html#match-{esc(m["match"])}">'
                f'All the numbers for match {esc(m["match"])} →</a></p>')
     return (
         f'<article class="card match" id="match-{esc(m["match"])}">'
         f'<h3 class="match-no">Match {esc(m["match"])}</h3>'
-        f'{result}<p class="mapscore">maps {esc(m.get("score", ""))}</p>'
+        f'{result}{teaser}<p class="mapscore">maps {esc(m.get("score", ""))}</p>'
         f'{race_chart(m, side_team)}{replay}<div class="folds">{"".join(folds)}</div>{details}</article>'
     )
 

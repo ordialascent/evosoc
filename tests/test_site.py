@@ -61,6 +61,7 @@ def _match_data(tmp_path, with_replay=True):
     (data / "matches" / "001.json").write_text(json.dumps({
         "match": 1, "contestants": {"a": "gov_v1", "b": "mind_v1"}, "winner": "a", "score": "2–1",
         "decided_by": "maps", "fouls": {}, "maps": maps, "summary": summ,
+        "takeaway": "Gov held on.", "teaser": "Gov <wins> it!", "lesson": "Plans can work.",
         "hardship": {"name": "drought", "story": "the fields dried up", "end": 400},
         "photo_finish": {"map": 3, "seed": 1_001_003, "a": 500, "b": 490, "margin": 10, "winner": "a"}}))
     if with_replay:
@@ -83,9 +84,11 @@ def test_match_card_has_the_show(tmp_path):
     assert "Moment of the match" in page and "tick 100: Gov v1 went from 200 to 40" in page
     assert '<svg class="race"' in page and "The cost" in page and "Biggest treasury" in page
     assert 'data-src="replays/001.json"' in page and 'src="replay.js"' in page
-    assert page.index('<svg class="race"') < page.index('class="replay"') < page.index("The twist")
-    assert page.count('<details class="fold') == 4 and page.count('<svg class="popchart"') == 2
+    assert page.index('<svg class="race"') < page.index('class="replay"') < page.index("The story")
+    assert page.count('<details class="fold') == 5 and page.count('<svg class="popchart"') == 2
     assert 'href="matches.html#match-1"' in page and "Running total" not in page
+    assert page.index('class="teaser">Gov &lt;wins&gt; it!') < page.index('<svg class="race"')
+    assert page.index("Gov held on.") < page.index("What it tells us") < page.index("Plans can work.") < page.index("The twist")
     assert (tmp_path / "out" / "replays" / "001.json").exists()
     assert (tmp_path / "out" / "replay.js").exists()
 
