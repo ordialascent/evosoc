@@ -1,0 +1,589 @@
+{
+ "match": 2,
+ "date": "2026-11-30T19:29:43Z",
+ "contestants": {
+  "a": "granary_v2",
+  "b": "ark_v1"
+ },
+ "winner": "a",
+ "decided_by": "maps",
+ "fouls": {},
+ "score": "20–1",
+ "maps": [
+  {
+   "seed": 1002001,
+   "a": 1963,
+   "b": 1651,
+   "winner": "a"
+  },
+  {
+   "seed": 1002002,
+   "a": 1791,
+   "b": 1621,
+   "winner": "a"
+  },
+  {
+   "seed": 1002003,
+   "a": 1923,
+   "b": 1736,
+   "winner": "a"
+  },
+  {
+   "seed": 1002004,
+   "a": 1745,
+   "b": 1445,
+   "winner": "a"
+  },
+  {
+   "seed": 1002005,
+   "a": 835,
+   "b": 649,
+   "winner": "a"
+  },
+  {
+   "seed": 1002006,
+   "a": 116,
+   "b": 767,
+   "winner": "b"
+  },
+  {
+   "seed": 1002007,
+   "a": 890,
+   "b": 739,
+   "winner": "a"
+  },
+  {
+   "seed": 1002008,
+   "a": 1820,
+   "b": 1620,
+   "winner": "a"
+  },
+  {
+   "seed": 1002009,
+   "a": 1349,
+   "b": 1224,
+   "winner": "a"
+  },
+  {
+   "seed": 1002010,
+   "a": 1832,
+   "b": 1726,
+   "winner": "a"
+  },
+  {
+   "seed": 1002011,
+   "a": 1747,
+   "b": 1523,
+   "winner": "a"
+  },
+  {
+   "seed": 1002012,
+   "a": 1594,
+   "b": 1502,
+   "winner": "a"
+  },
+  {
+   "seed": 1002013,
+   "a": 1547,
+   "b": 1292,
+   "winner": "a"
+  },
+  {
+   "seed": 1002014,
+   "a": 831,
+   "b": 456,
+   "winner": "a"
+  },
+  {
+   "seed": 1002015,
+   "a": 1364,
+   "b": 1215,
+   "winner": "a"
+  },
+  {
+   "seed": 1002016,
+   "a": 1446,
+   "b": 1278,
+   "winner": "a"
+  },
+  {
+   "seed": 1002017,
+   "a": 1183,
+   "b": 871,
+   "winner": "a"
+  },
+  {
+   "seed": 1002018,
+   "a": 1256,
+   "b": 959,
+   "winner": "a"
+  },
+  {
+   "seed": 1002019,
+   "a": 1121,
+   "b": 958,
+   "winner": "a"
+  },
+  {
+   "seed": 1002020,
+   "a": 599,
+   "b": 537,
+   "winner": "a"
+  },
+  {
+   "seed": 1002021,
+   "a": 1762,
+   "b": 1520,
+   "winner": "a"
+  }
+ ],
+ "hardship": {
+  "name": "rot",
+  "story": "the fields dried up one by one, and stored sugar rotted",
+  "end": 1936,
+  "rot": 0.0107
+ },
+ "photo_finish": {
+  "map": 20,
+  "seed": 1002020,
+  "a": 599,
+  "b": 537,
+  "margin": 62,
+  "winner": "a"
+ },
+ "takeaway": "This match used a new hardship, rot: the fields dried up one by one as before, and every tick a small share of all stored sugar (0.5% to 2%, depending on the map) rotted away, in creatures' pockets and in the treasury alike. It worked: no nation got anywhere near the 5,000-tick clock, and the longest anyone lasted was 1,963 ticks. The Control Room won 20–1, usually by about 190 ticks (median survival 1,446 ticks against 1,278). Its government cut its nation down early, somewhere between tick 300 and 850 on most maps, to a lifeboat of 10 to 20 citizens who burn little sugar, and on 15 maps that lifeboat outlived the last field. The Free Agents died out before the last field dried up on every map. The cost ran the other way: counting every creature alive at every tick, the Free Agents lived 4.3 million creature-ticks against 1.9 million, had 53,683 children against 22,364, and only 7% of their dead starved, against 23% for the Control Room. The Control Room's one loss was map 6, a poor map where its nation collapsed and was gone by tick 116.",
+ "summary": {
+  "a": [
+   {
+    "seed": 1002001,
+    "survived": 1963,
+    "peak_population": 250,
+    "births": 1581,
+    "mean_lifespan": 69.68,
+    "starved_share": 0.149,
+    "hungry_share": 0.002,
+    "peak_treasury": 17752.464
+   },
+   {
+    "seed": 1002002,
+    "survived": 1791,
+    "peak_population": 287,
+    "births": 1249,
+    "mean_lifespan": 74.12,
+    "starved_share": 0.152,
+    "hungry_share": 0.002,
+    "peak_treasury": 13616.893
+   },
+   {
+    "seed": 1002003,
+    "survived": 1923,
+    "peak_population": 281,
+    "births": 1887,
+    "mean_lifespan": 76.08,
+    "starved_share": 0.1,
+    "hungry_share": 0.001,
+    "peak_treasury": 27004.746
+   },
+   {
+    "seed": 1002004,
+    "survived": 1745,
+    "peak_population": 250,
+    "births": 1526,
+    "mean_lifespan": 71.78,
+    "starved_share": 0.184,
+    "hungry_share": 0.003,
+    "peak_treasury": 23681.495
+   },
+   {
+    "seed": 1002005,
+    "survived": 835,
+    "peak_population": 250,
+    "births": 585,
+    "mean_lifespan": 59.98,
+    "starved_share": 0.377,
+    "hungry_share": 0.006,
+    "peak_treasury": 10191.659
+   },
+   {
+    "seed": 1002006,
+    "survived": 116,
+    "peak_population": 250,
+    "births": 157,
+    "mean_lifespan": 25.91,
+    "starved_share": 0.87,
+    "hungry_share": 0.035,
+    "peak_treasury": 1608.684
+   },
+   {
+    "seed": 1002007,
+    "survived": 890,
+    "peak_population": 250,
+    "births": 832,
+    "mean_lifespan": 65.57,
+    "starved_share": 0.2,
+    "hungry_share": 0.003,
+    "peak_treasury": 12034.592
+   },
+   {
+    "seed": 1002008,
+    "survived": 1820,
+    "peak_population": 263,
+    "births": 1295,
+    "mean_lifespan": 74.68,
+    "starved_share": 0.183,
+    "hungry_share": 0.002,
+    "peak_treasury": 14834.133
+   },
+   {
+    "seed": 1002009,
+    "survived": 1349,
+    "peak_population": 250,
+    "births": 1009,
+    "mean_lifespan": 69.4,
+    "starved_share": 0.356,
+    "hungry_share": 0.005,
+    "peak_treasury": 7741.24
+   },
+   {
+    "seed": 1002010,
+    "survived": 1832,
+    "peak_population": 250,
+    "births": 1195,
+    "mean_lifespan": 68.54,
+    "starved_share": 0.207,
+    "hungry_share": 0.003,
+    "peak_treasury": 14431.975
+   },
+   {
+    "seed": 1002011,
+    "survived": 1747,
+    "peak_population": 250,
+    "births": 955,
+    "mean_lifespan": 74.17,
+    "starved_share": 0.198,
+    "hungry_share": 0.003,
+    "peak_treasury": 10378.279
+   },
+   {
+    "seed": 1002012,
+    "survived": 1594,
+    "peak_population": 250,
+    "births": 1722,
+    "mean_lifespan": 70.31,
+    "starved_share": 0.282,
+    "hungry_share": 0.004,
+    "peak_treasury": 11168.141
+   },
+   {
+    "seed": 1002013,
+    "survived": 1547,
+    "peak_population": 318,
+    "births": 1652,
+    "mean_lifespan": 76.54,
+    "starved_share": 0.105,
+    "hungry_share": 0.001,
+    "peak_treasury": 37461.174
+   },
+   {
+    "seed": 1002014,
+    "survived": 831,
+    "peak_population": 250,
+    "births": 528,
+    "mean_lifespan": 60.01,
+    "starved_share": 0.392,
+    "hungry_share": 0.007,
+    "peak_treasury": 12708.693
+   },
+   {
+    "seed": 1002015,
+    "survived": 1364,
+    "peak_population": 250,
+    "births": 1005,
+    "mean_lifespan": 69.09,
+    "starved_share": 0.18,
+    "hungry_share": 0.003,
+    "peak_treasury": 14418.583
+   },
+   {
+    "seed": 1002016,
+    "survived": 1446,
+    "peak_population": 250,
+    "births": 920,
+    "mean_lifespan": 71.79,
+    "starved_share": 0.256,
+    "hungry_share": 0.004,
+    "peak_treasury": 9299.4
+   },
+   {
+    "seed": 1002017,
+    "survived": 1183,
+    "peak_population": 250,
+    "births": 672,
+    "mean_lifespan": 67.32,
+    "starved_share": 0.39,
+    "hungry_share": 0.006,
+    "peak_treasury": 4512.568
+   },
+   {
+    "seed": 1002018,
+    "survived": 1256,
+    "peak_population": 277,
+    "births": 1734,
+    "mean_lifespan": 75.52,
+    "starved_share": 0.213,
+    "hungry_share": 0.003,
+    "peak_treasury": 17490.712
+   },
+   {
+    "seed": 1002019,
+    "survived": 1121,
+    "peak_population": 250,
+    "births": 614,
+    "mean_lifespan": 64.97,
+    "starved_share": 0.308,
+    "hungry_share": 0.005,
+    "peak_treasury": 1767.287
+   },
+   {
+    "seed": 1002020,
+    "survived": 599,
+    "peak_population": 250,
+    "births": 515,
+    "mean_lifespan": 55.08,
+    "starved_share": 0.418,
+    "hungry_share": 0.008,
+    "peak_treasury": 4263.788
+   },
+   {
+    "seed": 1002021,
+    "survived": 1762,
+    "peak_population": 250,
+    "births": 731,
+    "mean_lifespan": 73.81,
+    "starved_share": 0.24,
+    "hungry_share": 0.003,
+    "peak_treasury": 9482.08
+   }
+  ],
+  "b": [
+   {
+    "seed": 1002001,
+    "survived": 1651,
+    "peak_population": 285,
+    "births": 3987,
+    "mean_lifespan": 74.09,
+    "starved_share": 0.044,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002002,
+    "survived": 1621,
+    "peak_population": 402,
+    "births": 5243,
+    "mean_lifespan": 80.87,
+    "starved_share": 0.031,
+    "hungry_share": 0.0,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002003,
+    "survived": 1736,
+    "peak_population": 416,
+    "births": 4978,
+    "mean_lifespan": 80.16,
+    "starved_share": 0.034,
+    "hungry_share": 0.0,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002004,
+    "survived": 1445,
+    "peak_population": 284,
+    "births": 3342,
+    "mean_lifespan": 67.9,
+    "starved_share": 0.056,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002005,
+    "survived": 649,
+    "peak_population": 250,
+    "births": 667,
+    "mean_lifespan": 65.47,
+    "starved_share": 0.227,
+    "hungry_share": 0.004,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002006,
+    "survived": 767,
+    "peak_population": 250,
+    "births": 881,
+    "mean_lifespan": 64.91,
+    "starved_share": 0.19,
+    "hungry_share": 0.003,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002007,
+    "survived": 739,
+    "peak_population": 250,
+    "births": 1537,
+    "mean_lifespan": 68.82,
+    "starved_share": 0.095,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002008,
+    "survived": 1620,
+    "peak_population": 353,
+    "births": 4872,
+    "mean_lifespan": 70.77,
+    "starved_share": 0.036,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002009,
+    "survived": 1224,
+    "peak_population": 250,
+    "births": 1830,
+    "mean_lifespan": 69.14,
+    "starved_share": 0.087,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002010,
+    "survived": 1726,
+    "peak_population": 273,
+    "births": 3328,
+    "mean_lifespan": 78.97,
+    "starved_share": 0.054,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002011,
+    "survived": 1523,
+    "peak_population": 252,
+    "births": 3111,
+    "mean_lifespan": 74.3,
+    "starved_share": 0.054,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002012,
+    "survived": 1502,
+    "peak_population": 257,
+    "births": 2707,
+    "mean_lifespan": 80.8,
+    "starved_share": 0.066,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002013,
+    "survived": 1292,
+    "peak_population": 432,
+    "births": 4621,
+    "mean_lifespan": 70.25,
+    "starved_share": 0.034,
+    "hungry_share": 0.0,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002014,
+    "survived": 456,
+    "peak_population": 250,
+    "births": 566,
+    "mean_lifespan": 66.41,
+    "starved_share": 0.241,
+    "hungry_share": 0.004,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002015,
+    "survived": 1215,
+    "peak_population": 312,
+    "births": 2923,
+    "mean_lifespan": 75.76,
+    "starved_share": 0.057,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002016,
+    "survived": 1278,
+    "peak_population": 250,
+    "births": 2114,
+    "mean_lifespan": 74.4,
+    "starved_share": 0.078,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002017,
+    "survived": 871,
+    "peak_population": 250,
+    "births": 943,
+    "mean_lifespan": 68.64,
+    "starved_share": 0.174,
+    "hungry_share": 0.003,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002018,
+    "survived": 959,
+    "peak_population": 303,
+    "births": 2323,
+    "mean_lifespan": 76.79,
+    "starved_share": 0.065,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002019,
+    "survived": 958,
+    "peak_population": 250,
+    "births": 1049,
+    "mean_lifespan": 64.57,
+    "starved_share": 0.15,
+    "hungry_share": 0.002,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002020,
+    "survived": 537,
+    "peak_population": 250,
+    "births": 678,
+    "mean_lifespan": 61.46,
+    "starved_share": 0.207,
+    "hungry_share": 0.003,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1002021,
+    "survived": 1520,
+    "peak_population": 250,
+    "births": 1983,
+    "mean_lifespan": 74.66,
+    "starved_share": 0.094,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   }
+  ]
+ },
+ "teaser": "A new way for the world to end: the fields dried up again, but this time stored sugar rotted too, so no stockpile could outlast the clock. The Control Room still won 20 of 21 maps, not with a giant granary but by shrinking its nation to a lifeboat of about a dozen light eaters, while the far bigger Free Agents simply grew old and died out before the last field was gone.",
+ "lesson": "When the end is certain and only the last survivor counts, a small, cheap society can outlast a big, thriving one: fewer mouths stretch the last harvests further. But look at the price. For most of each map the Control Room was a nation of a dozen, and its people starved three times as often, while the Free Agents' much larger society hardly starved at all until its end. The Free Agents did not run out of food; they ran out of young people, as fewer children were born than elders died. Real societies rarely face a known, unavoidable end in which more people bring nothing (no trade, no new ideas, no defence), so this says more about what happens when only the last survivor is scored than about which way of life is better.",
+ "quirk": "Hardly any Free Agent starved at the end. Across all 21 maps, in each nation's last 300 ticks, 6,928 Free Agents died of old age and only 108 of hunger: they did not run out of sugar, they stopped having enough children to replace their elders, and the last ones held more sugar each than ever. On map 20 (below), the teal line falls from 146 creatures at tick 300 to none at tick 537, while the Control Room's dozen hold steady; the lines cross at tick 483.",
+ "quirk_tick": 483,
+ "ruling": {
+  "team": "decentralizers",
+  "text": "Upheld: the drought let a stockpile outlast the clock, which the rules forbid, so from now on a hardship must also wear down stored sugar, and this match's new hardship, rot, does that to pockets and treasury alike (match 1's result stands)."
+ }
+}

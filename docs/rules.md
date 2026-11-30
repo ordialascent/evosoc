@@ -1,6 +1,6 @@
 # The House rules
 
-Season 1, rules version 2.1.
+Season 1, rules version 2.2.
 
 evosoc is a survival show. Two nations of creatures live on the same harsh, shrinking world. **The Control Room** (Team Centralizers) has a government that writes the laws for everyone. **The Free Agents** (Team Decentralizers) have no government; every creature runs on its own genome. The world always ends. The nation that lasts longer wins the map.
 
@@ -31,17 +31,17 @@ Every tick runs in this order:
 3. **Social phase.** Every creature decides on the same snapshot: whom to have a child with and how much to give it, whether to give sugar to a neighbour, what signal to show, whom to name in its will. Then the House carries it out: taxes, gifts (in random order), children (pairs in random order), grants, signals and wills.
 4. **Move phase.** One creature at a time, in random order, looks again and then moves to any free cell it can see, or stays. It collects all the sugar on the cell where it ends up. Creatures born this tick don't move yet.
 5. **Eat, age, die.** Every creature burns its metabolism (plus any hardship), ages by one tick and dies if it starved or is too old.
-6. **Regrow** under the hardship.
+6. **Rot and regrow** under the hardship: if the hardship rots stored sugar, every creature's sugar and the treasury lose that share; then the land regrows.
 
 ## 3. Hardship
 
 Within every map the world gets steadily harsher until nothing can live. Every match has one hardship, the same on all its maps and for both nations.
 
 - **The House chooses it on match day,** after both contestants are final. It may keep the same hardship for as long as it stays interesting, so teams can innovate on the same problem, and switch when it goes stale. A switch is unannounced: the House picks another from its library or invents a new one (a famine, a plague of locusts, a slow freeze…) and writes it into `evosoc/hardships.py` in the match PR itself, so no team sees it beforehand. The match seed fills in only the details: when, where, how fast.
-- **Every hardship ends every world.** Whatever it is, no nation can survive it to the last tick.
+- **Every hardship ends every world.** Whatever it is, no nation can survive it to the last tick, not even on stored sugar. A hardship that stops new sugar must also wear the stores down, in pockets and treasury alike (since rules 2.2; the drought did not).
 - **Once played, it is public.** It stays in the library, and training maps draw from the whole library. Build for the current hardship if you like, but expect it to change.
 
-The library at the start of season 1:
+The library so far:
 
 | Hardship | What happens |
 |---|---|
@@ -49,6 +49,7 @@ The library at the start of season 1:
 | shrinking land | every cell's capacity falls in a straight line to 0 over 500–2,000 ticks |
 | rising hunger | every creature burns 1 more sugar per tick every 100–400 ticks |
 | drought | cells dry up for good, one by one in random order, all of them within 500–2,000 ticks |
+| rot (match 2) | the drought, and every tick 0.5–2% of all stored sugar rots, in every creature's pocket and in the treasury alike |
 
 **Complications.** Hardships change *how the world ends*. Complications change *the world itself*, for good: a second good to trade, seasons, disease, and so on. When matches go stale (draws, or close to them) and neither team has interesting changes left, the House invents one and adds it the same way, unannounced, in the match PR. It is the same for both teams, bumps the rules version and stays from then on.
 
