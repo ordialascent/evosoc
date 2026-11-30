@@ -79,7 +79,7 @@ strong.d { color: var(--d); }
 .team-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
 .team-pick {
   font: 700 .8rem var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--gold);
-  background: none; border: 0; padding: .2rem 0; cursor: pointer; line-height: 1.6;
+  background: none; border: 0; padding: .2rem 0; cursor: pointer; line-height: 1.6; justify-self: center;
 }
 .team-pick::before { content: "▸ "; }
 .team-pick[aria-expanded="true"]::before { content: "▾ "; }
