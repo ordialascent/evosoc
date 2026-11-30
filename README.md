@@ -26,6 +26,7 @@ python -m evosoc contestants             # list contestants, write data/contesta
 python -m evosoc check <id>              # automatic fair-play checks
 python -m evosoc train <id> --seeds 1-21 [--hardship drought]   # training (seeds < 1,000,000)
 python -m evosoc hardships               # the library of ways the world ends
+python -m evosoc protest <team> --after <N> "<text>"   # a protest after match N
 python -m evosoc match <N> <a> <b> --hardship <name>   # match N (the House), with its replay
 python site/build.py                     # the site, into _site/
 python -m pip install pytest && python -m pytest
