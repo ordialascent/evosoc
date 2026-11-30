@@ -99,3 +99,18 @@ def test_replay_matches_the_match(entrants, tmp_path):
     assert rep["map"] == pf["map"] and rep["a"]["survived"] == pf["a"] and rep["b"]["survived"] == pf["b"]
     assert rep["a"]["frames"] and len(rep["a"]["frames"][0]["sugar"]) == 2500
     assert referee.save_replay(rep, tmp_path).exists()
+
+
+def test_arrival_is_kept_and_protests_are_written(monkeypatch, tmp_path):
+    monkeypatch.setattr(referee, "contestant_ids", lambda: {"gov_v1": "centralizers"})
+    monkeypatch.setattr(referee, "declaration", lambda cid: {"id": cid, "team": "centralizers"})
+    monkeypatch.setattr(referee, "now", lambda: "2026-12-01T09:00:00Z")
+    referee.write_contestants(tmp_path)
+    monkeypatch.setattr(referee, "now", lambda: "2026-12-02T09:00:00Z")
+    referee.write_contestants(tmp_path)
+    assert json.loads((tmp_path / "contestants" / "gov_v1.json").read_text())["arrived"] == "2026-12-01T09:00:00Z"
+    path = referee.write_protest("decentralizers", 1, "Unfair!", tmp_path)
+    p = json.loads(path.read_text())
+    assert path.name == "001-decentralizers.json" and p["after_match"] == 1 and p["date"] == "2026-12-02T09:00:00Z"
+    with pytest.raises(SystemExit):
+        referee.write_protest("referees", 1, "x", tmp_path)

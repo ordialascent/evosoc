@@ -9,6 +9,7 @@ No dependencies beyond the standard library.
 from __future__ import annotations
 
 import argparse
+import datetime
 import html
 import json
 import shutil
@@ -67,12 +68,11 @@ def esc(text) -> str:
     return html.escape(str(text), quote=True)
 
 
-def contestant_card(c: dict, stage: bool = False) -> str:
+def contestant_card(c: dict) -> str:
     team = c.get("team", "")
     cry = f'<p class="cry">“{esc(c["battle_cry"])}”</p>' if c.get("battle_cry") else ""
-    anchor = "" if stage else f' id="{esc(c["id"])}"'
     return (
-        f'<article class="card {esc(team)}"{anchor}>'
+        f'<article class="card {esc(team)}" id="{esc(c["id"])}">'
         f'<p class="team">{esc(TEAMS.get(team, team))}</p>'
         f'<h3>{esc(c["name"])} <span class="ver">v{esc(c["version"])}</span></h3>'
         f'<p>{esc(c["idea"])}</p>{cry}</article>'
@@ -279,6 +279,10 @@ def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, 
     story = how.get("story") or how.get("name")
     ending = (f'<p class="ending"><span class="label">How the world ends:</span> '
               f'{esc(story[:1].upper() + story[1:])}.</p>' if story else "")
+    ruling = m.get("ruling") or {}
+    if ruling.get("text"):
+        ending += (f'<p class="ending ruling"><span class="label">The House answers '
+                   f'{esc(TEAMS.get(ruling.get("team"), "a"))}\u2019 protest:</span> {esc(ruling["text"])}</p>')
     teaser = f'<p class="teaser">{esc(m["teaser"])}</p>' if m.get("teaser") else ""
     details = (f'<p class="details-link"><a href="matches.html#match-{esc(m["match"])}">'
                f'All the numbers for match {esc(m["match"])} →</a></p>')
@@ -340,21 +344,6 @@ def load_replays(data: Path) -> dict[int, dict]:
     return out
 
 
-def challengers(entrants: list[dict]) -> str:
-    """The stage before the first match: every team contestant entered so far."""
-    waiting = [t for t in TEAMS if not any(c["team"] == t for c in entrants)]
-    cards = "".join(contestant_card(c, stage=True) for c in entrants)
-    if waiting:
-        names = " and ".join(f'<strong class="{t[0]}">{esc(TEAMS[t])}</strong>' for t in waiting)
-        later = (f"<p>{names} {'is' if len(waiting) == 1 else 'are'} still in the garage. "
-                 "Round 1 starts the moment both nations are ready.</p>")
-    else:
-        later = "<p>Both nations are ready. Round 1 is next: same world, same dice, one twist nobody knows.</p>"
-    return ('<p class="kicker">Round 1</p>'
-            '<h2 class="headline">New challenger!</h2>'
-            f"{cards}{later}")
-
-
 def premiere() -> str:
     return (
         '<p class="kicker">Coming up: Season 1</p>'
@@ -367,50 +356,137 @@ def premiere() -> str:
     )
 
 
+# Verbs for each team name ("The Control Room brings", "The Free Agents bring").
+VERB = {"centralizers": {"s": "s", "is": "is"}, "decentralizers": {"s": "", "is": "are"}}
+DAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
+MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+
+
+def day(stamp: str) -> str:
+    """'2026-11-30T12:10:00Z' -> 'MON 30 NOV 2026' (the date only, UTC)."""
+    try:
+        d = datetime.date.fromisoformat(stamp[:10])
+    except (TypeError, ValueError):
+        return ""
+    return f"{DAYS[d.weekday()]} {d.day} {MONTHS[d.month - 1]} {d.year}"
+
+
+def events(contestants: list[dict], matches: list[dict], protests: list[dict]) -> list[dict]:
+    """Everything that happened, oldest first: arrivals, matches and protests."""
+    out = [{"kind": "contestant", "when": c.get("arrived", ""), "c": c}
+           for c in contestants if c.get("team") in TEAMS]
+    out += [{"kind": "match", "when": m.get("date", ""), "m": m} for m in matches]
+    out += [{"kind": "protest", "when": p.get("date", ""), "p": p}
+            for p in protests if p.get("team") in TEAMS]
+    rank = {"contestant": 0, "protest": 1, "match": 2}
+    out.sort(key=lambda e: (e["when"], rank[e["kind"]]))
+    return out
+
+
+def entry_title(e: dict, round_teams: set[str]) -> str:
+    """The headline of a log entry. `round_teams`: teams that entered earlier in the
+    same round (since the last match)."""
+    if e["kind"] == "match":
+        return f'Match {e["m"]["match"]}'
+    if e["kind"] == "protest":
+        t = e["p"]["team"]
+        return f'Protest! {TEAMS[t]} cr{"ies" if VERB[t]["s"] else "y"} foul'
+    c, t = e["c"], e["c"]["team"]
+    who = f'{c["name"]} v{c["version"]}'
+    act = f'{TEAMS[t]} bring{VERB[t]["s"]} {who}' if c["version"] == 1 else \
+        f'{TEAMS[t]} {VERB[t]["is"]} back with {who}'
+    if t in round_teams:
+        return f"{TEAMS[t]} also enter{VERB[t]['s']} {who}"
+    if round_teams:
+        return f"Both nations are in! {act}"
+    return f"First challenger: {act}" if c["version"] == 1 else act
+
+
+def protest_card(p: dict, matches: list[dict]) -> str:
+    t, n = p["team"], p.get("after_match", 0) + 1
+    answered = any(m["match"] == n and (m.get("ruling") or {}).get("team") == t for m in matches)
+    note = (f'<a href="#match-{n}">The House answered it in match {n}.</a>' if answered
+            else f"The House reads it before match {n}.")
+    return (f'<article class="card protest {esc(t)}"><p class="team">{esc(TEAMS[t])} protest</p>'
+            f'<p class="quote">“{esc(p.get("text", ""))}”</p><p class="loser">{note}</p></article>')
+
+
+def up_next(contestants: list[dict], matches: list[dict]) -> str:
+    """What the show is waiting for: the next match, and who is still in the garage."""
+    last = max(matches, key=lambda m: m["match"], default=None)
+    n = last["match"] + 1 if last else 1
+    since = last.get("date", "") if last else ""
+    ready = {c["team"] for c in contestants if c.get("team") in TEAMS and c.get("arrived", "") > since}
+    waiting = [t for t in TEAM_ORDER if t not in ready]
+    if not waiting:
+        what = f"Match {n}: both nations are ready. The House decides how the world ends."
+        wait = ""
+    else:
+        what = (f"Match {n}, as soon as both nations are back from the garage." if last
+                else f"Match {n}, as soon as both nations have entered.")
+        wait = ('<p class="wait">Still in the garage: ' +
+                " · ".join(f'<strong class="{t[0]}">{esc(TEAMS[t])}</strong>' for t in waiting) + "</p>")
+    return (f'<div class="upnext"><p class="label">Coming up next</p><p>{what}</p>{wait}'
+            f'<a class="jump" href="#beginning">↓ Back to the beginning</a></div>')
+
+
+def show_log(contestants: list[dict], matches: list[dict], protests: list[dict],
+             replays: dict[int, dict]) -> str:
+    """The running log of the show, newest on top."""
+    evs = events(contestants, matches, protests)
+    if not evs:
+        return f'<section class="entry" id="beginning">{premiere()}</section>'
+    teams = {c["id"]: c.get("team") for c in contestants}
+    display = {c["id"]: f'{c["name"]} v{c["version"]}' for c in contestants}
+    parts, round_teams = [], set()
+    for i, e in enumerate(evs):
+        title = entry_title(e, round_teams)
+        if e["kind"] == "match":
+            body = match_card(e["m"], display, teams, replays.get(e["m"]["match"]))
+            round_teams = set()
+        elif e["kind"] == "protest":
+            body = protest_card(e["p"], matches)
+        else:
+            body = contestant_card(e["c"])
+            round_teams.add(e["c"]["team"])
+        anchor = ' id="beginning"' if i == 0 else ""
+        when = day(e["when"])
+        parts.append(f'<section class="entry"{anchor}><div class="entry-head">'
+                     f'{f"<time>{when}</time>" if when else ""}<h2>{esc(title)}</h2></div>{body}</section>')
+    return "\n".join(reversed(parts))
+
+
 def render(data: Path, replays: dict[int, dict] | None = None) -> str:
     contestants = load_dir(data / "contestants")
     matches = sorted(load_dir(data / "matches"), key=lambda m: m["match"], reverse=True)
+    protests = load_dir(data / "protests")
     replays = load_replays(data) if replays is None else replays
     teams = {c["id"]: c.get("team") for c in contestants}
-    display = {c["id"]: f'{c["name"]} v{c["version"]}' for c in contestants}
     total = score(matches, teams)
     entrants = [c for c in contestants if c.get("team") in TEAMS]
 
-    def card(m):
-        return match_card(m, display, teams, replays.get(m["match"]))
-
     if matches:
         latest = matches[0]
-        stage = f'<p class="kicker">Last time on evosoc</p>{card(latest)}'
-        history = "\n".join(card(m) for m in matches[1:]) or \
-            '<p class="empty">That was the first match. More to come.</p>'
         ticker = [f"Match {latest['match']}: maps {latest.get('score', '')}",
                   f"{TEAMS['centralizers']} {total['centralizers']}, "
                   f"{TEAMS['decentralizers']} {total['decentralizers']}",
                   "Both teams are back in the garage", "Stick around"]
     elif entrants:
-        stage = challengers(entrants)
-        history = '<p class="empty">No matches yet. The first one is close.</p>'
         ticker = TICKER_ENTRANTS
     else:
-        stage = premiere()
-        history = '<p class="empty">No matches yet. The sugar is still growing.</p>'
         ticker = TICKER_IDLE
     ticker_html = "".join(f"<span>{esc(t)}</span>" for t in ticker * 2)
-    roster = "\n".join(contestant_card(c) for c in entrants) or \
-        '<p class="empty">Nobody has entered yet.</p>'
 
     page = (HERE / "template.html").read_text()
     for key, value in {
         "team_c": esc(TEAMS["centralizers"]),
         "team_d": esc(TEAMS["decentralizers"]),
-        "stage": stage,
         "score_c": str(total["centralizers"]),
         "score_d": str(total["decentralizers"]),
         "ticker": ticker_html,
         "teams": meet_the_teams(),
-        "contestants": roster,
-        "matches": history,
+        "upnext": up_next(entrants, matches),
+        "log": show_log(entrants, matches, protests, replays),
     }.items():
         page = page.replace("{{" + key + "}}", value)
     return page

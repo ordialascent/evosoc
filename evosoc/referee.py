@@ -15,6 +15,7 @@ import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
+from datetime import datetime, timezone
 from pathlib import Path
 
 from . import api
@@ -160,6 +161,7 @@ def match(number: int, a: str, b: str, hardship: str, workers=None, frames_every
     hardship = next((r["hardship"] for r in results if r.get("ok")), None)
     return {
         "match": number,
+        "date": now(),
         "contestants": {"a": a, "b": b},
         "winner": winner,
         "decided_by": how,
@@ -229,11 +231,31 @@ def save_replay(rep: dict, data: Path = Path("data")) -> Path:
     return path
 
 
+def now() -> str:
+    """The current time, UTC, to the second (for the show's log; never used in a run)."""
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def write_contestants(data: Path = Path("data")) -> list[str]:
-    """data/contestants/<id>.json for every contestant, for the site."""
+    """data/contestants/<id>.json for every contestant, for the site. A contestant's
+    `arrived` time is set the first time it is written and kept from then on."""
     (data / "contestants").mkdir(parents=True, exist_ok=True)
     ids = sorted(contestant_ids())
     for cid in ids:
-        (data / "contestants" / f"{cid}.json").write_text(
-            json.dumps(declaration(cid), indent=1, ensure_ascii=False) + "\n")
+        path = data / "contestants" / f"{cid}.json"
+        old = json.loads(path.read_text()) if path.exists() else {}
+        d = declaration(cid)
+        d["arrived"] = old.get("arrived") or now()
+        path.write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n")
     return ids
+
+
+def write_protest(team: str, after: int, text: str, data: Path = Path("data")) -> Path:
+    """data/protests/NNN-<team>.json: a team's protest after match NNN, for the site."""
+    if team not in TEAMS:
+        raise SystemExit(f"team must be one of {sorted(TEAMS)}")
+    (data / "protests").mkdir(parents=True, exist_ok=True)
+    path = data / "protests" / f"{after:03d}-{team}.json"
+    path.write_text(json.dumps({"team": team, "after_match": after, "date": now(), "text": text},
+                               indent=1, ensure_ascii=False) + "\n")
+    return path

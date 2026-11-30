@@ -122,9 +122,24 @@ strong.d { color: var(--d); }
   .track, .dot { animation: none; }
 }
 
-.stage { margin: 2.5rem 0 0; padding: 1.5rem; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; }
+/* the show's log: newest on top */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.upnext { margin: 2.2rem 0 2rem; padding: .7rem .9rem; border: 1px dashed var(--line); border-radius: 8px; font-size: .95rem; }
+.upnext p { margin: 0; }
+.upnext .label { font: 700 .72rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: .2rem; }
+.upnext .wait { color: var(--muted); font-size: .85rem; margin-top: .2rem; }
+.jump { display: inline-block; margin-top: .5rem; font: .75rem var(--mono); color: var(--muted); }
+.jump:hover { color: var(--gold); }
+.entry { margin: 0 0 2rem; scroll-margin-top: 1rem; }
+.entry-head { margin: 0 0 .5rem; }
+.entry-head time { display: block; font: .72rem var(--mono); color: var(--muted); letter-spacing: .08em; }
+.entry-head h2 { font: 400 1.7rem/1.1 var(--display); margin: .1rem 0 0; letter-spacing: .02em; }
+.entry > .card { margin-bottom: 0; }
+.protest .quote { font-style: italic; }
+.protest .loser a { color: inherit; }
+.ruling { margin-top: -.3rem !important; }
 .headline { font: 400 clamp(1.8rem, 6vw, 2.6rem)/1.1 var(--display); margin: 0 0 .8rem; letter-spacing: .01em; }
-.stage p:last-child { margin-bottom: 0; }
 .map { display: block; width: 100%; max-width: 22rem; margin: 0 auto 1rem; border-radius: 6px; image-rendering: pixelated; }
 
 h2.section {
