@@ -112,14 +112,22 @@
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) stop(); else play();
   }
 
-  document.querySelectorAll(".replay").forEach(function (box) {
-    var btn = box.querySelector(".play-replay");
-    if (!btn) return;
-    btn.addEventListener("click", function () {
-      btn.disabled = true; btn.textContent = "Loading…";
-      fetch(box.dataset.src).then(function (r) { return r.json(); })
-        .then(function (rep) { mount(box, rep); })
-        .catch(function () { btn.textContent = "Replay unavailable"; });
-    });
-  });
+  function load(box) {
+    if (box.dataset.loaded) return;
+    box.dataset.loaded = "1";
+    fetch(box.dataset.src).then(function (r) { return r.json(); })
+      .then(function (rep) { mount(box, rep); })
+      .catch(function () { box.querySelector(".replay-wait").textContent = "Replay unavailable"; });
+  }
+
+  // Each replay loads and starts on its own once its card comes into view.
+  var boxes = document.querySelectorAll(".replay");
+  if ("IntersectionObserver" in window) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { seen.unobserve(e.target); load(e.target); } });
+    }, { rootMargin: "100px" });
+    boxes.forEach(function (box) { seen.observe(box); });
+  } else {
+    boxes.forEach(load);
+  }
 })();

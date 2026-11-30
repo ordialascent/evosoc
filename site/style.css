@@ -156,8 +156,25 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 .winner.decentralizers { color: var(--d); }
 .mapscore { font: 700 1rem var(--mono); letter-spacing: .08em; }
 .tag { font: 700 .7rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-right: .3rem; }
-.twist, .photo, .moment { font-size: .95rem; }
-.moment { font-style: italic; }
+.match-no { font: 700 1.05rem var(--mono) !important; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0 0 .5rem !important; }
+.owner { font: 700 .72rem var(--mono); letter-spacing: .12em; text-transform: uppercase; margin: 0 !important; }
+.owner.centralizers { color: var(--c); }
+.owner.decentralizers { color: var(--d); }
+.ending { font-size: .95rem; margin: .2rem 0 .6rem !important; }
+.ending .label { color: var(--muted); }
+.teaser { font-size: 1.1rem; line-height: 1.45; color: var(--ink); margin: .9rem 0 .2rem !important; }
+.lesson { margin-top: .7rem !important; padding: .6rem .7rem; background: rgba(255, 210, 63, .07); border-radius: 6px; }
+.lesson .tag { display: block; margin-bottom: .25rem; }
+.folds { margin-top: .8rem; border-top: 1px solid var(--line); }
+.fold { border-bottom: 1px solid var(--line); padding: .45rem 0; font-size: .95rem; }
+.fold summary { cursor: pointer; list-style: none; font: 700 .75rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::before { content: "▸ "; }
+.fold[open] summary::before { content: "▾ "; }
+.fold > p { margin: .4rem 0 .2rem; }
+.details-link { margin-top: .7rem !important; font: .8rem var(--mono); }
+.details-link a { color: var(--muted); }
+.details-link a:hover { color: var(--gold); }
 .c { color: var(--c); }
 .d { color: var(--d); }
 .race { display: block; width: 100%; height: 4.5rem; margin: .6rem 0; }
@@ -166,8 +183,6 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 .race rect.centralizers { fill: var(--c); }
 .race rect.decentralizers { fill: var(--d); }
 .race line { stroke: var(--line); stroke-width: .5; }
-.costs { margin-top: .6rem; font-size: .9rem; }
-.costs summary { cursor: pointer; font: 700 .75rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .costs table { width: 100%; border-collapse: collapse; margin-top: .4rem; font: .8rem var(--mono); }
 .costs th, .costs td { padding: .2rem .3rem; border-bottom: 1px solid var(--line); text-align: right; }
 .costs tbody th { text-align: left; font-weight: 400; color: var(--muted); }
@@ -176,11 +191,11 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 
 /* replay */
 .replay { margin-top: .8rem; }
-.play-replay, .controls .play {
+.controls .play {
   font: 700 .8rem var(--mono); letter-spacing: .08em; text-transform: uppercase;
   background: var(--gold); color: var(--bg); border: 0; border-radius: 6px; padding: .5rem .8rem; cursor: pointer;
 }
-.play-replay:disabled { opacity: .6; cursor: wait; }
+.replay-wait { font: .8rem var(--mono); color: var(--muted); min-height: 14rem; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: 6px; }
 .screens { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .screen { margin: 0; }
 .screen canvas { display: block; width: 100%; height: auto; border-radius: 6px; border: 2px solid var(--line); image-rendering: pixelated; }
@@ -192,6 +207,11 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 .count { color: var(--muted); }
 .popchart { display: block; width: 100%; height: 3.5rem; margin: .5rem 0 .3rem; }
 .popchart polyline { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.popchart polyline.centralizers, .popchart .end.centralizers { stroke: var(--c); }
+.popchart polyline.decentralizers, .popchart .end.decentralizers { stroke: var(--d); }
+.popchart .end { stroke-width: 1; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.popchart .gap { fill: var(--gold); opacity: .18; }
+.popchart .mark { stroke: var(--gold); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .popchart .cursor { stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .controls { display: flex; align-items: center; gap: .6rem; }
 .controls input { flex: 1; min-width: 0; accent-color: var(--gold); }

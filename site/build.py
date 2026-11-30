@@ -126,7 +126,7 @@ def cost_panel(m: dict, names: dict, side_team: dict) -> str:
             f"<td>{fmt(c[s][key]) if not (key == 'peak_treasury' and side_team[s] != 'centralizers') else '–'}</td>"
             for s in "ab") + "</tr>"
         for label, key, fmt in rows)
-    return (f'<details class="costs"><summary>The cost (average per map)</summary>'
+    return (f'<details class="fold costs"><summary>The cost (average per map)</summary>'
             f'<table><thead><tr><th></th>{head}</tr></thead><tbody>{body}</tbody></table></details>')
 
 
@@ -151,8 +151,9 @@ def race_chart(m: dict, side_team: dict) -> str:
             f'<line x1="0" x2="{n * w}" y1="{h + .5}" y2="{h + .5}"/></svg>')
 
 
-def moment(m: dict, names: dict, rep: dict | None) -> str | None:
-    """The moment of the match, found automatically in the photo-finish replay."""
+def moment(m: dict, names: dict, rep: dict | None) -> tuple[str, int] | None:
+    """The moment of the match, found automatically in the photo-finish replay:
+    its line and its tick."""
     pf = m.get("photo_finish")
     if not pf:
         return None
@@ -169,7 +170,7 @@ def moment(m: dict, names: dict, rep: dict | None) -> str | None:
         if crash:
             drop, s, t, before, after = crash
             return (f"{where}, tick {t:,}: {names[s]} went from {before:,} to {after:,} "
-                    f"creatures in 50 ticks.")
+                    f"creatures in 50 ticks."), t
         pa, pb = rep["a"]["series"]["population"], rep["b"]["series"]["population"]
         lead, last = None, None
         for t in range(min(len(pa), len(pb))):
@@ -179,13 +180,13 @@ def moment(m: dict, names: dict, rep: dict | None) -> str | None:
             lead = now
         if last and last[0] > 0:
             t, s = last
-            return f"{where}, tick {t:,}: {names[s]} took the lead in numbers and never gave it back."
+            return f"{where}, tick {t:,}: {names[s]} took the lead in numbers and never gave it back.", t
     if pf["winner"]:
         w = pf["winner"]
         lose = "b" if w == "a" else "a"
         return (f"{where}, tick {pf[lose]:,}: the last of {names[lose]} died. "
-                f"{names[w]} held on for {pf['margin']:,} more.")
-    return f"{where}: both nations died out at tick {pf['a']:,}."
+                f"{names[w]} held on for {pf['margin']:,} more."), pf[lose]
+    return f"{where}: both nations died out at tick {pf['a']:,}.", pf["a"]
 
 
 def photo(m: dict, names: dict) -> str:
@@ -198,48 +199,94 @@ def photo(m: dict, names: dict) -> str:
                 f"by {pf['margin']:,} tick{'s' if pf['margin'] != 1 else ''}.")
     else:
         line = f"Map {pf['map']}: dead heat at tick {pf['a']:,}."
-    return f'<p class="photo"><span class="tag">Photo finish</span> {esc(line)}</p>'
+    return line
+
+
+def pop_chart(rep: dict, side_team: dict, mark: int | None = None, finish: bool = False) -> str:
+    """Population of both nations on the photo-finish map. `finish` marks where each
+    nation died and shades the gap; `mark` draws a line at one tick."""
+    pa, pb = rep["a"]["series"]["population"], rep["b"]["series"]["population"]
+    n = max(len(pa), len(pb)) or 1
+    top = max(pa + pb + [1])
+    W, H = 300, 60
+    x = lambda t: W * t / n  # noqa: E731
+    parts = []
+    if finish:
+        ends = sorted(len(rep[s]["series"]["population"]) - 1 for s in "ab")
+        parts.append(f'<rect class="gap" x="{x(ends[0]):.1f}" y="0" width="{max(1, x(ends[1]) - x(ends[0])):.1f}" '
+                     f'height="{H}"/>')
+    for s, pop in (("a", pa), ("b", pb)):
+        pts = " ".join(f"{x(t):.1f},{H - H * v / top:.1f}" for t, v in enumerate(pop))
+        parts.append(f'<polyline class="{esc(side_team[s])}" points="{pts}"/>')
+        if finish:
+            parts.append(f'<line class="end {esc(side_team[s])}" x1="{x(len(pop) - 1):.1f}" '
+                         f'x2="{x(len(pop) - 1):.1f}" y1="0" y2="{H}"/>')
+    if mark is not None:
+        parts.append(f'<line class="mark" x1="{x(mark):.1f}" x2="{x(mark):.1f}" y1="0" y2="{H}"/>')
+    return (f'<svg class="popchart" viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" '
+            f'aria-label="Population of both nations on map {rep["map"]}, tick by tick">{"".join(parts)}</svg>')
+
+
+def fold(title: str, body: str, cls: str = "") -> str:
+    return f'<details class="fold {cls}"><summary>{esc(title)}</summary>{body}</details>'
 
 
 def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, str] | None = None,
-               total: dict[str, int] | None = None, rep: dict | None = None) -> str:
+               rep: dict | None = None) -> str:
     display, teams = display or {}, teams or {}
     names = {role: display.get(cid, cid) for role, cid in m["contestants"].items()}
     side_team = sides(m, teams)
-    tag = lambda s: f'<strong class="{esc(side_team[s][:1])}">{esc(names[s])}</strong>'  # noqa: E731
+    team_of = lambda s: TEAMS.get(side_team[s], "")  # noqa: E731
     winner = m.get("winner")
     if winner:
         loser = "b" if winner == "a" else "a"
-        result = (f'<p class="winner {esc(side_team[winner])}">{esc(names[winner])} wins</p>'
-                  f'<p class="loser">over {esc(names[loser])}</p>')
+        result = (f'<p class="owner {esc(side_team[winner])}">{esc(team_of(winner))}</p>'
+                  f'<p class="winner {esc(side_team[winner])}">{esc(names[winner])} wins</p>'
+                  f'<p class="loser">over <strong class="{esc(side_team[loser][:1])}">{esc(names[loser])}</strong>'
+                  f' of {esc(team_of(loser))}</p>')
     else:
-        result = f'<p class="winner">Draw</p><p class="loser">{esc(names["a"])} vs {esc(names["b"])}</p>'
-    how = m.get("hardship") or {}
-    story = how.get("story") or how.get("name")
-    twist = f'<p class="twist"><span class="tag">The twist</span> {esc(story)}.</p>' if story else ""
-    forfeit = (f'<p class="twist"><span class="tag">Forfeit</span> '
-               f'{esc(", ".join(names[s] for s in m.get("fouls", {})))} broke the rules.</p>'
-               if m.get("decided_by") == "forfeit" else "")
-    running = ""
-    if total:
-        running = (f'<p class="team">Running total: <span class="c">{esc(TEAMS["centralizers"])} '
-                   f'{total["centralizers"]}</span> · <span class="d">{esc(TEAMS["decentralizers"])} '
-                   f'{total["decentralizers"]}</span></p>')
-    mo = moment(m, names, rep)
-    moment_html = f'<p class="moment"><span class="tag">Moment of the match</span> {esc(mo)}</p>' if mo else ""
-    takeaway = f'<p class="takeaway">{esc(m["takeaway"])}</p>' if m.get("takeaway") else ""
+        result = (f'<p class="winner">Draw</p><p class="loser">'
+                  f'<strong class="{esc(side_team["a"][:1])}">{esc(names["a"])}</strong> of {esc(team_of("a"))} vs '
+                  f'<strong class="{esc(side_team["b"][:1])}">{esc(names["b"])}</strong> of {esc(team_of("b"))}</p>')
     replay = ""
     if rep:
         replay = (f'<div class="replay" data-src="replays/{m["match"]:03d}.json" '
                   f'data-a="{esc(side_team["a"])}" data-b="{esc(side_team["b"])}" '
                   f'data-na="{esc(names["a"])}" data-nb="{esc(names["b"])}">'
-                  f'<button type="button" class="play-replay">▶ Watch map {rep["map"]} side by side</button></div>')
+                  f'<p class="replay-wait">Loading the replay of map {rep["map"]}…</p></div>')
+    folds = []
+    if m.get("takeaway") or m.get("lesson"):
+        story_body = f'<p>{esc(m["takeaway"])}</p>' if m.get("takeaway") else ""
+        if m.get("lesson"):
+            story_body += f'<p class="lesson"><span class="tag">What it tells us</span> {esc(m["lesson"])}</p>'
+        folds.append(fold("The story", story_body))
+    if m.get("decided_by") == "forfeit":
+        folds.append(fold("Forfeit", f'<p>{esc(", ".join(names[s] for s in m.get("fouls", {})))} broke the rules.</p>'))
+    pf = photo(m, names)
+    if pf:
+        folds.append(fold("Photo finish", f"<p>{esc(pf)}</p>" + (pop_chart(rep, side_team, finish=True) if rep else "")))
+    # "Did you notice?": the host's hand-written quirk of the match, else the automatic moment.
+    mo = moment(m, names, rep)
+    if m.get("quirk"):
+        mo = (m["quirk"], m.get("quirk_tick", mo[1] if mo else None))
+    if mo:
+        folds.append(fold("Did you notice?",
+                          f"<p>{esc(mo[0])}</p>" + (pop_chart(rep, side_team, mark=mo[1]) if rep else "")))
+    cost = cost_panel(m, names, side_team)
+    if cost:
+        folds.append(cost)
+    how = m.get("hardship") or {}
+    story = how.get("story") or how.get("name")
+    ending = (f'<p class="ending"><span class="label">How the world ends:</span> '
+              f'{esc(story[:1].upper() + story[1:])}.</p>' if story else "")
+    teaser = f'<p class="teaser">{esc(m["teaser"])}</p>' if m.get("teaser") else ""
+    details = (f'<p class="details-link"><a href="matches.html#match-{esc(m["match"])}">'
+               f'All the numbers for match {esc(m["match"])} →</a></p>')
     return (
         f'<article class="card match" id="match-{esc(m["match"])}">'
-        f'<p class="team">Match {esc(m["match"])} · {tag("a")} vs {tag("b")}</p>'
+        f'<h3 class="match-no">Match {esc(m["match"])}</h3>'
         f'{result}<p class="mapscore">maps {esc(m.get("score", ""))}</p>'
-        f'{race_chart(m, side_team)}{twist}{forfeit}{photo(m, names)}{moment_html}{takeaway}'
-        f'{replay}{cost_panel(m, names, side_team)}{running}</article>'
+        f'{race_chart(m, side_team)}{ending}{replay}{teaser}<div class="folds">{"".join(folds)}</div>{details}</article>'
     )
 
 
@@ -280,15 +327,6 @@ def score(matches: list[dict], teams: dict[str, str]) -> dict[str, int]:
         if w and teams.get(m["contestants"][w]) in total:
             total[teams[m["contestants"][w]]] += 1
     return total
-
-
-def running_totals(matches: list[dict], teams: dict[str, str]) -> dict[int, dict[str, int]]:
-    """match number -> the score after that match."""
-    done, out = [], {}
-    for m in sorted(matches, key=lambda m: m["match"]):
-        done.append(m)
-        out[m["match"]] = score(done, teams)
-    return out
 
 
 def load_replays(data: Path) -> dict[int, dict]:
@@ -336,11 +374,10 @@ def render(data: Path, replays: dict[int, dict] | None = None) -> str:
     teams = {c["id"]: c.get("team") for c in contestants}
     display = {c["id"]: f'{c["name"]} v{c["version"]}' for c in contestants}
     total = score(matches, teams)
-    after = running_totals(matches, teams)
     entrants = [c for c in contestants if c.get("team") in TEAMS]
 
     def card(m):
-        return match_card(m, display, teams, after.get(m["match"]), replays.get(m["match"]))
+        return match_card(m, display, teams, replays.get(m["match"]))
 
     if matches:
         latest = matches[0]

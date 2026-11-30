@@ -40,7 +40,7 @@ def test_escapes_and_lists_matches(tmp_path):
         "hardship": {"name": "drought", "story": "the fields dried up one by one"}}))
     site_build.build(data, tmp_path / "out")
     page = (tmp_path / "out" / "index.html").read_text()
-    assert 'id="match-1"' in page and "&lt;X&gt; v1 wins" in page and "over Y v1" in page
+    assert 'id="match-1"' in page and "&lt;X&gt; v1 wins" in page and 'Y v1</strong> of The Free Agents' in page
     assert "dried up" in page and ">1</span>" in page
 
 
@@ -61,6 +61,7 @@ def _match_data(tmp_path, with_replay=True):
     (data / "matches" / "001.json").write_text(json.dumps({
         "match": 1, "contestants": {"a": "gov_v1", "b": "mind_v1"}, "winner": "a", "score": "2–1",
         "decided_by": "maps", "fouls": {}, "maps": maps, "summary": summ,
+        "takeaway": "Gov held on.", "teaser": "Gov <wins> it!", "lesson": "Plans can work.",
         "hardship": {"name": "drought", "story": "the fields dried up", "end": 400},
         "photo_finish": {"map": 3, "seed": 1_001_003, "a": 500, "b": 490, "margin": 10, "winner": "a"}}))
     if with_replay:
@@ -80,9 +81,16 @@ def test_match_card_has_the_show(tmp_path):
     site_build.build(data, tmp_path / "out")
     page = (tmp_path / "out" / "index.html").read_text()
     assert "Photo finish" in page and "outlasted Mind v1 by 10 ticks" in page
-    assert "Moment of the match" in page and "tick 100: Gov v1 went from 200 to 40" in page
+    assert "Did you notice?" in page and "tick 100: Gov v1 went from 200 to 40" in page
     assert '<svg class="race"' in page and "The cost" in page and "Biggest treasury" in page
     assert 'data-src="replays/001.json"' in page and 'src="replay.js"' in page
+    assert page.index('<svg class="race"') < page.index('class="replay"') < page.index("The story")
+    assert page.count('<details class="fold') == 4 and page.count('<svg class="popchart"') == 2
+    assert 'href="matches.html#match-1"' in page and "Running total" not in page
+    assert page.index('class="replay"') < page.index('class="teaser">Gov &lt;wins&gt; it!') < page.index("The story")
+    assert page.index("Gov held on.") < page.index("What it tells us") < page.index("Plans can work.") < page.index("Did you notice?")
+    assert page.index('<svg class="race"') < page.index("How the world ends:</span> The fields dried up.") < page.index('class="replay"')
+    assert "The twist" not in page
     assert (tmp_path / "out" / "replays" / "001.json").exists()
     assert (tmp_path / "out" / "replay.js").exists()
 
@@ -103,3 +111,15 @@ def test_detail_logs(tmp_path):
     assert "gov_v1" in cr and ">won<" in cr and ">2–1<" in cr and "treasury" in cr
     assert ">lost<" in fa and ">1–2<" in fa and "<th>gene</th>" in fa and "treasury" not in fa
     assert "Match 1: A gov_v1 vs B mind_v1" in ml and "drought (end=400)" in ml and ">1001003<" in ml
+
+
+def test_quirk_replaces_the_automatic_moment(tmp_path):
+    data = _match_data(tmp_path)
+    path = data / "matches" / "001.json"
+    m = json.loads(path.read_text())
+    m["quirk"], m["quirk_tick"] = "The loser had more people.", 50
+    path.write_text(json.dumps(m))
+    site_build.build(data, tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    assert "Did you notice?</summary><p>The loser had more people.</p>" in page
+    assert "went from 200 to 40" not in page and 'class="mark" x1="30.0"' in page
