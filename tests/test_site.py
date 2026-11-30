@@ -42,3 +42,64 @@ def test_escapes_and_lists_matches(tmp_path):
     page = (tmp_path / "out" / "index.html").read_text()
     assert 'id="match-1"' in page and "&lt;X&gt; v1 wins" in page and "over Y v1" in page
     assert "dried up" in page and ">1</span>" in page
+
+
+def _match_data(tmp_path, with_replay=True):
+    data = tmp_path / "data"
+    (data / "contestants").mkdir(parents=True)
+    (data / "matches").mkdir()
+    for cid, team in (("gov_v1", "centralizers"), ("mind_v1", "decentralizers")):
+        (data / "contestants" / f"{cid}.json").write_text(json.dumps({
+            "id": cid, "name": cid[:-3].title(), "version": 1, "team": team, "idea": "i",
+            **({"genes": {"g": {"lo": 0, "hi": 1, "start": .5}}} if team == "decentralizers" else {})}))
+    maps = [{"seed": 1_001_001, "a": 300, "b": 280, "winner": "a"},
+            {"seed": 1_001_002, "a": 250, "b": 400, "winner": "b"},
+            {"seed": 1_001_003, "a": 500, "b": 490, "winner": "a"}]
+    summ = {s: [{"seed": m["seed"], "survived": m[s], "peak_population": 300, "births": 900,
+                 "mean_lifespan": 70.0, "starved_share": .1, "hungry_share": .02,
+                 "peak_treasury": 50.0} for m in maps] for s in "ab"}
+    (data / "matches" / "001.json").write_text(json.dumps({
+        "match": 1, "contestants": {"a": "gov_v1", "b": "mind_v1"}, "winner": "a", "score": "2–1",
+        "decided_by": "maps", "fouls": {}, "maps": maps, "summary": summ,
+        "hardship": {"name": "drought", "story": "the fields dried up", "end": 400},
+        "photo_finish": {"map": 3, "seed": 1_001_003, "a": 500, "b": 490, "margin": 10, "winner": "a"}}))
+    if with_replay:
+        (data / "replays").mkdir()
+        frame = {"tick": 0, "creatures": [[1, 2]], "sugar": "0" * 2500}
+        pop_a = [200] * 100 + [40] * 100 + [10] * 300
+        pop_b = [150] * 490
+        (data / "replays" / "001.json").write_text(json.dumps({
+            "match": 1, "map": 3, "seed": 1_001_003, "every": 5,
+            "a": {"survived": 500, "frames": [frame] * 100, "series": {"population": pop_a}},
+            "b": {"survived": 490, "frames": [frame] * 98, "series": {"population": pop_b}}}))
+    return data
+
+
+def test_match_card_has_the_show(tmp_path):
+    data = _match_data(tmp_path)
+    site_build.build(data, tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    assert "Photo finish" in page and "outlasted Mind v1 by 10 ticks" in page
+    assert "Moment of the match" in page and "tick 100: Gov v1 went from 200 to 40" in page
+    assert '<svg class="race"' in page and "The cost" in page and "Biggest treasury" in page
+    assert 'data-src="replays/001.json"' in page and 'src="replay.js"' in page
+    assert (tmp_path / "out" / "replays" / "001.json").exists()
+    assert (tmp_path / "out" / "replay.js").exists()
+
+
+def test_moment_without_replay_is_the_last_death(tmp_path):
+    data = _match_data(tmp_path, with_replay=False)
+    site_build.build(data, tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    assert "tick 490: the last of Mind v1 died" in page and "replays/" not in page
+
+
+def test_detail_logs(tmp_path):
+    data = _match_data(tmp_path)
+    site_build.build(data, tmp_path / "out")
+    cr = (tmp_path / "out" / "control-room.html").read_text()
+    fa = (tmp_path / "out" / "free-agents.html").read_text()
+    ml = (tmp_path / "out" / "matches.html").read_text()
+    assert "gov_v1" in cr and ">won<" in cr and ">2–1<" in cr and "treasury" in cr
+    assert ">lost<" in fa and ">1–2<" in fa and "<th>gene</th>" in fa and "treasury" not in fa
+    assert "Match 1: A gov_v1 vs B mind_v1" in ml and "drought (end=400)" in ml and ">1001003<" in ml

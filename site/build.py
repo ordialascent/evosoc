@@ -79,24 +79,167 @@ def contestant_card(c: dict, stage: bool = False) -> str:
     )
 
 
-def match_card(m: dict, display: dict[str, str] | None = None) -> str:
-    display = display or {}
+TEAM_ORDER = ("centralizers", "decentralizers")
+LOGS = {"centralizers": "control-room.html", "decentralizers": "free-agents.html"}
+
+
+def sides(m: dict, teams: dict[str, str]) -> dict[str, str]:
+    """side ("a"/"b") -> team, for a match record."""
+    return {side: teams.get(cid, "") for side, cid in m["contestants"].items()}
+
+
+def pct(x) -> str:
+    return "–" if x is None else f"{100 * x:.0f}%"
+
+
+def mean(values) -> float | None:
+    values = [v for v in values if v is not None]
+    return sum(values) / len(values) if values else None
+
+
+def costs(m: dict, side: str) -> dict:
+    """Averages over the maps a nation played: what its way of life cost."""
+    rows = [r for r in (m.get("summary") or {}).get(side, []) if r.get("survived") is not None]
+    get = lambda k: mean(r.get(k) for r in rows)  # noqa: E731
+    return {"survived": get("survived"), "peak_population": get("peak_population"),
+            "births": get("births"), "mean_lifespan": get("mean_lifespan"),
+            "starved_share": get("starved_share"), "hungry_share": get("hungry_share"),
+            "peak_treasury": get("peak_treasury")}
+
+
+def num(x, digits=0) -> str:
+    return "–" if x is None else f"{x:,.{digits}f}"
+
+
+def cost_panel(m: dict, names: dict, side_team: dict) -> str:
+    c = {side: costs(m, side) for side in ("a", "b")}
+    if not any(c["a"].values()):
+        return ""
+    rows = [("Ticks survived", "survived", num), ("Biggest population", "peak_population", num),
+            ("Children born", "births", num), ("Average lifespan", "mean_lifespan", num),
+            ("Deaths by hunger", "starved_share", pct), ("Hungry creature-ticks", "hungry_share", pct)]
+    if any(side_team[s] == "centralizers" for s in "ab"):
+        rows.append(("Biggest treasury", "peak_treasury", num))
+    head = "".join(f'<th class="{esc(side_team[s])}">{esc(names[s])}</th>' for s in "ab")
+    body = "".join(
+        f"<tr><th>{label}</th>" + "".join(
+            f"<td>{fmt(c[s][key]) if not (key == 'peak_treasury' and side_team[s] != 'centralizers') else '–'}</td>"
+            for s in "ab") + "</tr>"
+        for label, key, fmt in rows)
+    return (f'<details class="costs"><summary>The cost (average per map)</summary>'
+            f'<table><thead><tr><th></th>{head}</tr></thead><tbody>{body}</tbody></table></details>')
+
+
+def race_chart(m: dict, side_team: dict) -> str:
+    """Every map as a pair of bars: how long each nation lasted."""
+    maps = m.get("maps") or []
+    if not maps:
+        return ""
+    top = max(max(x["a"], x["b"]) for x in maps) or 1
+    n, w, h = len(maps), 10, 60
+    bars = []
+    for i, x in enumerate(maps):
+        for j, s in enumerate("ab"):
+            v = max(0, x[s])
+            bh = h * v / top
+            win = " win" if x["winner"] == s else ""
+            bars.append(f'<rect class="{esc(side_team[s])}{win}" x="{i * w + 1 + j * 4}" '
+                        f'y="{h - bh:.1f}" width="4" height="{bh:.1f}">'
+                        f'<title>map {i + 1}: {v:,} ticks</title></rect>')
+    return (f'<svg class="race" viewBox="0 0 {n * w} {h + 1}" preserveAspectRatio="none" role="img" '
+            f'aria-label="Ticks survived on each of the {n} maps, side by side">{"".join(bars)}'
+            f'<line x1="0" x2="{n * w}" y1="{h + .5}" y2="{h + .5}"/></svg>')
+
+
+def moment(m: dict, names: dict, rep: dict | None) -> str | None:
+    """The moment of the match, found automatically in the photo-finish replay."""
+    pf = m.get("photo_finish")
+    if not pf:
+        return None
+    where = f"Map {pf['map']}"
+    if rep:
+        crash = None  # the biggest fall in 50 ticks, if it is a big share of the nation's peak
+        for s in "ab":
+            pop = rep[s]["series"]["population"]
+            peak = max(pop, default=0)
+            for t in range(50, len(pop)):
+                drop = pop[t - 50] - pop[t]
+                if drop >= 0.4 * peak and (crash is None or drop > crash[0]):
+                    crash = (drop, s, t, pop[t - 50], pop[t])
+        if crash:
+            drop, s, t, before, after = crash
+            return (f"{where}, tick {t:,}: {names[s]} went from {before:,} to {after:,} "
+                    f"creatures in 50 ticks.")
+        pa, pb = rep["a"]["series"]["population"], rep["b"]["series"]["population"]
+        lead, last = None, None
+        for t in range(min(len(pa), len(pb))):
+            now = "a" if pa[t] > pb[t] else "b" if pb[t] > pa[t] else lead
+            if lead and now != lead:
+                last = (t, now)
+            lead = now
+        if last and last[0] > 0:
+            t, s = last
+            return f"{where}, tick {t:,}: {names[s]} took the lead in numbers and never gave it back."
+    if pf["winner"]:
+        w = pf["winner"]
+        lose = "b" if w == "a" else "a"
+        return (f"{where}, tick {pf[lose]:,}: the last of {names[lose]} died. "
+                f"{names[w]} held on for {pf['margin']:,} more.")
+    return f"{where}: both nations died out at tick {pf['a']:,}."
+
+
+def photo(m: dict, names: dict) -> str:
+    pf = m.get("photo_finish")
+    if not pf:
+        return ""
+    if pf["winner"]:
+        w = pf["winner"]
+        line = (f"Map {pf['map']}: {names[w]} outlasted {names['b' if w == 'a' else 'a']} "
+                f"by {pf['margin']:,} tick{'s' if pf['margin'] != 1 else ''}.")
+    else:
+        line = f"Map {pf['map']}: dead heat at tick {pf['a']:,}."
+    return f'<p class="photo"><span class="tag">Photo finish</span> {esc(line)}</p>'
+
+
+def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, str] | None = None,
+               total: dict[str, int] | None = None, rep: dict | None = None) -> str:
+    display, teams = display or {}, teams or {}
     names = {role: display.get(cid, cid) for role, cid in m["contestants"].items()}
+    side_team = sides(m, teams)
+    tag = lambda s: f'<strong class="{esc(side_team[s][:1])}">{esc(names[s])}</strong>'  # noqa: E731
     winner = m.get("winner")
     if winner:
         loser = "b" if winner == "a" else "a"
-        result = (f'<p class="winner">{esc(names[winner])} wins</p>'
+        result = (f'<p class="winner {esc(side_team[winner])}">{esc(names[winner])} wins</p>'
                   f'<p class="loser">over {esc(names[loser])}</p>')
     else:
         result = f'<p class="winner">Draw</p><p class="loser">{esc(names["a"])} vs {esc(names["b"])}</p>'
     how = m.get("hardship") or {}
     story = how.get("story") or how.get("name")
-    twist = f'<p class="loser">The twist: {esc(story)}.</p>' if story else ""
+    twist = f'<p class="twist"><span class="tag">The twist</span> {esc(story)}.</p>' if story else ""
+    forfeit = (f'<p class="twist"><span class="tag">Forfeit</span> '
+               f'{esc(", ".join(names[s] for s in m.get("fouls", {})))} broke the rules.</p>'
+               if m.get("decided_by") == "forfeit" else "")
+    running = ""
+    if total:
+        running = (f'<p class="team">Running total: <span class="c">{esc(TEAMS["centralizers"])} '
+                   f'{total["centralizers"]}</span> · <span class="d">{esc(TEAMS["decentralizers"])} '
+                   f'{total["decentralizers"]}</span></p>')
+    mo = moment(m, names, rep)
+    moment_html = f'<p class="moment"><span class="tag">Moment of the match</span> {esc(mo)}</p>' if mo else ""
     takeaway = f'<p class="takeaway">{esc(m["takeaway"])}</p>' if m.get("takeaway") else ""
+    replay = ""
+    if rep:
+        replay = (f'<div class="replay" data-src="replays/{m["match"]:03d}.json" '
+                  f'data-a="{esc(side_team["a"])}" data-b="{esc(side_team["b"])}" '
+                  f'data-na="{esc(names["a"])}" data-nb="{esc(names["b"])}">'
+                  f'<button type="button" class="play-replay">▶ Watch map {rep["map"]} side by side</button></div>')
     return (
         f'<article class="card match" id="match-{esc(m["match"])}">'
-        f'<p class="team">Match {esc(m["match"])} · maps {esc(m.get("score", ""))}</p>'
-        f'{result}{twist}{takeaway}</article>'
+        f'<p class="team">Match {esc(m["match"])} · {tag("a")} vs {tag("b")}</p>'
+        f'{result}<p class="mapscore">maps {esc(m.get("score", ""))}</p>'
+        f'{race_chart(m, side_team)}{twist}{forfeit}{photo(m, names)}{moment_html}{takeaway}'
+        f'{replay}{cost_panel(m, names, side_team)}{running}</article>'
     )
 
 
@@ -139,6 +282,26 @@ def score(matches: list[dict], teams: dict[str, str]) -> dict[str, int]:
     return total
 
 
+def running_totals(matches: list[dict], teams: dict[str, str]) -> dict[int, dict[str, int]]:
+    """match number -> the score after that match."""
+    done, out = [], {}
+    for m in sorted(matches, key=lambda m: m["match"]):
+        done.append(m)
+        out[m["match"]] = score(done, teams)
+    return out
+
+
+def load_replays(data: Path) -> dict[int, dict]:
+    path = data / "replays"
+    if not path.is_dir():
+        return {}
+    out = {}
+    for p in sorted(path.glob("*.json")):
+        rep = json.loads(p.read_text())
+        out[rep["match"]] = rep
+    return out
+
+
 def challengers(entrants: list[dict]) -> str:
     """The stage before the first match: every team contestant entered so far."""
     waiting = [t for t in TEAMS if not any(c["team"] == t for c in entrants)]
@@ -166,18 +329,24 @@ def premiere() -> str:
     )
 
 
-def render(data: Path) -> str:
+def render(data: Path, replays: dict[int, dict] | None = None) -> str:
     contestants = load_dir(data / "contestants")
     matches = sorted(load_dir(data / "matches"), key=lambda m: m["match"], reverse=True)
+    replays = load_replays(data) if replays is None else replays
     teams = {c["id"]: c.get("team") for c in contestants}
     display = {c["id"]: f'{c["name"]} v{c["version"]}' for c in contestants}
     total = score(matches, teams)
+    after = running_totals(matches, teams)
     entrants = [c for c in contestants if c.get("team") in TEAMS]
+
+    def card(m):
+        return match_card(m, display, teams, after.get(m["match"]), replays.get(m["match"]))
 
     if matches:
         latest = matches[0]
-        stage = f'<p class="kicker">Last time on evosoc</p>{match_card(latest, display)}'
-        history = "\n".join(match_card(m, display) for m in matches)
+        stage = f'<p class="kicker">Last time on evosoc</p>{card(latest)}'
+        history = "\n".join(card(m) for m in matches[1:]) or \
+            '<p class="empty">That was the first match. More to come.</p>'
         ticker = [f"Match {latest['match']}: maps {latest.get('score', '')}",
                   f"{TEAMS['centralizers']} {total['centralizers']}, "
                   f"{TEAMS['decentralizers']} {total['decentralizers']}",
@@ -210,12 +379,123 @@ def render(data: Path) -> str:
     return page
 
 
+LOG_SHELL = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} · evosoc</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="log">
+<nav class="lognav"><a href="index.html">evosoc</a> · <a href="control-room.html">Control Room log</a> · <a href="free-agents.html">Free Agents log</a> · <a href="matches.html">Match log</a></nav>
+<h1 class="logtitle">{title}</h1>
+{body}
+</body>
+</html>
+"""
+
+
+def table(head: list[str], rows: list[list], cls: str = "") -> str:
+    th = "".join(f"<th>{esc(h)}</th>" for h in head)
+    tr = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in rows)
+    return f'<div class="scroll"><table class="data {cls}"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
+
+
+def f3(x) -> str:
+    return "–" if x is None else f"{x:.3f}"
+
+
+def team_log(team: str, contestants: list[dict], matches: list[dict], teams: dict) -> str:
+    mine = [c for c in contestants if c.get("team") == team]
+    parts = ["<h2>Versions</h2>"]
+    if not mine:
+        parts.append('<p class="empty">No versions yet.</p>')
+    for c in mine:
+        parts.append(f'<h3 id="{esc(c["id"])}">{esc(c["id"])}: {esc(c["name"])} v{esc(c["version"])}</h3>'
+                     f'<p>{esc(c["idea"])}</p>')
+        if c.get("genes"):
+            parts.append(table(["gene", "lo", "hi", "start"],
+                               [[k, g["lo"], g["hi"], g["start"]] for k, g in c["genes"].items()]))
+    rows = []
+    for m in sorted(matches, key=lambda m: m["match"]):
+        st = sides(m, teams)
+        side = next((s for s in "ab" if st[s] == team), None)
+        if side is None:
+            continue
+        other = "b" if side == "a" else "a"
+        won = sum(1 for x in m.get("maps", []) if x["winner"] == side)
+        lost = sum(1 for x in m.get("maps", []) if x["winner"] == other)
+        res = "draw" if not m.get("winner") else "won" if m["winner"] == side else "lost"
+        c = costs(m, side)
+        rows.append([m["match"], m["contestants"][side], m["contestants"][other],
+                     (m.get("hardship") or {}).get("name", ""), res, f"{won}–{lost}",
+                     num(c["survived"]), num(c["peak_population"]), num(c["births"]),
+                     num(c["mean_lifespan"], 1), f3(c["starved_share"]), f3(c["hungry_share"])]
+                    + ([num(c["peak_treasury"])] if team == "centralizers" else []))
+    parts.append("<h2>Matches</h2>")
+    head = ["match", "version", "opponent", "hardship", "result", "maps", "ticks", "peak pop",
+            "births", "lifespan", "starved", "hungry"] + (["treasury"] if team == "centralizers" else [])
+    parts.append(table(head, rows) if rows else '<p class="empty">No matches yet.</p>')
+    parts.append('<p class="note">Per-match columns are means over the maps: ticks survived, peak population, '
+                 'children born, mean lifespan, share of deaths by starvation, share of creature-ticks '
+                 'spent hungry' + (", peak treasury" if team == "centralizers" else "") + ".</p>")
+    return "\n".join(parts)
+
+
+def match_log(matches: list[dict]) -> str:
+    if not matches:
+        return '<p class="empty">No matches yet.</p>'
+    parts = []
+    for m in sorted(matches, key=lambda m: m["match"], reverse=True):
+        a, b = m["contestants"]["a"], m["contestants"]["b"]
+        h = m.get("hardship") or {}
+        params = ", ".join(f"{k}={v}" for k, v in h.items() if k not in ("name", "story"))
+        pf = m.get("photo_finish") or {}
+        parts.append(f'<h2 id="match-{esc(m["match"])}">Match {esc(m["match"])}: A {esc(a)} vs B {esc(b)}</h2>')
+        facts = [["winner", {"a": f"A {a}", "b": f"B {b}"}.get(m.get("winner"), "draw")],
+                 ["decided by", m.get("decided_by", "")], ["maps", m.get("score", "")],
+                 ["hardship", f'{h.get("name", "")} ({params})' if params else h.get("name", "")],
+                 ["fouls", "; ".join(f"{k}: {v}" for k, v in (m.get("fouls") or {}).items()) or "none"],
+                 ["photo finish", f'map {pf["map"]}, seed {pf["seed"]}, margin {pf["margin"]}' if pf else "–"]]
+        parts.append(table(["", ""], facts, "facts"))
+        summ = m.get("summary") or {}
+        rows = []
+        for i, x in enumerate(m.get("maps", []), 1):
+            sa, sb = (summ.get(s)[i - 1] if len(summ.get(s) or []) >= i else {} for s in "ab")
+            rows.append([i, x["seed"], x["a"], x["b"], (x["winner"] or "tie").upper(),
+                         sa.get("peak_population", "–"), sb.get("peak_population", "–"),
+                         sa.get("mean_lifespan", "–"), sb.get("mean_lifespan", "–"),
+                         sa.get("starved_share", "–"), sb.get("starved_share", "–")])
+        parts.append(table(["map", "seed", "ticks A", "ticks B", "won", "peak A", "peak B",
+                            "life A", "life B", "starved A", "starved B"], rows))
+    return "\n".join(parts)
+
+
+def render_logs(data: Path) -> dict[str, str]:
+    contestants = load_dir(data / "contestants")
+    matches = load_dir(data / "matches")
+    teams = {c["id"]: c.get("team") for c in contestants}
+    pages = {LOGS[t]: LOG_SHELL.format(title=f"{TEAMS[t]} log", body=team_log(t, contestants, matches, teams))
+             for t in TEAM_ORDER}
+    pages["matches.html"] = LOG_SHELL.format(title="Match log", body=match_log(matches))
+    return pages
+
+
 def build(data: Path, out: Path) -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    (out / "index.html").write_text(render(data))
-    shutil.copy(HERE / "style.css", out / "style.css")
+    replays = load_replays(data)
+    (out / "index.html").write_text(render(data, replays))
+    for name, page in render_logs(data).items():
+        (out / name).write_text(page)
+    if replays:
+        (out / "replays").mkdir()
+        for n in replays:
+            shutil.copy(data / "replays" / f"{n:03d}.json", out / "replays" / f"{n:03d}.json")
+    for asset in ("style.css", "replay.js"):
+        shutil.copy(HERE / asset, out / asset)
     (out / ".nojekyll").write_text("")
 
 

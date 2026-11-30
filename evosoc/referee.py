@@ -28,6 +28,7 @@ TEAMS = {"centralizers": api.Government, "decentralizers": api.Mind}
 CLASS_NAME = {"centralizers": "Government", "decentralizers": "Mind"}
 MAPS = 21                 # odd, so maps can't split evenly unless some tie
 FIRST_MATCH_SEED = 1_000_000
+REPLAY_FRAMES = 200       # about this many frames in a replay
 
 
 def contestant_files() -> dict[str, tuple[str, Path]]:
@@ -167,8 +168,41 @@ def match(number: int, a: str, b: str, hardship: str, workers=None, frames_every
         "maps": s["maps"],
         "hardship": hardship,
         "results": {"a": ra, "b": rb},
+        "photo_finish": photo_finish(s["maps"], winner),
         "takeaway": "",
     }
+
+
+def photo_finish(maps: list[dict], winner: str | None) -> dict | None:
+    """The map to replay: the closest one the match winner won (any closest map
+    if the match is drawn). Ties broken by map order."""
+    played = [(i, m) for i, m in enumerate(maps, 1) if m["a"] >= 0 and m["b"] >= 0]
+    pool = [(i, m) for i, m in played if m["winner"] == winner] if winner else played
+    pool = pool or played
+    if not pool:
+        return None
+    i, m = min(pool, key=lambda im: (abs(im[1]["a"] - im[1]["b"]), im[0]))
+    return {"map": i, "seed": m["seed"], "a": m["a"], "b": m["b"],
+            "margin": abs(m["a"] - m["b"]), "winner": m["winner"]}
+
+
+def replay(record: dict, workers=None) -> dict | None:
+    """Rerun the photo-finish map for both nations with frames for the site.
+    Runs are deterministic, so this is the same run as in the match."""
+    pf = record.get("photo_finish")
+    if not pf:
+        return None
+    every = max(1, -(-max(pf["a"], pf["b"]) // REPLAY_FRAMES))
+    name = (record.get("hardship") or {}).get("name")
+    jobs = [(record["contestants"][side], pf["seed"], name, every) for side in ("a", "b")]
+    out = {"match": record["match"], "map": pf["map"], "seed": pf["seed"], "every": every}
+    for side, r in zip(("a", "b"), run_many(jobs, workers)):
+        if not r["ok"]:
+            return None
+        keep = ("population", "hungry", "starved", "births", "treasury")
+        out[side] = {"survived": r["survived"], "frames": r["frames"],
+                     "series": {k: r["series"][k] for k in keep}}
+    return out
 
 
 def save(record: dict, data: Path = Path("data")) -> Path:
@@ -185,6 +219,13 @@ def save(record: dict, data: Path = Path("data")) -> Path:
                           for side, rs in record["results"].items()}
     path = data / "matches" / f"{n}.json"
     path.write_text(json.dumps(compact, indent=1, ensure_ascii=False) + "\n")
+    return path
+
+
+def save_replay(rep: dict, data: Path = Path("data")) -> Path:
+    (data / "replays").mkdir(parents=True, exist_ok=True)
+    path = data / "replays" / f"{rep['match']:03d}.json"
+    path.write_text(json.dumps(rep, separators=(",", ":")))
     return path
 
 
