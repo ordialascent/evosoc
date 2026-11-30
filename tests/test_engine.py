@@ -155,3 +155,15 @@ def test_ids_parents_and_wills():
 def test_a_will_names_an_id():
     with pytest.raises(DomainError, match="will"):
         run(make_world(1), _bad_mind(social=lambda me, v: Act(will="my son")), max_ticks=5)
+
+
+def test_rot_wears_down_stored_sugar_after_the_drought():
+    h = hardships.make("rot", 1, SIZE * SIZE)
+    assert 0.005 <= h.spoilage(0) <= 0.02 and h.spoilage(0) == h.spoilage(MAX_TICKS)
+    # even the largest stock a map can grow feeds one light eater for less time than
+    # is left after the last field has dried up
+    stock, t = 2500 * 2000 * 4.0, 2000
+    while stock > 0 and t < MAX_TICKS:
+        stock = stock * (1 - 0.005) - 1
+        t += 1
+    assert t < MAX_TICKS

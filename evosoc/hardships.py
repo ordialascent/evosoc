@@ -6,7 +6,9 @@ so no team can know it in advance. Once played, it is public and teams can
 train on it. The map's hardship seed only fills in the details (when, where,
 how fast).
 
-A hardship must end every world: by MAX_TICKS no nation can survive it.
+A hardship must end every world: by MAX_TICKS no nation can survive it,
+not even on stored sugar (a hardship that stops new sugar must also wear the
+stores down).
 To add one, subclass Hardship, set `name` and `story`, draw its details in
 setup(), override what it changes, and decorate it with @register.
 """
@@ -48,6 +50,11 @@ class Hardship:
     def capacity(self, t: int, base: list[float]) -> list[float] | None:
         """Each cell's capacity after tick t, or None for the map's own."""
         return None
+
+    def spoilage(self, t: int) -> float:
+        """Share of all stored sugar (every creature's and the treasury) that rots
+        after tick t."""
+        return 0.0
 
     def public(self) -> dict:
         return {"name": self.name, "story": self.story, **self.params}
@@ -107,6 +114,19 @@ class Drought(Hardship):
         for i in self.order[:dry]:
             caps[i] = 0.0
         return caps
+
+
+@register
+class Rot(Drought):
+    name = "rot"
+    story = "the fields dried up one by one, and stored sugar rotted"
+
+    def setup(self, rng):
+        super().setup(rng)
+        self.params["rot"] = round(rng.uniform(0.005, 0.02), 4)
+
+    def spoilage(self, t):
+        return self.params["rot"]
 
 
 def make(name: str, seed, cells: int) -> Hardship:

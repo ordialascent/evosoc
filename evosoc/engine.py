@@ -381,7 +381,15 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                 if heir in by_id:
                     by_id[heir].sugar += amount
 
-        # 6. The land regrows, as harsh as the hardship allows.
+        # 6. Stored sugar rots (if the hardship says so), then the land regrows, as harsh
+        # as the hardship allows.
+        rot = hardship.spoilage(t + 1)
+        if rot:
+            keep = 1.0 - rot
+            for c in creatures:
+                if c.sugar > 0:
+                    c.sugar *= keep
+            treasury *= keep
         g = hardship.growth(t + 1)
         caps = hardship.capacity(t + 1, capacity) or capacity
         for i in range(cells):
