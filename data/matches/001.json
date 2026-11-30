@@ -1,0 +1,579 @@
+{
+ "match": 1,
+ "contestants": {
+  "a": "granary_v1",
+  "b": "squirrel_v1"
+ },
+ "winner": "a",
+ "decided_by": "maps",
+ "fouls": {},
+ "score": "21–0",
+ "maps": [
+  {
+   "seed": 1001001,
+   "a": 5000,
+   "b": 1452,
+   "winner": "a"
+  },
+  {
+   "seed": 1001002,
+   "a": 5000,
+   "b": 1261,
+   "winner": "a"
+  },
+  {
+   "seed": 1001003,
+   "a": 5000,
+   "b": 1543,
+   "winner": "a"
+  },
+  {
+   "seed": 1001004,
+   "a": 5000,
+   "b": 1015,
+   "winner": "a"
+  },
+  {
+   "seed": 1001005,
+   "a": 1179,
+   "b": 1122,
+   "winner": "a"
+  },
+  {
+   "seed": 1001006,
+   "a": 5000,
+   "b": 1271,
+   "winner": "a"
+  },
+  {
+   "seed": 1001007,
+   "a": 3447,
+   "b": 905,
+   "winner": "a"
+  },
+  {
+   "seed": 1001008,
+   "a": 5000,
+   "b": 1040,
+   "winner": "a"
+  },
+  {
+   "seed": 1001009,
+   "a": 5000,
+   "b": 1223,
+   "winner": "a"
+  },
+  {
+   "seed": 1001010,
+   "a": 5000,
+   "b": 1723,
+   "winner": "a"
+  },
+  {
+   "seed": 1001011,
+   "a": 5000,
+   "b": 1676,
+   "winner": "a"
+  },
+  {
+   "seed": 1001012,
+   "a": 5000,
+   "b": 1309,
+   "winner": "a"
+  },
+  {
+   "seed": 1001013,
+   "a": 5000,
+   "b": 1480,
+   "winner": "a"
+  },
+  {
+   "seed": 1001014,
+   "a": 5000,
+   "b": 2334,
+   "winner": "a"
+  },
+  {
+   "seed": 1001015,
+   "a": 5000,
+   "b": 1480,
+   "winner": "a"
+  },
+  {
+   "seed": 1001016,
+   "a": 5000,
+   "b": 1059,
+   "winner": "a"
+  },
+  {
+   "seed": 1001017,
+   "a": 5000,
+   "b": 1801,
+   "winner": "a"
+  },
+  {
+   "seed": 1001018,
+   "a": 5000,
+   "b": 1441,
+   "winner": "a"
+  },
+  {
+   "seed": 1001019,
+   "a": 5000,
+   "b": 1054,
+   "winner": "a"
+  },
+  {
+   "seed": 1001020,
+   "a": 5000,
+   "b": 1630,
+   "winner": "a"
+  },
+  {
+   "seed": 1001021,
+   "a": 5000,
+   "b": 1506,
+   "winner": "a"
+  }
+ ],
+ "hardship": {
+  "name": "drought",
+  "story": "the fields dried up one by one",
+  "end": 948
+ },
+ "photo_finish": {
+  "map": 5,
+  "seed": 1001005,
+  "a": 1179,
+  "b": 1122,
+  "margin": 57,
+  "winner": "a"
+ },
+ "takeaway": "The fields were all dust by tick 2,000 at the latest, but the Granary had banked a harvest and rationed it to a lifeboat of a few dozen citizens, timed to run dry at the 5,000-tick limit: 19 maps went the distance. The Free Agents lived longer and starved far less (median life 69 vs 48 ticks, 20% vs 63% of deaths by starvation), yet their private hoards carried no one more than 800 ticks past the last field. The price of the win: most Control Room citizens starved so that a few could wait out the end.",
+ "summary": {
+  "a": [
+   {
+    "seed": 1001001,
+    "survived": 5000,
+    "peak_population": 250,
+    "births": 4297,
+    "mean_lifespan": 42.01,
+    "starved_share": 0.716,
+    "hungry_share": 0.017,
+    "peak_treasury": 61466.799
+   },
+   {
+    "seed": 1001002,
+    "survived": 5000,
+    "peak_population": 256,
+    "births": 6083,
+    "mean_lifespan": 59.94,
+    "starved_share": 0.612,
+    "hungry_share": 0.01,
+    "peak_treasury": 153391.951
+   },
+   {
+    "seed": 1001003,
+    "survived": 5000,
+    "peak_population": 250,
+    "births": 5014,
+    "mean_lifespan": 45.24,
+    "starved_share": 0.652,
+    "hungry_share": 0.015,
+    "peak_treasury": 97486.86
+   },
+   {
+    "seed": 1001004,
+    "survived": 5000,
+    "peak_population": 250,
+    "births": 3552,
+    "mean_lifespan": 35.08,
+    "starved_share": 0.753,
+    "hungry_share": 0.022,
+    "peak_treasury": 51789.51
+   },
+   {
+    "seed": 1001005,
+    "survived": 1179,
+    "peak_population": 255,
+    "births": 1119,
+    "mean_lifespan": 63.98,
+    "starved_share": 0.375,
+    "hungry_share": 0.006,
+    "peak_treasury": 6197.929
+   },
+   {
+    "seed": 1001006,
+    "survived": 5000,
+    "peak_population": 250,
+    "births": 4147,
+    "mean_lifespan": 46.63,
+    "starved_share": 0.59,
+    "hungry_share": 0.013,
+    "peak_treasury": 46697.217
+   },
+   {
+    "seed": 1001007,
+    "survived": 3447,
+    "peak_population": 250,
+    "births": 2338,
+    "mean_lifespan": 48.72,
+    "starved_share": 0.538,
+    "hungry_share": 0.011,
+    "peak_treasury": 24568.794
+   },
+   {
+    "seed": 1001008,
+    "survived": 5000,
+    "peak_population": 250,
+    "births": 3381,
+    "mean_lifespan": 36.23,
+    "starved_share": 0.755,
+    "hungry_share": 0.021,
+    "peak_treasury": 48306.984
+   },
+   {
+    "seed": 1001009,
+    "survived": 5000,
+    "peak_population": 250,
+    "births": 4089,
+    "mean_lifespan": 38.26,
+    "starved_share": 0.724,
+    "hungry_share": 0.019,
+    "peak_treasury": 56803.121
+   },
+   {
+    "seed": 1001010,
+    "survived": 5000,
+    "peak_population": 300,
+    "births": 6665,
+    "mean_lifespan": 57.58,
+    "starved_share": 0.559,
+    "hungry_share": 0.01,
+    "peak_treasury": 131530.013
+   },
+   {
+    "seed": 1001011,
+    "survived": 5000,
+    "peak_population": 250,
+    "births": 4005,
+    "mean_lifespan": 47.79,
+    "starved_share": 0.608,
+    "hungry_share": 0.013,
+    "peak_treasury": 46180.982
+   },
+   {
+    "seed": 1001012,
+    "survived": 5000,
+    "peak_population": 255,
+    "births": 6299,
+    "mean_lifespan": 58.66,
+    "starved_share": 0.581,
+    "hungry_share": 0.01,
+    "peak_treasury": 150287.34
+   },
+   {
+    "seed": 1001013,
+    "survived": 5000,
+    "peak_population": 250,
+    "births": 5138,
+    "mean_lifespan": 41.99,
+    "starved_share": 0.666,
+    "hungry_share": 0.016,
+    "peak_treasury": 87503.68
+   },
+   {
+    "seed": 1001014,
+    "survived": 5000,
+    "peak_population": 255,
+    "births": 8394,
+    "mean_lifespan": 76.5,
+    "starved_share": 0.489,
+    "hungry_share": 0.006,
+    "peak_treasury": 271213.411
+   },
+   {
+    "seed": 1001015,
+    "survived": 5000,
+    "peak_population": 250,
+    "births": 6179,
+    "mean_lifespan": 64.38,
+    "starved_share": 0.579,
+    "hungry_share": 0.009,
+    "peak_treasury": 165222.419
+   },
+   {
+    "seed": 1001016,
+    "survived": 5000,
+    "peak_population": 250,
+    "births": 4133,
+    "mean_lifespan": 37.96,
+    "starved_share": 0.719,
+    "hungry_share": 0.019,
+    "peak_treasury": 57541.738
+   },
+   {
+    "seed": 1001017,
+    "survived": 5000,
+    "peak_population": 264,
+    "births": 6081,
+    "mean_lifespan": 56.95,
+    "starved_share": 0.632,
+    "hungry_share": 0.011,
+    "peak_treasury": 143176.713
+   },
+   {
+    "seed": 1001018,
+    "survived": 5000,
+    "peak_population": 250,
+    "births": 4328,
+    "mean_lifespan": 39.81,
+    "starved_share": 0.74,
+    "hungry_share": 0.019,
+    "peak_treasury": 65719.453
+   },
+   {
+    "seed": 1001019,
+    "survived": 5000,
+    "peak_population": 250,
+    "births": 5035,
+    "mean_lifespan": 41.88,
+    "starved_share": 0.672,
+    "hungry_share": 0.016,
+    "peak_treasury": 75955.548
+   },
+   {
+    "seed": 1001020,
+    "survived": 5000,
+    "peak_population": 250,
+    "births": 5442,
+    "mean_lifespan": 60.73,
+    "starved_share": 0.607,
+    "hungry_share": 0.01,
+    "peak_treasury": 130838.416
+   },
+   {
+    "seed": 1001021,
+    "survived": 5000,
+    "peak_population": 323,
+    "births": 5833,
+    "mean_lifespan": 48.8,
+    "starved_share": 0.676,
+    "hungry_share": 0.014,
+    "peak_treasury": 110620.941
+   }
+  ],
+  "b": [
+   {
+    "seed": 1001001,
+    "survived": 1452,
+    "peak_population": 238,
+    "births": 1986,
+    "mean_lifespan": 68.14,
+    "starved_share": 0.244,
+    "hungry_share": 0.004,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001002,
+    "survived": 1261,
+    "peak_population": 394,
+    "births": 3805,
+    "mean_lifespan": 75.65,
+    "starved_share": 0.049,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001003,
+    "survived": 1543,
+    "peak_population": 224,
+    "births": 2589,
+    "mean_lifespan": 76.88,
+    "starved_share": 0.09,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001004,
+    "survived": 1015,
+    "peak_population": 255,
+    "births": 1345,
+    "mean_lifespan": 70.85,
+    "starved_share": 0.254,
+    "hungry_share": 0.004,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001005,
+    "survived": 1122,
+    "peak_population": 235,
+    "births": 1401,
+    "mean_lifespan": 64.5,
+    "starved_share": 0.378,
+    "hungry_share": 0.006,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001006,
+    "survived": 1271,
+    "peak_population": 242,
+    "births": 2048,
+    "mean_lifespan": 84.01,
+    "starved_share": 0.076,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001007,
+    "survived": 905,
+    "peak_population": 230,
+    "births": 1570,
+    "mean_lifespan": 70.34,
+    "starved_share": 0.106,
+    "hungry_share": 0.002,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001008,
+    "survived": 1040,
+    "peak_population": 220,
+    "births": 1149,
+    "mean_lifespan": 68.63,
+    "starved_share": 0.199,
+    "hungry_share": 0.003,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001009,
+    "survived": 1223,
+    "peak_population": 242,
+    "births": 2115,
+    "mean_lifespan": 60.48,
+    "starved_share": 0.376,
+    "hungry_share": 0.006,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001010,
+    "survived": 1723,
+    "peak_population": 503,
+    "births": 5652,
+    "mean_lifespan": 68.6,
+    "starved_share": 0.25,
+    "hungry_share": 0.004,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001011,
+    "survived": 1676,
+    "peak_population": 245,
+    "births": 2957,
+    "mean_lifespan": 69.41,
+    "starved_share": 0.183,
+    "hungry_share": 0.003,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001012,
+    "survived": 1309,
+    "peak_population": 385,
+    "births": 4093,
+    "mean_lifespan": 79.14,
+    "starved_share": 0.05,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001013,
+    "survived": 1480,
+    "peak_population": 298,
+    "births": 3769,
+    "mean_lifespan": 59.36,
+    "starved_share": 0.296,
+    "hungry_share": 0.005,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001014,
+    "survived": 2334,
+    "peak_population": 678,
+    "births": 12287,
+    "mean_lifespan": 62.89,
+    "starved_share": 0.355,
+    "hungry_share": 0.006,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001015,
+    "survived": 1480,
+    "peak_population": 395,
+    "births": 4312,
+    "mean_lifespan": 78.2,
+    "starved_share": 0.057,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001016,
+    "survived": 1059,
+    "peak_population": 216,
+    "births": 1405,
+    "mean_lifespan": 76.57,
+    "starved_share": 0.144,
+    "hungry_share": 0.002,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001017,
+    "survived": 1801,
+    "peak_population": 386,
+    "births": 4673,
+    "mean_lifespan": 65.81,
+    "starved_share": 0.322,
+    "hungry_share": 0.005,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001018,
+    "survived": 1441,
+    "peak_population": 226,
+    "births": 3148,
+    "mean_lifespan": 54.97,
+    "starved_share": 0.373,
+    "hungry_share": 0.007,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001019,
+    "survived": 1054,
+    "peak_population": 254,
+    "births": 1876,
+    "mean_lifespan": 76.86,
+    "starved_share": 0.093,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001020,
+    "survived": 1630,
+    "peak_population": 275,
+    "births": 3100,
+    "mean_lifespan": 86.48,
+    "starved_share": 0.074,
+    "hungry_share": 0.001,
+    "peak_treasury": 0.0
+   },
+   {
+    "seed": 1001021,
+    "survived": 1506,
+    "peak_population": 448,
+    "births": 3750,
+    "mean_lifespan": 64.33,
+    "starved_share": 0.302,
+    "hungry_share": 0.005,
+    "peak_treasury": 0.0
+   }
+  ]
+ }
+}
