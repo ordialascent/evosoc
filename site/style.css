@@ -73,20 +73,18 @@ strong.c { color: var(--c); }
 strong.d { color: var(--d); }
 
 .meet { max-width: 38rem; margin: 0 auto; }
-.meet .spiel { cursor: default; }
+.meet .spiel { cursor: default; color: var(--ink); }
 .meet .spiel::before { content: none; }
 .meet .spiel:hover { text-decoration: none; }
-.team-picks { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.team-picks { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem 2rem; }
 .team-pick {
-  font: 400 clamp(1.2rem, 4.5vw, 1.6rem)/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase;
-  padding: .8rem .5rem; background: var(--bg2); color: var(--ink);
-  border: 2px solid var(--line); border-radius: 8px; cursor: pointer;
+  font: 700 .8rem var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--gold);
+  background: none; border: 0; padding: .2rem 0; cursor: pointer;
 }
-.team-pick.centralizers { border-color: var(--c); color: var(--c); }
-.team-pick.decentralizers { border-color: var(--d); color: var(--d); }
-.team-pick[aria-expanded="true"].centralizers { background: var(--c); color: var(--bg); }
-.team-pick[aria-expanded="true"].decentralizers { background: var(--d); color: var(--bg); }
-.team-pick:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.team-pick::before { content: "▸ "; }
+.team-pick[aria-expanded="true"]::before { content: "▾ "; }
+@media (hover: hover) { .team-pick:hover { text-decoration: underline; } }
+.team-pick:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .team-panel { margin-top: .75rem; padding: 1rem 1.2rem; background: var(--bg2); border: 1px solid var(--line); border-top: 5px solid; border-radius: 8px; }
 .team-panel.centralizers { border-top-color: var(--c); }
 .team-panel.decentralizers { border-top-color: var(--d); }
