@@ -29,14 +29,14 @@ TEAM_INFO = {
     "centralizers": {
         "intro": ("The Control Room has a government. It hears from every citizen, every single day, "
                   "and writes the law: where to go, when to have kids, who pays tax and who gets help. "
-                  "One law for all, no exceptions. The citizens don't argue. They believe a nation "
+                  "One law for all with no exceptions. They believe a nation "
                   "survives when somebody looks after the whole."),
         "quote": "Left alone, everybody grabs. Somebody has to plan.",
     },
     "decentralizers": {
         "intro": ("The Free Agents have no government at all. Every creature carries its own little "
                   "rulebook in its genes, looks out for itself and changes its mind when it wants to. "
-                  "Kids inherit their parents' habits, never quite exactly. They believe a nation "
+                  "Kids inherit their parents' habits, but never quite exactly. They believe a nation "
                   "survives when nobody has to wait for permission."),
         "quote": "Nobody knows enough to run everybody. So nobody does.",
     },
