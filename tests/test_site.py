@@ -87,7 +87,7 @@ def test_match_card_has_the_show(tmp_path):
     assert page.index('<svg class="race"') < page.index('class="replay"') < page.index("The story")
     assert page.count('<details class="fold') == 5 and page.count('<svg class="popchart"') == 2
     assert 'href="matches.html#match-1"' in page and "Running total" not in page
-    assert page.index('class="teaser">Gov &lt;wins&gt; it!') < page.index('<svg class="race"')
+    assert page.index('class="replay"') < page.index('class="teaser">Gov &lt;wins&gt; it!') < page.index("The story")
     assert page.index("Gov held on.") < page.index("What it tells us") < page.index("Plans can work.") < page.index("The twist")
     assert (tmp_path / "out" / "replays" / "001.json").exists()
     assert (tmp_path / "out" / "replay.js").exists()

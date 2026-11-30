@@ -282,8 +282,8 @@ def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, 
     return (
         f'<article class="card match" id="match-{esc(m["match"])}">'
         f'<h3 class="match-no">Match {esc(m["match"])}</h3>'
-        f'{result}{teaser}<p class="mapscore">maps {esc(m.get("score", ""))}</p>'
-        f'{race_chart(m, side_team)}{replay}<div class="folds">{"".join(folds)}</div>{details}</article>'
+        f'{result}<p class="mapscore">maps {esc(m.get("score", ""))}</p>'
+        f'{race_chart(m, side_team)}{replay}{teaser}<div class="folds">{"".join(folds)}</div>{details}</article>'
     )
 
 

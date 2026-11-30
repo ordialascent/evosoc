@@ -160,7 +160,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 .owner { font: 700 .72rem var(--mono); letter-spacing: .12em; text-transform: uppercase; margin: 0 !important; }
 .owner.centralizers { color: var(--c); }
 .owner.decentralizers { color: var(--d); }
-.teaser { font-style: italic; font-size: 1.05rem; line-height: 1.45; color: var(--ink); margin: .7rem 0 .8rem !important; padding-left: .7rem; border-left: 3px solid var(--gold); }
+.teaser { font-size: 1.1rem; line-height: 1.45; color: var(--ink); margin: .9rem 0 .2rem !important; }
 .lesson { margin-top: .7rem !important; padding: .6rem .7rem; background: rgba(255, 210, 63, .07); border-radius: 6px; }
 .lesson .tag { display: block; margin-bottom: .25rem; }
 .folds { margin-top: .8rem; border-top: 1px solid var(--line); }
