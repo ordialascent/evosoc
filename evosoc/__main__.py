@@ -6,6 +6,8 @@
                                                  run on training seeds (< 1,000,000)
     python -m evosoc match <N> <a> <b> --hardship <name>
                                                  run match N, write data/matches/NNN.json
+    python -m evosoc protest <team> --after <N> "<text>"
+                                                 file a protest after match N (the loser)
     python -m evosoc hardships                   the House's library of hardships
     python -m evosoc world <seed>                show a map and its hardship
 """
@@ -51,6 +53,10 @@ def main(argv=None) -> int:
     m.add_argument("--hardship", required=True)
     m.add_argument("--workers", type=int)
     m.add_argument("--data", type=Path, default=Path("data"))
+    pr = sub.add_parser("protest")
+    pr.add_argument("team", choices=sorted(referee.TEAMS))
+    pr.add_argument("--after", type=int, required=True)
+    pr.add_argument("text")
     sub.add_parser("hardships")
     w = sub.add_parser("world")
     w.add_argument("seed", type=int)
@@ -79,6 +85,8 @@ def main(argv=None) -> int:
         rep = referee.replay(record, args.workers)
         if rep:
             print(f"written {referee.save_replay(rep, args.data)}")
+    elif args.cmd == "protest":
+        print(f"written {referee.write_protest(args.team, args.after, args.text)}")
     elif args.cmd == "hardships":
         for name, cls in sorted(LIBRARY.items()):
             print(f"{name:16} {cls.story}")

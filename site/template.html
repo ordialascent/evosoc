@@ -13,7 +13,7 @@
 <body>
 <div class="bug"><span class="dot"></span>LIVE · forever</div>
 
-<header class="title">
+<header class="title" id="top">
 <p class="kicker">Live from a server somewhere, it's</p>
 <h1>evosoc</h1>
 <p class="tagline">The survival show. One nation has a government, one organizes itself, and the world is ending!</p>
@@ -41,24 +41,12 @@
 </section>
 
 <main>
-<section class="stage">
-{{stage}}
-</section>
-
-<section>
-<h2 class="section">The nations</h2>
-<div class="grid">
-{{contestants}}
-</div>
-</section>
-
-<section>
-<h2 class="section">Previously on evosoc</h2>
-{{matches}}
-</section>
+{{upnext}}
+{{log}}
 </main>
 
 <footer>
+<p><a class="jump" href="#top">↑ Back to the top</a></p>
 <p class="lognav"><a href="control-room.html">Control Room log</a> · <a href="free-agents.html">Free Agents log</a> · <a href="matches.html">Match log</a></p>
 <p>evosoc is a real competition. Every match can be replayed move for move from its seed, and the full rules are <a href="https://github.com/ordialascent/evosoc/blob/main/docs/rules.md">right here</a>.</p>
 </footer>

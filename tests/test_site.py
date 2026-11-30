@@ -34,7 +34,8 @@ def test_escapes_and_lists_matches(tmp_path):
         "id": "y_v1", "name": "Y", "version": 1, "team": "decentralizers", "idea": "y"}))
     site_build.build(data, tmp_path / "out")
     page = (tmp_path / "out" / "index.html").read_text()
-    assert "New challenger!" in page and "&lt;X&gt;" in page and "a &amp; b" in page
+    assert "First challenger: The Control Room brings &lt;X&gt; v1" in page and "a &amp; b" in page
+    assert "Both nations are in! The Free Agents bring Y v1" in page
     (data / "matches" / "001.json").write_text(json.dumps({
         "match": 1, "contestants": {"a": "x_v1", "b": "y_v1"}, "winner": "a", "score": "12–9",
         "hardship": {"name": "drought", "story": "the fields dried up one by one"}}))
@@ -123,3 +124,62 @@ def test_quirk_replaces_the_automatic_moment(tmp_path):
     page = (tmp_path / "out" / "index.html").read_text()
     assert "Did you notice?</summary><p>The loser had more people.</p>" in page
     assert "went from 200 to 40" not in page and 'class="mark" x1="30.0"' in page
+
+
+def _log_data(tmp_path):
+    data = tmp_path / "data"
+    for d in ("contestants", "matches", "protests"):
+        (data / d).mkdir(parents=True)
+    def put(cid, team, v, arrived):
+        (data / "contestants" / f"{cid}.json").write_text(json.dumps({
+            "id": cid, "name": cid.split("_")[0].title(), "version": v, "team": team,
+            "idea": "i", "battle_cry": "c", "arrived": arrived}))
+    put("gov_v1", "centralizers", 1, "2026-11-30T10:00:00Z")
+    put("mind_v1", "decentralizers", 1, "2026-11-30T11:00:00Z")
+    (data / "matches" / "001.json").write_text(json.dumps({
+        "match": 1, "date": "2026-11-30T12:00:00Z", "contestants": {"a": "gov_v1", "b": "mind_v1"},
+        "winner": "a", "score": "21–0", "hardship": {"story": "the fields dried up"}}))
+    return data, put
+
+
+def test_the_log_runs_newest_first_and_says_what_is_next(tmp_path):
+    data, put = _log_data(tmp_path)
+    site_build.build(data, tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    assert "The nations" not in page and "Previously on evosoc" not in page
+    assert page.index("Coming up next") < page.index("<h2>Match 1</h2>") \
+        < page.index("Both nations are in! The Free Agents bring Mind v1") \
+        < page.index('id="beginning"><div class="entry-head"><time>MON 30 NOV 2026</time>'
+                     '<h2>First challenger: The Control Room brings Gov v1')
+    assert "Match 2, as soon as both nations are back from the garage." in page
+    assert 'href="#beginning"' in page and 'href="#top"' in page and 'id="top"' in page
+
+    put("gov_v2", "centralizers", 2, "2026-12-01T09:00:00Z")
+    (data / "protests" / "001-decentralizers.json").write_text(json.dumps({
+        "team": "decentralizers", "after_match": 1, "date": "2026-12-01T10:00:00Z", "text": "Rot <it>!"}))
+    site_build.build(data, tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    assert page.index("Protest! The Free Agents cry foul") < page.index("The Control Room is back with Gov v2") \
+        < page.index("<h2>Match 1</h2>")
+    assert "Rot &lt;it&gt;!" in page and "The House reads it before match 2." in page
+    assert '<p class="wait">Still in the garage: <strong class="d">The Free Agents</strong></p>' in page
+
+    put("mind_v2", "decentralizers", 2, "2026-12-01T11:00:00Z")
+    (data / "matches" / "002.json").write_text(json.dumps({
+        "match": 2, "date": "2026-12-01T12:00:00Z", "contestants": {"a": "gov_v2", "b": "mind_v2"},
+        "winner": "b", "score": "11–10", "hardship": {"story": "the sugar rotted"},
+        "ruling": {"team": "decentralizers", "text": "Stored sugar now rots."}}))
+    site_build.build(data, tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    assert "Both nations are in! The Free Agents are back with Mind v2" in page
+    assert "The House answers The Free Agents\u2019 protest:</span> Stored sugar now rots." in page
+    assert '<a href="#match-2">The House answered it in match 2.</a>' in page
+    assert "Match 3, as soon as both nations are back from the garage." in page
+
+
+def test_match_day_is_next_when_both_are_in(tmp_path):
+    data, put = _log_data(tmp_path)
+    (data / "matches" / "001.json").unlink()
+    site_build.build(data, tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    assert "Match 1: both nations are ready. The House decides how the world ends." in page
