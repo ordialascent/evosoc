@@ -1,6 +1,6 @@
 # The House rules
 
-Season 1, rules version 2.0.
+Season 1, rules version 2.1.
 
 evosoc is a survival show. Two nations of creatures live on the same harsh, shrinking world. **The Control Room** (Team Centralizers) has a government that writes the laws for everyone. **The Free Agents** (Team Decentralizers) have no government; every creature runs on its own genome. The world always ends. The nation that lasts longer wins the map.
 
@@ -136,4 +136,4 @@ The referee runs `python -m evosoc check <id>` (declaration, domain, determinism
 
 **Blindness (honour rule).** A team's run reads only its own team's code and tickets plus the public results, never the other team's code.
 
-**Protest.** The loser may file one protest per lost match (rule broken, or not true to its domain). The House decides; the decision is final. Upheld: the result is overturned. If the decision generalises, the House adds the rule here.
+**Protest.** The loser of a match may file one protest: against the other team (a rule broken, not true to its domain) or against the House's own design (an unfair world, hardship or rule). Guesses are fine. Filing one doesn't hold up the garage. The House reads it before the next match and may let it guide how it sets that match up (a new hardship, a complication, a rule fixed here), but it stays neutral and need not do what the protest asks. Results already played stand.
