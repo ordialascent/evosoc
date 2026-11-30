@@ -82,3 +82,20 @@ def test_score_maps():
     s = referee.score_maps([{"seed": 1, "survived": 10}, {"seed": 2, "survived": 5}],
                            [{"seed": 1, "survived": 9}, {"seed": 2, "survived": 5}])
     assert (s["a"], s["b"], s["tied"]) == (1, 0, 1)
+
+
+def test_photo_finish_is_the_closest_map_the_winner_won():
+    maps = [{"seed": 1, "a": 10, "b": 30, "winner": "b"}, {"seed": 2, "a": 20, "b": 18, "winner": "a"},
+            {"seed": 3, "a": 40, "b": 39, "winner": "a"}]
+    assert referee.photo_finish(maps, "b")["map"] == 1
+    assert referee.photo_finish(maps, "a") == {"map": 3, "seed": 3, "a": 40, "b": 39, "margin": 1, "winner": "a"}
+    assert referee.photo_finish(maps, None)["map"] == 3
+
+
+def test_replay_matches_the_match(entrants, tmp_path):
+    rec = referee.match(1, "gov_v1", "mind_v1", "rising_hunger", workers=1)
+    rep = referee.replay(rec, workers=1)
+    pf = rec["photo_finish"]
+    assert rep["map"] == pf["map"] and rep["a"]["survived"] == pf["a"] and rep["b"]["survived"] == pf["b"]
+    assert rep["a"]["frames"] and len(rep["a"]["frames"][0]["sugar"]) == 2500
+    assert referee.save_replay(rep, tmp_path).exists()

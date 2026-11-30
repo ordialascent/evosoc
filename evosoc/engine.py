@@ -428,6 +428,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
         "mean_lifespan": round(sum(lifespans) / lived, 2),
         "starved_share": round(sum(series["starved"]) / lived, 3),
         "hungry_share": round(sum(series["hungry"]) / creature_ticks, 3),
+        "peak_treasury": max(series["treasury"], default=0.0),
     }
     if kind == "mind":
         series["genes"] = gene_log

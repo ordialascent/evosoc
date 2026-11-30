@@ -76,6 +76,9 @@ def main(argv=None) -> int:
         path = referee.save(record, args.data)
         print(json.dumps({k: record[k] for k in ("winner", "decided_by", "score", "fouls", "hardship")}))
         print(f"written {path}")
+        rep = referee.replay(record, args.workers)
+        if rep:
+            print(f"written {referee.save_replay(rep, args.data)}")
     elif args.cmd == "hardships":
         for name, cls in sorted(LIBRARY.items()):
             print(f"{name:16} {cls.story}")

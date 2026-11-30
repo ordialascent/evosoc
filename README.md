@@ -26,7 +26,7 @@ python -m evosoc contestants             # list contestants, write data/contesta
 python -m evosoc check <id>              # automatic fair-play checks
 python -m evosoc train <id> --seeds 1-21 [--hardship drought]   # training (seeds < 1,000,000)
 python -m evosoc hardships               # the library of ways the world ends
-python -m evosoc match <N> <a> <b> --hardship <name>   # match N (the House)
+python -m evosoc match <N> <a> <b> --hardship <name>   # match N (the House), with its replay
 python site/build.py                     # the site, into _site/
 python -m pip install pytest && python -m pytest
 ```
@@ -50,8 +50,8 @@ evosoc/engine.py    one nation on one map, with the domain checks
 evosoc/referee.py   contestants, checks, matches, records
 centralizers/       The Control Room's directory
 decentralizers/     The Free Agents' directory
-data/               contestant declarations and match records (read by the site)
-site/               the static site
+data/               contestants, match records and photo-finish replays (read by the site)
+site/               the static site: main page, replays, detail logs
 ```
 
 The earlier travelling-salesman version of evosoc is in the git history.
