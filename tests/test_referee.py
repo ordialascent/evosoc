@@ -1,0 +1,84 @@
+import functools
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from evosoc import engine, referee
+from evosoc.engine import DomainError
+
+from . import examples
+
+
+SOURCE = """from tests import examples
+NAME, IDEA, BATTLE_CRY = {name!r}, "an idea", "a cry"
+{cls} = examples.{example}
+"""
+
+
+@pytest.fixture
+def entrants(monkeypatch, tmp_path):
+    files = {
+        ("centralizers", "gov_v1"): ("Government", "PlainGovernment"),
+        ("decentralizers", "mind_v1"): ("Mind", "PlainMind"),
+        ("decentralizers", "sub/cheat_v1"): ("Mind", "PlainGovernment"),
+        ("centralizers", "taxer_v2"): ("Government", "TaxingGovernment"),
+    }
+    pkg = f"teamroot_{tmp_path.name}"
+    _forget_teams()
+    for team in ("centralizers", "decentralizers"):
+        (tmp_path / pkg / team).mkdir(parents=True)
+        (tmp_path / pkg / team / "__init__.py").write_text("")
+    for (team, path), (cls, example) in files.items():
+        f = tmp_path / pkg / team / f"{path}.py"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(SOURCE.format(name=Path(path).name.title(), cls=cls, example=example))
+    monkeypatch.setattr(referee, "ROOT", tmp_path / pkg)
+    monkeypatch.syspath_prepend(str(tmp_path / pkg))
+    monkeypatch.setattr(referee, "run", functools.partial(engine.run, max_ticks=60))
+    monkeypatch.setattr(referee, "MAPS", 3)
+    yield
+    _forget_teams()
+
+
+def _forget_teams():
+    for name in [m for m in sys.modules if m.split(".")[0] in ("centralizers", "decentralizers")]:
+        sys.modules.pop(name)
+
+
+def test_seeds_and_directories(entrants):
+    assert referee.map_seeds(2)[:2] == [1_002_001, 1_002_002]
+    assert len(referee.map_seeds(1)) % 2 == 1
+    assert referee.contestant_ids()["cheat_v1"] == "decentralizers"   # subfolders count
+
+
+def test_declaration_and_team_domain(entrants):
+    d = referee.declaration("mind_v1")
+    assert d["team"] == "decentralizers" and d["version"] == 1 and "threshold" in d["genes"]
+    with pytest.raises(DomainError, match="must define class Mind"):
+        referee.load("cheat_v1")
+
+
+def test_check_passes_fair_contestants(entrants):
+    assert referee.check("gov_v1") == []
+    assert referee.check("cheat_v1") != []
+
+
+def test_match_and_record(entrants, tmp_path):
+    rec = referee.match(1, "gov_v1", "mind_v1", "rising_hunger", workers=1)
+    assert rec["decided_by"] == "maps" and not rec["fouls"]
+    assert len(rec["maps"]) == 3
+    assert all(m["a"] == m["b"] == 60 for m in rec["maps"])  # nobody dies in 60 ticks: all tied
+    assert rec["winner"] is None
+    path = referee.save(rec, tmp_path)
+    compact = json.loads(path.read_text())
+    assert compact["hardship"]["name"] == "rising_hunger"
+    assert "results" not in compact and len(compact["summary"]["a"]) == 3
+    assert (tmp_path / "runs" / "001.json").exists()
+
+
+def test_score_maps():
+    s = referee.score_maps([{"seed": 1, "survived": 10}, {"seed": 2, "survived": 5}],
+                           [{"seed": 1, "survived": 9}, {"seed": 2, "survived": 5}])
+    assert (s["a"], s["b"], s["tied"]) == (1, 0, 1)

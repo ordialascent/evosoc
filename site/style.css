@@ -124,6 +124,7 @@ strong.d { color: var(--d); }
 .stage { margin: 2.5rem 0 0; padding: 1.5rem; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; }
 .headline { font: 400 clamp(1.8rem, 6vw, 2.6rem)/1.1 var(--display); margin: 0 0 .8rem; letter-spacing: .01em; }
 .stage p:last-child { margin-bottom: 0; }
+.map { display: block; width: 100%; max-width: 22rem; margin: 0 auto 1rem; border-radius: 6px; image-rendering: pixelated; }
 
 h2.section {
   font: 400 1.6rem var(--display); letter-spacing: .03em; text-transform: uppercase;
