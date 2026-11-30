@@ -76,14 +76,15 @@ strong.d { color: var(--d); }
 .meet .spiel { cursor: default; color: var(--ink); }
 .meet .spiel::before { content: none; }
 .meet .spiel:hover { text-decoration: none; }
-.team-picks { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem 2rem; }
+.team-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
 .team-pick {
   font: 700 .8rem var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--gold);
-  background: none; border: 0; padding: .2rem 0; cursor: pointer;
+  background: none; border: 0; padding: .2rem 0; cursor: pointer; line-height: 1.6;
 }
 .team-pick::before { content: "▸ "; }
 .team-pick[aria-expanded="true"]::before { content: "▾ "; }
 @media (hover: hover) { .team-pick:hover { text-decoration: underline; } }
+@media (max-width: 30rem) { .team-pick { font-size: .72rem; letter-spacing: .08em; white-space: nowrap; } .team-picks { gap: .5rem; } }
 .team-pick:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .team-panel { margin-top: .75rem; padding: 1rem 1.2rem; background: var(--bg2); border: 1px solid var(--line); border-top: 5px solid; border-radius: 8px; }
 .team-panel.centralizers { border-top-color: var(--c); }
