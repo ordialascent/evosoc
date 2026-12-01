@@ -1,0 +1,367 @@
+"""Relay v1: when sugar rots, a pocket is worth more as a child, so pass it on.
+
+Ark v1 kept its lines alive by waiting until a creature held 300 ticks of food
+before it had a child. Once stored sugar rots, almost nobody ever gets there:
+the last generations grew old rich and childless, and the nation died out
+before the land did. Relay keeps everything Ark does and changes two things,
+each decided by the creature alone.
+
+It watches its own pocket: from what it held, gathered and ate, it learns how
+fast its sugar rots, and once it rots, it wants much less before a child
+(`rot_ticks` ticks of hunger).
+
+And it goes looking for a partner: a creature that is ready for a child but
+has nobody beside it walks to the nearest creature it can see instead of to
+the best food. On a thinning, drying land that is where most children were
+being lost.
+"""
+
+from evosoc.api import Act, Gene, Mind
+
+NAME = "Relay"
+IDEA = ("When sugar rots, every creature that is ready for a child walks to the nearest "
+        "creature it sees and passes its pocket on before it spoils.")
+BATTLE_CRY = "Nothing keeps. Pass it on."
+
+ORDER = ("N", "E", "S", "W")
+STEP = (("N", (0, -1)), ("E", (1, 0)), ("S", (0, 1)), ("W", (-1, 0)))
+
+
+def _kin(me_id, my_parents, n):
+    """Child, parent or sibling."""
+    if me_id in n.parents or n.id in my_parents:
+        return True
+    return bool(my_parents) and bool(set(my_parents) & set(n.parents))
+
+
+def _heir_pick(view, kids):
+    """The best neighbour to receive a hoard: light eater first, then my own child,
+    then kin, then the youngest."""
+    best, best_key = None, None
+    for d in ORDER:
+        n = view.neighbours.get(d)
+        if n is None:
+            continue
+        kin = 2 if n.id in kids or view.id in n.parents else (1 if _kin(view.id, view.parents, n) else 0)
+        key = (-n.metabolism, kin, -n.age, n.id)
+        if best_key is None or key > best_key:
+            best, best_key = d, key
+    return best
+
+
+def _best_income(view):
+    """Most sugar this creature could pick up this tick (if the cell stays free)."""
+    best = view.cells[0][2]
+    for _, _, s, occ in view.cells[1:]:
+        if not occ and s > best:
+            best = s
+    return best
+
+
+class Mind(Mind):
+    GENES = {
+        # reserve before breeding: ticks of hunger + a cushion
+        "reserve_ticks": Gene(0.0, 60.0, 12.0),
+        "reserve_base": Gene(0.0, 100.0, 20.0),
+        # share of own sugar given to a child
+        "endow": Gene(0.05, 0.8, 0.35),
+        # the partner must hold at least this many ticks of its hunger
+        "partner_ticks": Gene(0.0, 40.0, 5.0),
+        # kin support: give a poor relative if I am this many times above my reserve
+        "kin_rich": Gene(1.0, 6.0, 2.0),
+        "kin_share": Gene(0.0, 0.5, 0.15),
+        # hand the hoard over this many ticks before old age (the will covers the rest)
+        "handover_lead": Gene(0.0, 10.0, 1.0),
+        # the will goes to a neighbour expected to live this many ticks longer than my heir
+        "heir_margin": Gene(0.0, 40.0, 5.0),
+        # scouting: keep a heading for this many ticks when nothing is in sight
+        "scout_persist": Gene(1.0, 40.0, 20.0),
+        # the reserve wanted before breeding falls as the fertile years run out
+        "urgency": Gene(0.0, 3.0, 1.0),
+        # family planning: most children in a life, and the most crowding I accept
+        "max_kids": Gene(0.0, 8.0, 3.0),
+        "crowd": Gene(0.0, 1.0, 0.3),
+        # choosy breeding: partners burn at most this much more than the lightest body
+        "mate_met": Gene(1.0, 4.99, 1.5),
+        # famine: when the food I find falls below this share of my hunger
+        "famine_ratio": Gene(0.0, 4.0, 2.2),
+        "famine_memory": Gene(0.01, 0.5, 0.1),
+        "famine_reserve": Gene(0.5, 10.0, 3.0),
+        # in famine while hunger rises: give my all to a neighbour that can outlast me when I
+        # have under this many ticks
+        "sacrifice_ticks": Gene(0.0, 400.0, 150.0),
+        # the ark: the sugar on the land I see, on average, stays below this much (or, with
+        # this chance per tick, my hunger rises above my body's own)
+        "ark_ratio": Gene(0.0, 2.0, 0.4),
+        "hunger_board": Gene(0.0, 1.0, 0.0),
+        "ark_memory": Gene(0.005, 0.2, 0.03),
+        # boarded: my line has seen the land fail (I set it, my children inherit it)
+        "boarded": Gene(0.0, 1.0, 0.0),
+        # on the ark: ticks between my children, the sugar a parent wants, its gift to the child
+        "ark_gap": Gene(1.0, 40.0, 15.0),
+        "ark_ticks": Gene(0.0, 1000.0, 300.0),
+        "ark_endow": Gene(0.05, 0.8, 0.4),
+        # on the ark: breed only with less company than this in sight
+        "band": Gene(1.0, 24.0, 10.0),
+        # on the ark: how readily the old (no longer fertile) step aside
+        "elder_shed": Gene(0.0, 1.0, 1.0),
+        # on the ark: leave the band for a cell holding this many ticks of my hunger
+        "forage": Gene(0.0, 10.0, 1.0),
+        # rot: how fast my pocket remembers its losses, and once sugar rots, the most ticks of
+        # hunger worth holding before a child (a pocket that rots is worth more as a child)
+        "rot_memory": Gene(0.01, 0.5, 0.1),
+        "rot_ticks": Gene(1.0, 300.0, 40.0),
+        # ready for a child but no partner beside me: with this chance, walk to the nearest
+        # creature I can see instead of to the best food
+        "seek": Gene(0.0, 1.0, 1.0),
+        # on the ark: with this much company in sight, the poor give all to a much richer
+        # fertile neighbour, so fewer mouths carry the same savings
+        "keep": Gene(1.0, 12.0, 3.0),
+        "pool_ratio": Gene(0.0, 1.0, 0.0),
+    }
+
+    @staticmethod
+    def social(me, view):
+        g, mem = me.genome, me.memory
+        kids = mem.get("kids")
+        if kids is None:
+            kids = mem["kids"] = []
+        for n in view.neighbours.values():
+            if view.id in n.parents and n.id not in kids:
+                kids.append(n.id)
+                if len(kids) > 6:
+                    del kids[0]
+
+        exp = mem.pop("exp", None)
+        if exp is not None and exp > 5.0:
+            lost = max(0.0, min(0.1, 1.0 - view.sugar / exp))
+            r = mem.get("rot", lost)
+            mem["rot"] = r + g["rot_memory"] * (lost - r)
+
+        food = _best_income(view)
+        ema = mem.get("food", food)
+        ema += g["famine_memory"] * (food - ema)
+        mem["food"] = ema
+        famine = ema < g["famine_ratio"] * view.hunger
+        mem["famine"] = famine
+        land = sum(c[2] for c in view.cells) / len(view.cells)
+        slow = mem.get("slow", land)
+        slow += g["ark_memory"] * (land - slow)
+        mem["slow"] = slow
+        ark = (g["boarded"] > 0.5 or (view.hunger > view.metabolism and view.dice < g["hunger_board"])
+               or (view.age >= 10 and slow < g["ark_ratio"] * view.metabolism))
+        if ark:
+            g["boarded"] = 1.0
+        mem["ark"] = ark
+
+        act = Act()
+        # Will: the creature I have met that should outlive everyone else I know.
+        heir = mem.get("heir")
+        left = -1e9 if heir is None else heir[1] - (view.tick - heir[2])
+        for n in view.neighbours.values():
+            if n.metabolism <= view.metabolism and 80 - n.age > left + g["heir_margin"]:
+                heir, left = (n.id, 80 - n.age, view.tick), 80 - n.age
+        if heir is not None:
+            mem["heir"] = heir
+            if view.will != heir[0]:
+                act.will = heir[0]
+
+        # Doomed: starving this tick, or at the end of life. Hand everything over.
+        doomed = (view.sugar + food < view.hunger
+                  or view.age + g["handover_lead"] >= view.max_age)
+        if doomed and view.neighbours and view.sugar > 0:
+            act.give, act.amount = _heir_pick(view, kids), view.sugar
+            act.signal = 0.0
+            return act
+
+        if ark:
+            return Mind._ark(me, view, act, kids)
+
+        # Famine with rising hunger: the poor give everything to a neighbour that can outlast them.
+        if (famine and view.hunger > view.metabolism and view.neighbours
+                and view.sugar < g["sacrifice_ticks"] * view.hunger):
+            mine = view.sugar / view.hunger
+            best, best_key = None, None
+            for d in ORDER:
+                n = view.neighbours.get(d)
+                if n is None:
+                    continue
+                theirs = n.sugar / (view.hunger - view.metabolism + n.metabolism)
+                if theirs > mine and 80 - n.age > mine and n.metabolism <= view.metabolism:
+                    key = (n.fertile, -n.metabolism, theirs)
+                    if best_key is None or key > best_key:
+                        best, best_key = d, key
+            if best is not None:
+                act.give, act.amount = best, view.sugar
+                act.signal = 0.0
+                return act
+
+        reserve = (g["reserve_ticks"] * view.hunger + g["reserve_base"])
+        if famine:
+            reserve *= g["famine_reserve"]
+        if mem.get("rot", 0.0) > 0.002:
+            reserve = min(reserve, g["rot_ticks"] * view.hunger)
+        left = max(0.0, min(1.0, (50 - view.age) / 38.0))
+        reserve *= left ** g["urgency"]
+        seen = len(view.cells) - 1
+        crowd = sum(1 for c in view.cells[1:] if c[3]) / seen if seen else 0.0
+        ready = (view.fertile and view.sugar >= reserve and mem.get("born", 0) < g["max_kids"]
+                 and (crowd <= g["crowd"] or (mem.get("born", 0) == 0 and view.age > 40)))
+        limit = min(view.metabolism, 1) + g["mate_met"] - 1.0
+        if ready:
+            cands = []
+            for d in ORDER:
+                n = view.neighbours.get(d)
+                if (n is not None and n.fertile and n.signal >= 0.5
+                        and n.sugar >= g["partner_ticks"] * view.hunger
+                        and n.metabolism <= limit + 1e-9):
+                    cands.append((-n.metabolism, n.id, d))
+            if cands:
+                cands.sort()
+                act.mate = cands[-1][2]
+                act.endow = view.sugar * g["endow"]
+                mem["pend"] = (view.sugar, act.endow)
+        act.signal = 1.0 if ready else 0.0
+        mem["seek"] = ready and act.mate is None and view.dice < g["seek"]
+
+        # Kin support: help a starving relative when I am well above my reserve.
+        if act.mate is None and view.sugar > g["kin_rich"] * reserve:
+            for d in ORDER:
+                n = view.neighbours.get(d)
+                if n is not None and n.sugar < view.hunger * 2 and _kin(view.id, view.parents, n):
+                    act.give, act.amount = d, view.sugar * g["kin_share"]
+                    break
+        return act
+
+    @staticmethod
+    def _ark(me, view, act, kids):
+        g, mem = me.genome, me.memory
+        company = sum(1 for c in view.cells[1:] if c[3])
+        # Step aside: the old, or a heavier eater next to a lighter one, give all to a
+        # fertile neighbour and stop eating into the band's savings.
+        old = not view.fertile and view.age > 12 and view.dice < g["elder_shed"]
+        best, best_key = None, None
+        for d in ORDER:
+            n = view.neighbours.get(d)
+            if n is None or not n.fertile:
+                continue
+            poorer = (company >= g["keep"] and view.sugar < g["pool_ratio"] * n.sugar
+                      and n.metabolism <= view.metabolism)
+            if old or poorer or n.metabolism < view.metabolism:
+                key = (-n.metabolism, _kin(view.id, view.parents, n), -n.age, n.id)
+                if best_key is None or key > best_key:
+                    best, best_key = d, key
+        if best is not None and view.sugar > 0:
+            act.give, act.amount = best, view.sugar
+            act.signal = 0.0
+            return act
+        ready = (view.fertile and view.tick - mem.get("last", -99) >= g["ark_gap"]
+                 and company < g["band"]
+                 and view.sugar >= Mind._bar(me, view))
+        if ready:
+            cands = []
+            for d in ORDER:
+                n = view.neighbours.get(d)
+                if (n is not None and n.fertile and n.signal >= 0.5
+                        and n.metabolism <= view.metabolism):
+                    cands.append((-n.metabolism, n.sugar, n.id, d))
+            if cands:
+                cands.sort()
+                act.mate = cands[-1][3]
+                act.endow = view.sugar * g["ark_endow"]
+                mem["pend"] = (view.sugar, act.endow)
+        act.signal = 1.0 if ready else 0.0
+        mem["seek"] = ready and act.mate is None and view.dice < g["seek"]
+        return act
+
+    @staticmethod
+    def _bar(me, view):
+        """Sugar I want before a child on the ark; less once I see my pocket rot."""
+        bar = me.genome["ark_ticks"] * view.hunger
+        if me.memory.get("rot", 0.0) > 0.002:
+            bar = min(bar, me.genome["rot_ticks"] * view.hunger)
+        return bar
+
+    @staticmethod
+    def _to_company(view):
+        """A free cell right next to the nearest creature I see (None if I see nobody
+        beyond my neighbours, or have neighbours already)."""
+        if view.neighbours:
+            return None
+        free = {(dx, dy): s for dx, dy, s, occ in view.cells[1:] if not occ}
+        best, best_key = None, None
+        for dx, dy, _, occ in view.cells[1:]:
+            if not occ:
+                continue
+            sx = (dx > 0) - (dx < 0)
+            sy = (dy > 0) - (dy < 0)
+            tgt = (dx - sx, dy - sy)
+            if tgt in free:
+                key = (-(abs(dx) + abs(dy)), free[tgt])
+                if best_key is None or key > best_key:
+                    best, best_key = tgt, key
+        return best
+
+    @staticmethod
+    def move(me, view):
+        step = Mind._step(me, view)
+        cell = (0, 0) if step is None else tuple(step)
+        got = next((c[2] for c in view.cells if (c[0], c[1]) == cell), 0.0)
+        me.memory["exp"] = view.sugar + got - view.hunger
+        return step
+
+    @staticmethod
+    def _step(me, view):
+        g, mem = me.genome, me.memory
+        if mem.pop("seek", False):
+            to = Mind._to_company(view)
+            if to is not None:
+                return to
+        pend = mem.pop("pend", None)
+        if pend is not None and view.sugar <= pend[0] - 0.5 * pend[1]:
+            mem["born"] = mem.get("born", 0) + 1
+            if mem.get("ark"):
+                mem["last"] = view.tick
+        here = view.cells[0][2]
+        best, best_s, best_d = (0, 0), here, 0
+        for dx, dy, s, occ in view.cells[1:]:
+            if occ:
+                continue
+            d = abs(dx) + abs(dy)
+            if s > best_s or (s == best_s and s > 0 and d < best_d):
+                best, best_s, best_d = (dx, dy), s, d
+        ark = mem.get("ark")
+        if ark and view.neighbours and best_s < g["forage"] * view.hunger:
+            return None  # stay with the band unless a real meal is in sight
+        if best != (0, 0) or here > 0:
+            mem.pop("head", None)
+            return best
+        # Nothing in sight. In famine, stay with company or walk to the nearest creature.
+        if (ark or mem.get("famine")) and view.neighbours:
+            return None
+        if ark or mem.get("famine"):
+            near, near_d = None, 99
+            for dx, dy, _, occ in view.cells[1:]:
+                d = abs(dx) + abs(dy)
+                if occ and 1 < d < near_d:
+                    near, near_d = (dx, dy), d
+            if near is not None:
+                sx = (near[0] > 0) - (near[0] < 0)
+                sy = (near[1] > 0) - (near[1] < 0)
+                tgt = (near[0] - sx, near[1] - sy)
+                for dx, dy, _, occ in view.cells[1:]:
+                    if (dx, dy) == tgt and not occ:
+                        return tgt
+        # Scout along a heading, as far as I can see.
+        head = mem.get("head")
+        if head is None or head[1] <= 0:
+            head = [ORDER[int(view.dice * 4) % 4], int(g["scout_persist"])]
+        head[1] -= 1
+        mem["head"] = head
+        sx, sy = dict(STEP)[head[0]]
+        for k in range(view.vision, 0, -1):
+            for dx, dy, _, occ in view.cells[1:]:
+                if dx == sx * k and dy == sy * k and not occ:
+                    return (dx, dy)
+        mem.pop("head", None)
+        return None
