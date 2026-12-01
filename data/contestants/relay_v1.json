@@ -1,0 +1,171 @@
+{
+ "id": "relay_v1",
+ "team": "decentralizers",
+ "name": "Relay",
+ "version": 1,
+ "idea": "When sugar rots, every creature that is ready for a child walks to the nearest creature it sees and passes its pocket on before it spoils.",
+ "battle_cry": "Nothing keeps. Pass it on.",
+ "genes": {
+  "reserve_ticks": {
+   "lo": 0.0,
+   "hi": 60.0,
+   "start": 12.0
+  },
+  "reserve_base": {
+   "lo": 0.0,
+   "hi": 100.0,
+   "start": 20.0
+  },
+  "endow": {
+   "lo": 0.05,
+   "hi": 0.8,
+   "start": 0.35
+  },
+  "partner_ticks": {
+   "lo": 0.0,
+   "hi": 40.0,
+   "start": 5.0
+  },
+  "kin_rich": {
+   "lo": 1.0,
+   "hi": 6.0,
+   "start": 2.0
+  },
+  "kin_share": {
+   "lo": 0.0,
+   "hi": 0.5,
+   "start": 0.15
+  },
+  "handover_lead": {
+   "lo": 0.0,
+   "hi": 10.0,
+   "start": 1.0
+  },
+  "heir_margin": {
+   "lo": 0.0,
+   "hi": 40.0,
+   "start": 5.0
+  },
+  "scout_persist": {
+   "lo": 1.0,
+   "hi": 40.0,
+   "start": 20.0
+  },
+  "urgency": {
+   "lo": 0.0,
+   "hi": 3.0,
+   "start": 1.0
+  },
+  "max_kids": {
+   "lo": 0.0,
+   "hi": 8.0,
+   "start": 3.0
+  },
+  "crowd": {
+   "lo": 0.0,
+   "hi": 1.0,
+   "start": 0.3
+  },
+  "mate_met": {
+   "lo": 1.0,
+   "hi": 4.99,
+   "start": 1.5
+  },
+  "famine_ratio": {
+   "lo": 0.0,
+   "hi": 4.0,
+   "start": 2.2
+  },
+  "famine_memory": {
+   "lo": 0.01,
+   "hi": 0.5,
+   "start": 0.1
+  },
+  "famine_reserve": {
+   "lo": 0.5,
+   "hi": 10.0,
+   "start": 3.0
+  },
+  "sacrifice_ticks": {
+   "lo": 0.0,
+   "hi": 400.0,
+   "start": 150.0
+  },
+  "ark_ratio": {
+   "lo": 0.0,
+   "hi": 2.0,
+   "start": 0.4
+  },
+  "hunger_board": {
+   "lo": 0.0,
+   "hi": 1.0,
+   "start": 0.0
+  },
+  "ark_memory": {
+   "lo": 0.005,
+   "hi": 0.2,
+   "start": 0.03
+  },
+  "boarded": {
+   "lo": 0.0,
+   "hi": 1.0,
+   "start": 0.0
+  },
+  "ark_gap": {
+   "lo": 1.0,
+   "hi": 40.0,
+   "start": 15.0
+  },
+  "ark_ticks": {
+   "lo": 0.0,
+   "hi": 1000.0,
+   "start": 300.0
+  },
+  "ark_endow": {
+   "lo": 0.05,
+   "hi": 0.8,
+   "start": 0.4
+  },
+  "band": {
+   "lo": 1.0,
+   "hi": 24.0,
+   "start": 10.0
+  },
+  "elder_shed": {
+   "lo": 0.0,
+   "hi": 1.0,
+   "start": 1.0
+  },
+  "forage": {
+   "lo": 0.0,
+   "hi": 10.0,
+   "start": 1.0
+  },
+  "rot_memory": {
+   "lo": 0.01,
+   "hi": 0.5,
+   "start": 0.1
+  },
+  "rot_ticks": {
+   "lo": 1.0,
+   "hi": 300.0,
+   "start": 40.0
+  },
+  "seek": {
+   "lo": 0.0,
+   "hi": 1.0,
+   "start": 1.0
+  },
+  "keep": {
+   "lo": 1.0,
+   "hi": 12.0,
+   "start": 3.0
+  },
+  "pool_ratio": {
+   "lo": 0.0,
+   "hi": 1.0,
+   "start": 0.0
+  }
+ },
+ "arrived": "2026-12-01T13:00:31Z"
+}
