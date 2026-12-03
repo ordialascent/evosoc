@@ -12,6 +12,7 @@ import argparse
 import datetime
 import html
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -66,6 +67,11 @@ def load_dir(path: Path) -> list[dict]:
 
 def esc(text) -> str:
     return html.escape(str(text), quote=True)
+
+
+def bold(text: str) -> str:
+    """Turn **text** into <strong>text</strong> in already-escaped text."""
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
 
 
 def contestant_card(c: dict) -> str:
@@ -335,7 +341,7 @@ def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, 
     ruling = m.get("ruling") or {}
     if ruling.get("text"):
         ending += (f'<p class="ending ruling"><span class="label">The House answers '
-                   f'{esc(TEAMS.get(ruling.get("team"), "a"))}\u2019 protest:</span> {esc(ruling["text"])}</p>')
+                   f'{esc(TEAMS.get(ruling.get("team"), "a"))}\u2019 protest:</span> {bold(esc(ruling["text"]))}</p>')
     teaser = f'<p class="teaser">{esc(m["teaser"])}</p>' if m.get("teaser") else ""
     if m.get("note"):  # the House's short notice on a card, e.g. a match replayed under new rules
         teaser = f'<p class="cardnote">{esc(m["note"])}</p>' + teaser
