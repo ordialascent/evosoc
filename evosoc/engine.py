@@ -60,12 +60,22 @@ class Creature:
 class Result:
     seed: int
     contestant: str
-    survived: int                 # ticks at whose end the nation was alive
+    survived: int                 # scored: ticks at whose end the nation could still reproduce
     hardship: dict
     series: dict = field(default_factory=dict)   # per tick: population, births, ...
     summary: dict = field(default_factory=dict)
     frames: list = field(default_factory=list)   # optional replay frames
     compute_seconds: float = 0.0
+
+
+def can_reproduce(ages) -> bool:
+    """Rules 2.3: a nation survives as long as it is still able to reproduce. Today's test:
+    two living members could still have a child together, now or later, i.e. both are no
+    older than the end of fertility and their ages differ by at most its span (bodies last
+    at least 60 ticks, past fertility, so age alone decides)."""
+    lo, hi = FERTILE
+    young = sorted(a for a in ages if a <= hi)
+    return any(b - a <= hi - lo for a, b in zip(young, young[1:]))
 
 
 def kind_of(contestant) -> str:
@@ -154,7 +164,9 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
     law_log = []   # Centralizers: [first, last, law class]: a different law came into force on
                    # every tick from first to last (runs of consecutive ticks, to stay small)
     births_last = deaths_last = 0
-    survived = 0
+    survived = 0     # scored: ticks at whose end the nation could still reproduce
+    lasted = 0       # shown: ticks at whose end any member was alive
+    able = True
     fert_lo, fert_hi = FERTILE
 
     def fertile(c: Creature) -> bool:
@@ -424,6 +436,9 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
         series["treasury"].append(round(treasury, 3))
         births_last, deaths_last = births, starved + old
         if pop:
+            lasted = t + 1
+        able = able and can_reproduce(c.age for c in creatures)  # once lost, never regained
+        if able:
             survived = t + 1
         if kind == "mind" and t % 50 == 0 and pop:
             stats = {}
@@ -440,6 +455,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
     lived = len(lifespans) or 1
     creature_ticks = sum(series["population"]) or 1
     summary = {
+        "lasted": lasted,
         "peak_population": max(series["population"], default=0),
         "creature_ticks": sum(series["population"]),
         "births": sum(series["births"]),

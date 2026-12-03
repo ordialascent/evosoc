@@ -198,6 +198,9 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 .race rect.centralizers { fill: var(--c); }
 .race rect.decentralizers { fill: var(--d); }
 .race line { stroke: var(--line); stroke-width: .5; }
+.race rect.after { fill: var(--muted); opacity: .35; }
+.racenote, .chartnote { font: .72rem var(--mono); color: var(--muted); margin: -.3rem 0 .6rem !important; }
+.cardnote { font: .75rem var(--mono); color: var(--gold); margin: .6rem 0 0 !important; }
 .costs table { width: 100%; border-collapse: collapse; margin-top: .4rem; font: .8rem var(--mono); }
 .costs th, .costs td { padding: .2rem .3rem; border-bottom: 1px solid var(--line); text-align: right; }
 .costs tbody th { text-align: left; font-weight: 400; color: var(--muted); }
@@ -224,6 +227,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 .popchart polyline { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .popchart polyline.centralizers, .popchart .end.centralizers { stroke: var(--c); }
 .popchart polyline.decentralizers, .popchart .end.decentralizers { stroke: var(--d); }
+.popchart polyline.after { stroke: var(--muted); opacity: .6; }
 .popchart .end { stroke-width: 1; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
 .popchart .gap { fill: var(--gold); opacity: .18; }
 .popchart .mark { stroke: var(--gold); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
