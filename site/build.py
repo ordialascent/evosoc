@@ -101,7 +101,8 @@ def costs(m: dict, side: str) -> dict:
     """Averages over the maps a nation played: what its way of life cost."""
     rows = [r for r in (m.get("summary") or {}).get(side, []) if r.get("survived") is not None]
     get = lambda k: mean(r.get(k) for r in rows)  # noqa: E731
-    return {"survived": get("survived"), "peak_population": get("peak_population"),
+    return {"survived": get("survived"), "creature_ticks": get("creature_ticks"),
+            "peak_population": get("peak_population"),
             "births": get("births"), "mean_lifespan": get("mean_lifespan"),
             "starved_share": get("starved_share"), "hungry_share": get("hungry_share"),
             "peak_treasury": get("peak_treasury")}
@@ -115,7 +116,8 @@ def cost_panel(m: dict, names: dict, side_team: dict) -> str:
     c = {side: costs(m, side) for side in ("a", "b")}
     if not any(c["a"].values()):
         return ""
-    rows = [("Ticks survived", "survived", num), ("Biggest population", "peak_population", num),
+    rows = [("Ticks survived", "survived", num), ("Lives lived (creature-ticks)", "creature_ticks", num),
+            ("Biggest population", "peak_population", num),
             ("Children born", "births", num), ("Average lifespan", "mean_lifespan", num),
             ("Deaths by hunger", "starved_share", pct), ("Hungry creature-ticks", "hungry_share", pct)]
     if any(side_team[s] == "centralizers" for s in "ab"):
