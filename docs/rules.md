@@ -116,7 +116,7 @@ Equal between the teams: every member brings the same brain, and a government's 
 
 - **A map:** the nation that survives more ticks wins it. A nation's survival is the number of ticks at whose end at least one member is alive. Equal ticks tie the map.
 - **A match:** 21 maps; more maps won wins the match. Equal maps won (only possible with ties) is a draw.
-- **Shown, not scored:** population, births, average lifespan, the share of deaths by starvation, the treasury. Viewers see the cost of each way.
+- **Shown, not scored:** population, lives lived (creature-ticks: every creature alive at every tick), births, average lifespan, the share of deaths by starvation, the treasury. Viewers see the cost of each way.
 
 ## 8. Seeds
 

@@ -441,6 +441,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
     creature_ticks = sum(series["population"]) or 1
     summary = {
         "peak_population": max(series["population"], default=0),
+        "creature_ticks": sum(series["population"]),
         "births": sum(series["births"]),
         "mean_lifespan": round(sum(lifespans) / lived, 2),
         "starved_share": round(sum(series["starved"]) / lived, 3),
