@@ -1,8 +1,8 @@
 # The House rules
 
-Season 1, rules version 2.2.
+Season 1, rules version 2.3.
 
-evosoc is a survival show. Two nations of creatures live on the same harsh, shrinking world. **The Control Room** (Team Centralizers) has a government that writes the laws for everyone. **The Free Agents** (Team Decentralizers) have no government; every creature runs on its own genome. The world always ends. The nation that lasts longer wins the map.
+evosoc is a survival show. Two nations of creatures live on the same harsh, shrinking world. **The Control Room** (Team Centralizers) has a government that writes the laws for everyone. **The Free Agents** (Team Decentralizers) have no government; every creature runs on its own genome. The world always ends. A nation survives as long as it is still able to reproduce, and the nation that survives longer wins the map.
 
 The House is the referee. It defines only what isn't a matter of taste: the world, the hardship, the score, the seeds, the practical limits and the borders of each team's domain. It decides anything these rules don't answer. Limits marked *practical* are there only so that a match finishes on one machine. They are the same for both teams and set generously.
 
@@ -107,16 +107,20 @@ Equal between the teams: every member brings the same brain, and a government's 
 | Limit | Value |
 |---|---|
 | Map | 50 × 50, 250 first creatures |
-| Longest map | 5,000 ticks; nations still alive then tie the map |
+| Longest map | 5,000 ticks; nations still able to reproduce then tie the map |
 | Team code time | 600 s per map on the referee's machine, for each team |
 | A creature's brain | genes + private memory ≤ 16 KB (pickled), at most 1,024 genes |
 | A government's brain | its memory + the law in force ≤ 16 MB (pickled), = 1,000 creature brains |
 
 ## 7. Score
 
-- **A map:** the nation that survives more ticks wins it. A nation's survival is the number of ticks at whose end at least one member is alive. Equal ticks tie the map.
+- **Principle:** a nation survives as long as it is still able to reproduce.
+- **The test** (the House may refine it, e.g. to reachability once a complication adds barriers): a nation is *able to reproduce* at the end of a tick if at least two living members could still have a child together, now or later: both are aged 50 or less and their ages differ by 38 or less (fertility is 12–50 and every body lasts at least 60 ticks, so this is exact). No distance condition for now: the land is an open torus. Once no such pair exists it can never come back.
+- **A map:** the nation that survives more ticks wins it. A nation's survival is the number of ticks at whose end it is able to reproduce. Once it is not, its scored run is over, even if members live on; the world keeps running to its last death, which is shown (*last member died at tick N*), not scored. Equal ticks tie the map; a nation still able to reproduce at the longest map (section 6) survives to it.
 - **A match:** 21 maps; more maps won wins the match. Equal maps won (only possible with ties) is a draw.
-- **Shown, not scored:** population, lives lived (creature-ticks: every creature alive at every tick), births, average lifespan, the share of deaths by starvation, the treasury. Viewers see the cost of each way.
+- **Shown, not scored:** when the last member died, population, lives lived (creature-ticks: every creature alive at every tick), births, average lifespan, the share of deaths by starvation, the treasury. Viewers see the cost of each way.
+
+The reproduction rule is new in rules 2.3, and match 3 was replayed under it. Matches 1 and 2 were scored under 2.2, when a nation survived while at least one member was alive; their results stand.
 
 ## 8. Seeds
 

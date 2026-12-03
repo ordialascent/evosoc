@@ -3,7 +3,7 @@ from dataclasses import asdict
 import pytest
 
 from evosoc.api import Act, Gene, Government, Law, Mind
-from evosoc.engine import DomainError, run
+from evosoc.engine import DomainError, can_reproduce, run
 from evosoc import hardships
 from evosoc.world import FIRST_CREATURES, MAX_TICKS, SIZE, make_world
 
@@ -53,6 +53,23 @@ def test_nations_die_out_on_a_harsh_world():
     r = run(w, PlainGovernment)
     assert 50 < r.survived < 1000
     assert r.series["population"][-1] == 0
+
+
+def test_able_to_reproduce_means_a_pair_that_could_still_have_a_child():
+    assert can_reproduce([50, 12]) and can_reproduce([0, 38]) and can_reproduce([90, 30, 5])
+    assert not can_reproduce([50, 11])      # 39 apart: the elder is past 50 before the younger is 12
+    assert not can_reproduce([0, 39]) and not can_reproduce([51, 40]) and not can_reproduce([20])
+    assert not can_reproduce([])
+
+
+def test_score_stops_when_a_nation_can_no_longer_reproduce():
+    w = make_world(1)
+    w.hardship = hardships.make("fading_growth", 0, SIZE * SIZE)
+    w.hardship.params["end"] = 50
+    r = run(w, PlainGovernment)
+    # the world runs on to the last death, which is shown, not scored
+    assert 0 < r.survived <= r.summary["lasted"] == len(r.series["population"]) - 1
+    assert r.series["population"][r.summary["lasted"] - 1] > 0
 
 
 def test_treasury_holds_taxes():

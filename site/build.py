@@ -102,10 +102,24 @@ def costs(m: dict, side: str) -> dict:
     rows = [r for r in (m.get("summary") or {}).get(side, []) if r.get("survived") is not None]
     get = lambda k: mean(r.get(k) for r in rows)  # noqa: E731
     return {"survived": get("survived"), "creature_ticks": get("creature_ticks"),
-            "peak_population": get("peak_population"),
+            "peak_population": get("peak_population"), "lasted": get("lasted"),
             "births": get("births"), "mean_lifespan": get("mean_lifespan"),
             "starved_share": get("starved_share"), "hungry_share": get("hungry_share"),
             "peak_treasury": get("peak_treasury")}
+
+
+def last_deaths(m: dict, side: str) -> list:
+    """Per map, the tick the nation's last member died (shown, not scored; since rules 2.3)."""
+    return [r.get("lasted") for r in (m.get("summary") or {}).get(side, [])]
+
+
+def has_cutoff(m: dict) -> bool:
+    """Scored under rules 2.3 or later: a nation counts only while it can still have children."""
+    return any(v is not None for s in "ab" for v in last_deaths(m, s))
+
+
+CUTOFF_NOTE = ("Dashed line: the nation can no longer have children, and its score stops there. "
+               "Grey: members still alive after that, not scored.")
 
 
 def num(x, digits=0) -> str:
@@ -116,7 +130,11 @@ def cost_panel(m: dict, names: dict, side_team: dict) -> str:
     c = {side: costs(m, side) for side in ("a", "b")}
     if not any(c["a"].values()):
         return ""
-    rows = [("Ticks survived", "survived", num), ("Lives lived (creature-ticks)", "creature_ticks", num),
+    rows = [("Ticks survived", "survived", num)]
+    if has_cutoff(m):
+        rows = [("Ticks able to have children (the score)", "survived", num),
+                ("Last member died (tick, not scored)", "lasted", num)]
+    rows += [("Lives lived (creature-ticks)", "creature_ticks", num),
             ("Biggest population", "peak_population", num),
             ("Children born", "births", num), ("Average lifespan", "mean_lifespan", num),
             ("Deaths by hunger", "starved_share", pct), ("Hungry creature-ticks", "hungry_share", pct)]
@@ -137,20 +155,30 @@ def race_chart(m: dict, side_team: dict) -> str:
     maps = m.get("maps") or []
     if not maps:
         return ""
-    top = max(max(x["a"], x["b"]) for x in maps) or 1
+    last = {s: last_deaths(m, s) for s in "ab"}
+    top = max([max(x["a"], x["b"]) for x in maps] + [v or 0 for s in "ab" for v in last[s]]) or 1
     n, w, h = len(maps), 10, 60
-    bars = []
+    bars, after = [], False
     for i, x in enumerate(maps):
         for j, s in enumerate("ab"):
             v = max(0, x[s])
             bh = h * v / top
             win = " win" if x["winner"] == s else ""
+            end = last[s][i] if i < len(last[s]) else None
+            tip = (f"map {i + 1}: could have children for {v:,} ticks; last member died at tick {end:,}"
+                   if end is not None else f"map {i + 1}: {v:,} ticks")
             bars.append(f'<rect class="{esc(side_team[s])}{win}" x="{i * w + 1 + j * 4}" '
-                        f'y="{h - bh:.1f}" width="4" height="{bh:.1f}">'
-                        f'<title>map {i + 1}: {v:,} ticks</title></rect>')
+                        f'y="{h - bh:.1f}" width="4" height="{bh:.1f}"><title>{tip}</title></rect>')
+            if end is not None and end > v:  # still alive, but no longer scored
+                eh = h * (end - v) / top
+                after = True
+                bars.append(f'<rect class="after" x="{i * w + 1 + j * 4}" y="{h - bh - eh:.1f}" '
+                            f'width="4" height="{eh:.1f}"><title>{tip} (not scored)</title></rect>')
+    note = ('<p class="racenote">Bright bars: how long each nation could still have children. '
+            'Grey tips: members still alive after that, not scored.</p>' if after else "")
     return (f'<svg class="race" viewBox="0 0 {n * w} {h + 1}" preserveAspectRatio="none" role="img" '
             f'aria-label="Ticks survived on each of the {n} maps, side by side">{"".join(bars)}'
-            f'<line x1="0" x2="{n * w}" y1="{h + .5}" y2="{h + .5}"/></svg>')
+            f'<line x1="0" x2="{n * w}" y1="{h + .5}" y2="{h + .5}"/></svg>{note}')
 
 
 def moment(m: dict, names: dict, rep: dict | None) -> tuple[str, int] | None:
@@ -186,6 +214,9 @@ def moment(m: dict, names: dict, rep: dict | None) -> tuple[str, int] | None:
     if pf["winner"]:
         w = pf["winner"]
         lose = "b" if w == "a" else "a"
+        if has_cutoff(m):
+            return (f"{where}, tick {pf[lose]:,}: {names[lose]} could no longer have children. "
+                    f"{names[w]} could for {pf['margin']:,} ticks more."), pf[lose]
         return (f"{where}, tick {pf[lose]:,}: the last of {names[lose]} died. "
                 f"{names[w]} held on for {pf['margin']:,} more."), pf[lose]
     return f"{where}: both nations died out at tick {pf['a']:,}.", pf["a"]
@@ -195,12 +226,23 @@ def photo(m: dict, names: dict) -> str:
     pf = m.get("photo_finish")
     if not pf:
         return ""
+    ticks = f"{pf['margin']:,} tick{'s' if pf['margin'] != 1 else ''}"
+    if not has_cutoff(m):
+        if pf["winner"]:
+            w = pf["winner"]
+            return f"Map {pf['map']}: {names[w]} outlasted {names['b' if w == 'a' else 'a']} by {ticks}."
+        return f"Map {pf['map']}: dead heat at tick {pf['a']:,}."
     if pf["winner"]:
         w = pf["winner"]
-        line = (f"Map {pf['map']}: {names[w]} outlasted {names['b' if w == 'a' else 'a']} "
-                f"by {pf['margin']:,} tick{'s' if pf['margin'] != 1 else ''}.")
+        line = (f"Map {pf['map']}: {names[w]} could still have children {ticks} longer than "
+                f"{names['b' if w == 'a' else 'a']}.")
     else:
-        line = f"Map {pf['map']}: dead heat at tick {pf['a']:,}."
+        line = f"Map {pf['map']}: dead heat, both could no longer have children at tick {pf['a']:,}."
+    ends = [last_deaths(m, s)[pf["map"] - 1] if len(last_deaths(m, s)) >= pf["map"] else None
+            for s in "ab"]
+    if None not in ends:
+        line += (f" Their last members died at tick {ends[0]:,} ({names['a']}) and {ends[1]:,} "
+                 f"({names['b']}), but that part isn't scored.")
     return line
 
 
@@ -213,16 +255,22 @@ def pop_chart(rep: dict, side_team: dict, mark: int | None = None, finish: bool 
     W, H = 300, 60
     x = lambda t: W * t / n  # noqa: E731
     parts = []
+    # where each nation's score stops: its last tick able to have children (rules 2.3), else
+    # its last tick alive; the population after that is drawn grey, not scored
+    stop = {s: max(0, (rep[s]["survived"] if "lasted" in rep[s] else len(rep[s]["series"]["population"])) - 1)
+            for s in "ab"}
     if finish:
-        ends = sorted(len(rep[s]["series"]["population"]) - 1 for s in "ab")
+        ends = sorted(stop.values())
         parts.append(f'<rect class="gap" x="{x(ends[0]):.1f}" y="0" width="{max(1, x(ends[1]) - x(ends[0])):.1f}" '
                      f'height="{H}"/>')
     for s, pop in (("a", pa), ("b", pb)):
-        pts = " ".join(f"{x(t):.1f},{H - H * v / top:.1f}" for t, v in enumerate(pop))
-        parts.append(f'<polyline class="{esc(side_team[s])}" points="{pts}"/>')
+        pts = [f"{x(t):.1f},{H - H * v / top:.1f}" for t, v in enumerate(pop)]
+        parts.append(f'<polyline class="{esc(side_team[s])}" points="{" ".join(pts[:stop[s] + 1])}"/>')
+        if len(pts) > stop[s] + 1:
+            parts.append(f'<polyline class="after" points="{" ".join(pts[stop[s]:])}"/>')
         if finish:
-            parts.append(f'<line class="end {esc(side_team[s])}" x1="{x(len(pop) - 1):.1f}" '
-                         f'x2="{x(len(pop) - 1):.1f}" y1="0" y2="{H}"/>')
+            parts.append(f'<line class="end {esc(side_team[s])}" x1="{x(stop[s]):.1f}" '
+                         f'x2="{x(stop[s]):.1f}" y1="0" y2="{H}"/>')
     if mark is not None:
         parts.append(f'<line class="mark" x1="{x(mark):.1f}" x2="{x(mark):.1f}" y1="0" y2="{H}"/>')
     return (f'<svg class="popchart" viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" '
@@ -266,7 +314,10 @@ def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, 
         folds.append(fold("Forfeit", f'<p>{esc(", ".join(names[s] for s in m.get("fouls", {})))} broke the rules.</p>'))
     pf = photo(m, names)
     if pf:
-        folds.append(fold("Photo finish", f"<p>{esc(pf)}</p>" + (pop_chart(rep, side_team, finish=True) if rep else "")))
+        chart = pop_chart(rep, side_team, finish=True) if rep else ""
+        if chart and "lasted" in rep["a"]:
+            chart += f'<p class="chartnote">{esc(CUTOFF_NOTE)}</p>'
+        folds.append(fold("Photo finish", f"<p>{esc(pf)}</p>" + chart))
     # "Did you notice?": the host's hand-written quirk of the match, else the automatic moment.
     mo = moment(m, names, rep)
     if m.get("quirk"):
@@ -286,6 +337,8 @@ def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, 
         ending += (f'<p class="ending ruling"><span class="label">The House answers '
                    f'{esc(TEAMS.get(ruling.get("team"), "a"))}\u2019 protest:</span> {esc(ruling["text"])}</p>')
     teaser = f'<p class="teaser">{esc(m["teaser"])}</p>' if m.get("teaser") else ""
+    if m.get("note"):  # the House's short notice on a card, e.g. a match replayed under new rules
+        teaser = f'<p class="cardnote">{esc(m["note"])}</p>' + teaser
     details = (f'<p class="details-link"><a href="matches.html#match-{esc(m["match"])}">'
                f'All the numbers for match {esc(m["match"])} →</a></p>')
     return (
@@ -532,7 +585,9 @@ def inside_run(team: str, m: dict, rep: dict, side: str, genes: dict | None) -> 
     top = max(pop + [1])
     pts = " ".join(f"{x(t):.1f},{H - H * v / top:.1f}" for t, v in enumerate(pop))
     head = (f'<h3 id="match-{m["match"]}-inside">Match {m["match"]}, map {rep["map"]} (photo finish, '
-            f'seed {rep["seed"]}): {esc(m["contestants"][side])}, {len(pop):,} ticks</h3>')
+            f'seed {rep["seed"]}): {esc(m["contestants"][side])}, {len(pop):,} ticks'
+            + (f' (scored {rep[side]["survived"]:,}: able to reproduce)' if "lasted" in rep[side] else "")
+            + '</h3>')
     popline = (f'<svg class="popchart inside" viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" '
                f'aria-label="Population, tick by tick"><polyline class="{esc(team)}" points="{pts}"/></svg>')
     if team == "centralizers":
@@ -614,7 +669,8 @@ def team_log(team: str, contestants: list[dict], matches: list[dict], teams: dic
     head = ["match", "version", "opponent", "hardship", "result", "maps", "ticks", "peak pop",
             "births", "lifespan", "starved", "hungry"] + (["treasury"] if team == "centralizers" else [])
     parts.append(table(head, rows) if rows else '<p class="empty">No matches yet.</p>')
-    parts.append('<p class="note">Per-match columns are means over the maps: ticks survived, peak population, '
+    parts.append('<p class="note">Per-match columns are means over the maps: ticks survived (scored; since '
+                 'rules 2.3, ticks able to reproduce), peak population, '
                  'children born, mean lifespan, share of deaths by starvation, share of creature-ticks '
                  'spent hungry' + (", peak treasury" if team == "centralizers" else "") + ".</p>")
     inside = []
@@ -639,8 +695,12 @@ def match_log(matches: list[dict]) -> str:
         params = ", ".join(f"{k}={v}" for k, v in h.items() if k not in ("name", "story"))
         pf = m.get("photo_finish") or {}
         parts.append(f'<h2 id="match-{esc(m["match"])}">Match {esc(m["match"])}: A {esc(a)} vs B {esc(b)}</h2>')
+        cut = has_cutoff(m)
         facts = [["winner", {"a": f"A {a}", "b": f"B {b}"}.get(m.get("winner"), "draw")],
                  ["decided by", m.get("decided_by", "")], ["maps", m.get("score", "")],
+                 ["scored", f"rules {m.get('rules', '2.2')}: " + (
+                     "ticks at whose end two members could still have a child (both aged <= 50, "
+                     "ages <= 38 apart)" if cut else "ticks at whose end a member was alive")],
                  ["hardship", f'{h.get("name", "")} ({params})' if params else h.get("name", "")],
                  ["fouls", "; ".join(f"{k}: {v}" for k, v in (m.get("fouls") or {}).items()) or "none"],
                  ["photo finish", f'map {pf["map"]}, seed {pf["seed"]}, margin {pf["margin"]}' if pf else "–"]]
@@ -649,12 +709,18 @@ def match_log(matches: list[dict]) -> str:
         rows = []
         for i, x in enumerate(m.get("maps", []), 1):
             sa, sb = (summ.get(s)[i - 1] if len(summ.get(s) or []) >= i else {} for s in "ab")
-            rows.append([i, x["seed"], x["a"], x["b"], (x["winner"] or "tie").upper(),
+            rows.append([i, x["seed"], x["a"], x["b"]]
+                        + ([sa.get("lasted", "–"), sb.get("lasted", "–")] if cut else [])
+                        + [(x["winner"] or "tie").upper(),
                          sa.get("peak_population", "–"), sb.get("peak_population", "–"),
                          sa.get("mean_lifespan", "–"), sb.get("mean_lifespan", "–"),
                          sa.get("starved_share", "–"), sb.get("starved_share", "–")])
-        parts.append(table(["map", "seed", "ticks A", "ticks B", "won", "peak A", "peak B",
-                            "life A", "life B", "starved A", "starved B"], rows))
+        parts.append(table(["map", "seed", "ticks A", "ticks B"]
+                           + (["last death A", "last death B"] if cut else [])
+                           + ["won", "peak A", "peak B", "life A", "life B", "starved A", "starved B"], rows))
+        if cut:
+            parts.append('<p class="note">ticks = scored ticks (able to reproduce); last death = the tick '
+                         'the last member died (shown, not scored).</p>')
     return "\n".join(parts)
 
 

@@ -5,7 +5,7 @@ A never-ending survival show. Two nations of creatures live on the same world of
 - **The Control Room** has a government. It hears what every citizen sees and writes the law: one rule for everyone, binding, changed whenever the government decides.
 - **The Free Agents** have no government. Every creature acts on its own genome, judges only its own good and may change its own mind. Children inherit their parents' genes, never quite exactly.
 
-Both nations play their own copy of the same maps, from the same seeds. Within every map the world gets harsher until nobody can live; how it gets harsher is chosen (or invented) by the House for every match and revealed only afterwards. The nation that survives longer wins the map, and the team that wins more maps wins the match. Then both teams go back to the garage and come back stronger.
+Both nations play their own copy of the same maps, from the same seeds. Within every map the world gets harsher until nobody can live; how it gets harsher is chosen (or invented) by the House for every match and revealed only afterwards. A nation survives as long as it can still have children; the one that survives longer wins the map, and the team that wins more maps wins the match. Then both teams go back to the garage and come back stronger.
 
 The question behind it: when do concentrated decisions beat distributed ones, why, and at what cost?
 

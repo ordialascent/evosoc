@@ -1,6 +1,6 @@
 {
  "match": 3,
- "date": "2026-12-03T04:09:33Z",
+ "date": "2026-12-03T08:18:53Z",
  "contestants": {
   "a": "granary_v3",
   "b": "relay_v1"
@@ -8,132 +8,132 @@
  "winner": "a",
  "decided_by": "maps",
  "fouls": {},
- "score": "20–1",
+ "score": "21–0",
  "maps": [
   {
    "seed": 1003001,
-   "a": 1157,
-   "b": 1034,
+   "a": 1148,
+   "b": 1011,
    "winner": "a"
   },
   {
    "seed": 1003002,
-   "a": 856,
-   "b": 725,
+   "a": 846,
+   "b": 691,
    "winner": "a"
   },
   {
    "seed": 1003003,
    "a": 1434,
-   "b": 1103,
+   "b": 1080,
    "winner": "a"
   },
   {
    "seed": 1003004,
-   "a": 1020,
-   "b": 948,
+   "a": 1011,
+   "b": 921,
    "winner": "a"
   },
   {
    "seed": 1003005,
-   "a": 1341,
-   "b": 1081,
+   "a": 1336,
+   "b": 1070,
    "winner": "a"
   },
   {
    "seed": 1003006,
-   "a": 1844,
-   "b": 1779,
+   "a": 1836,
+   "b": 1712,
    "winner": "a"
   },
   {
    "seed": 1003007,
    "a": 2092,
-   "b": 1926,
+   "b": 1882,
    "winner": "a"
   },
   {
    "seed": 1003008,
-   "a": 1167,
-   "b": 1032,
+   "a": 1166,
+   "b": 979,
    "winner": "a"
   },
   {
    "seed": 1003009,
-   "a": 2086,
-   "b": 1653,
+   "a": 2076,
+   "b": 1626,
    "winner": "a"
   },
   {
    "seed": 1003010,
    "a": 2254,
-   "b": 1915,
+   "b": 1854,
    "winner": "a"
   },
   {
    "seed": 1003011,
    "a": 1109,
-   "b": 939,
+   "b": 926,
    "winner": "a"
   },
   {
    "seed": 1003012,
-   "a": 1774,
-   "b": 1777,
-   "winner": "b"
+   "a": 1770,
+   "b": 1734,
+   "winner": "a"
   },
   {
    "seed": 1003013,
    "a": 1058,
-   "b": 924,
+   "b": 911,
    "winner": "a"
   },
   {
    "seed": 1003014,
-   "a": 1043,
-   "b": 718,
+   "a": 1034,
+   "b": 677,
    "winner": "a"
   },
   {
    "seed": 1003015,
-   "a": 1541,
-   "b": 1427,
+   "a": 1531,
+   "b": 1397,
    "winner": "a"
   },
   {
    "seed": 1003016,
-   "a": 1007,
-   "b": 966,
+   "a": 1006,
+   "b": 940,
    "winner": "a"
   },
   {
    "seed": 1003017,
-   "a": 2060,
-   "b": 1982,
+   "a": 2051,
+   "b": 1975,
    "winner": "a"
   },
   {
    "seed": 1003018,
-   "a": 1257,
-   "b": 893,
+   "a": 1252,
+   "b": 854,
    "winner": "a"
   },
   {
    "seed": 1003019,
    "a": 684,
-   "b": 650,
+   "b": 610,
    "winner": "a"
   },
   {
    "seed": 1003020,
-   "a": 1176,
-   "b": 1127,
+   "a": 1167,
+   "b": 1104,
    "winner": "a"
   },
   {
    "seed": 1003021,
-   "a": 1146,
-   "b": 1070,
+   "a": 1137,
+   "b": 1028,
    "winner": "a"
   }
  ],
@@ -144,19 +144,20 @@
   "rot": 0.0132
  },
  "photo_finish": {
-  "map": 19,
-  "seed": 1003019,
-  "a": 684,
-  "b": 650,
-  "margin": 34,
+  "map": 12,
+  "seed": 1003012,
+  "a": 1770,
+  "b": 1734,
+  "margin": 36,
   "winner": "a"
  },
- "takeaway": "Second match under rot: the fields dried up one by one, and every tick 0.5% to 2% of all stored sugar rotted, in pockets and treasury alike. The Control Room won 20–1, usually by about 130 ticks (median survival 1,176 ticks against 1,070; the longest anyone lasted was 2,254). Both sides changed a lot. The Gleaners' Granary sized its nation by the land still alive instead of shrinking early, so it was now the bigger nation at its peak (median 377 against 315); it outlived the last field on 20 maps, almost always ending as two citizens fed by the treasury. The Free Agents' Relay, whose creatures have children sooner once they notice their own pockets rotting and walk off to find a partner, outlived the last field on 18 maps, against none in match 2. Their one win, map 12, was by 3 ticks. The cost still runs the other way: the Free Agents lived 5.6 million creature-ticks against 4.2 million, had 69,654 children against 50,920, and a slightly smaller share of their dead starved (median 8.6% against 10.5%).",
+ "takeaway": "Match 3 again, scored by rules 2.3: same contestants, same 21 maps, same rot (the fields dried up one by one, and every tick 0.5% to 2% of all stored sugar rotted). The worlds played out move for move as before; only the score changed. A nation now counts only while two of its members could still have a child together. The Control Room won 21–0 instead of 20–1, by a median of 147 ticks instead of 131 (median 1,167 scored ticks against 1,028). The cut-off cost the Free Agents far more: a median of 30 unscored ticks per map (687 in all), against 5 for the Control Room (108 in all). When the Free Agents' clock stopped, a median of 4 creatures were still alive, up to 10, mostly too old for children. The Control Room ended as a couple with a child, and its clock usually stopped only when the parents died and left that child alone. Map 12, the Free Agents' one win last time by 3 ticks, flipped: their last member still outlived the Control Room's by 3 ticks, but they had stopped counting 43 ticks earlier. The cost is unchanged, since the worlds are the same: the Free Agents lived 5.6 million creature-ticks against 4.2 million, had 69,654 children against 50,920, and a smaller share of their dead starved (median 8.6% against 10.5%).",
  "summary": {
   "a": [
    {
     "seed": 1003001,
-    "survived": 1157,
+    "survived": 1148,
+    "lasted": 1157,
     "peak_population": 271,
     "creature_ticks": 122603,
     "births": 1454,
@@ -167,7 +168,8 @@
    },
    {
     "seed": 1003002,
-    "survived": 856,
+    "survived": 846,
+    "lasted": 856,
     "peak_population": 336,
     "creature_ticks": 101150,
     "births": 1135,
@@ -179,6 +181,7 @@
    {
     "seed": 1003003,
     "survived": 1434,
+    "lasted": 1434,
     "peak_population": 260,
     "creature_ticks": 104183,
     "births": 1317,
@@ -189,7 +192,8 @@
    },
    {
     "seed": 1003004,
-    "survived": 1020,
+    "survived": 1011,
+    "lasted": 1020,
     "peak_population": 292,
     "creature_ticks": 113313,
     "births": 1353,
@@ -200,7 +204,8 @@
    },
    {
     "seed": 1003005,
-    "survived": 1341,
+    "survived": 1336,
+    "lasted": 1341,
     "peak_population": 380,
     "creature_ticks": 149673,
     "births": 1817,
@@ -211,7 +216,8 @@
    },
    {
     "seed": 1003006,
-    "survived": 1844,
+    "survived": 1836,
+    "lasted": 1844,
     "peak_population": 422,
     "creature_ticks": 309965,
     "births": 3748,
@@ -223,6 +229,7 @@
    {
     "seed": 1003007,
     "survived": 2092,
+    "lasted": 2092,
     "peak_population": 606,
     "creature_ticks": 468483,
     "births": 6039,
@@ -233,7 +240,8 @@
    },
    {
     "seed": 1003008,
-    "survived": 1167,
+    "survived": 1166,
+    "lasted": 1167,
     "peak_population": 461,
     "creature_ticks": 195323,
     "births": 2234,
@@ -244,7 +252,8 @@
    },
    {
     "seed": 1003009,
-    "survived": 2086,
+    "survived": 2076,
+    "lasted": 2086,
     "peak_population": 377,
     "creature_ticks": 280365,
     "births": 3298,
@@ -256,6 +265,7 @@
    {
     "seed": 1003010,
     "survived": 2254,
+    "lasted": 2254,
     "peak_population": 575,
     "creature_ticks": 433122,
     "births": 5185,
@@ -267,6 +277,7 @@
    {
     "seed": 1003011,
     "survived": 1109,
+    "lasted": 1109,
     "peak_population": 269,
     "creature_ticks": 99503,
     "births": 1159,
@@ -277,7 +288,8 @@
    },
    {
     "seed": 1003012,
-    "survived": 1774,
+    "survived": 1770,
+    "lasted": 1774,
     "peak_population": 381,
     "creature_ticks": 291054,
     "births": 3641,
@@ -289,6 +301,7 @@
    {
     "seed": 1003013,
     "survived": 1058,
+    "lasted": 1058,
     "peak_population": 445,
     "creature_ticks": 171631,
     "births": 1978,
@@ -299,7 +312,8 @@
    },
    {
     "seed": 1003014,
-    "survived": 1043,
+    "survived": 1034,
+    "lasted": 1043,
     "peak_population": 426,
     "creature_ticks": 103090,
     "births": 1149,
@@ -310,7 +324,8 @@
    },
    {
     "seed": 1003015,
-    "survived": 1541,
+    "survived": 1531,
+    "lasted": 1541,
     "peak_population": 322,
     "creature_ticks": 206436,
     "births": 2345,
@@ -321,7 +336,8 @@
    },
    {
     "seed": 1003016,
-    "survived": 1007,
+    "survived": 1006,
+    "lasted": 1007,
     "peak_population": 299,
     "creature_ticks": 122115,
     "births": 1341,
@@ -332,7 +348,8 @@
    },
    {
     "seed": 1003017,
-    "survived": 2060,
+    "survived": 2051,
+    "lasted": 2060,
     "peak_population": 477,
     "creature_ticks": 393020,
     "births": 4773,
@@ -343,7 +360,8 @@
    },
    {
     "seed": 1003018,
-    "survived": 1257,
+    "survived": 1252,
+    "lasted": 1257,
     "peak_population": 286,
     "creature_ticks": 108620,
     "births": 1276,
@@ -355,6 +373,7 @@
    {
     "seed": 1003019,
     "survived": 684,
+    "lasted": 684,
     "peak_population": 299,
     "creature_ticks": 78380,
     "births": 842,
@@ -365,7 +384,8 @@
    },
    {
     "seed": 1003020,
-    "survived": 1176,
+    "survived": 1167,
+    "lasted": 1176,
     "peak_population": 354,
     "creature_ticks": 169193,
     "births": 2054,
@@ -376,7 +396,8 @@
    },
    {
     "seed": 1003021,
-    "survived": 1146,
+    "survived": 1137,
+    "lasted": 1146,
     "peak_population": 501,
     "creature_ticks": 224495,
     "births": 2782,
@@ -389,7 +410,8 @@
   "b": [
    {
     "seed": 1003001,
-    "survived": 1034,
+    "survived": 1011,
+    "lasted": 1034,
     "peak_population": 250,
     "creature_ticks": 149510,
     "births": 1719,
@@ -400,7 +422,8 @@
    },
    {
     "seed": 1003002,
-    "survived": 725,
+    "survived": 691,
+    "lasted": 725,
     "peak_population": 261,
     "creature_ticks": 115121,
     "births": 1248,
@@ -411,7 +434,8 @@
    },
    {
     "seed": 1003003,
-    "survived": 1103,
+    "survived": 1080,
+    "lasted": 1103,
     "peak_population": 250,
     "creature_ticks": 143735,
     "births": 1660,
@@ -422,7 +446,8 @@
    },
    {
     "seed": 1003004,
-    "survived": 948,
+    "survived": 921,
+    "lasted": 948,
     "peak_population": 250,
     "creature_ticks": 126302,
     "births": 1697,
@@ -433,7 +458,8 @@
    },
    {
     "seed": 1003005,
-    "survived": 1081,
+    "survived": 1070,
+    "lasted": 1081,
     "peak_population": 345,
     "creature_ticks": 192430,
     "births": 2334,
@@ -444,7 +470,8 @@
    },
    {
     "seed": 1003006,
-    "survived": 1779,
+    "survived": 1712,
+    "lasted": 1779,
     "peak_population": 410,
     "creature_ticks": 447475,
     "births": 5936,
@@ -455,7 +482,8 @@
    },
    {
     "seed": 1003007,
-    "survived": 1926,
+    "survived": 1882,
+    "lasted": 1926,
     "peak_population": 575,
     "creature_ticks": 667244,
     "births": 7712,
@@ -466,7 +494,8 @@
    },
    {
     "seed": 1003008,
-    "survived": 1032,
+    "survived": 979,
+    "lasted": 1032,
     "peak_population": 401,
     "creature_ticks": 241789,
     "births": 2572,
@@ -477,7 +506,8 @@
    },
    {
     "seed": 1003009,
-    "survived": 1653,
+    "survived": 1626,
+    "lasted": 1653,
     "peak_population": 407,
     "creature_ticks": 407129,
     "births": 6216,
@@ -488,7 +518,8 @@
    },
    {
     "seed": 1003010,
-    "survived": 1915,
+    "survived": 1854,
+    "lasted": 1915,
     "peak_population": 582,
     "creature_ticks": 676160,
     "births": 8158,
@@ -499,7 +530,8 @@
    },
    {
     "seed": 1003011,
-    "survived": 939,
+    "survived": 926,
+    "lasted": 939,
     "peak_population": 250,
     "creature_ticks": 120169,
     "births": 1476,
@@ -510,7 +542,8 @@
    },
    {
     "seed": 1003012,
-    "survived": 1777,
+    "survived": 1734,
+    "lasted": 1777,
     "peak_population": 315,
     "creature_ticks": 343754,
     "births": 3708,
@@ -521,7 +554,8 @@
    },
    {
     "seed": 1003013,
-    "survived": 924,
+    "survived": 911,
+    "lasted": 924,
     "peak_population": 394,
     "creature_ticks": 216103,
     "births": 2748,
@@ -532,7 +566,8 @@
    },
    {
     "seed": 1003014,
-    "survived": 718,
+    "survived": 677,
+    "lasted": 718,
     "peak_population": 340,
     "creature_ticks": 126958,
     "births": 1423,
@@ -543,7 +578,8 @@
    },
    {
     "seed": 1003015,
-    "survived": 1427,
+    "survived": 1397,
+    "lasted": 1427,
     "peak_population": 310,
     "creature_ticks": 259014,
     "births": 3384,
@@ -554,7 +590,8 @@
    },
    {
     "seed": 1003016,
-    "survived": 966,
+    "survived": 940,
+    "lasted": 966,
     "peak_population": 250,
     "creature_ticks": 137771,
     "births": 1558,
@@ -565,7 +602,8 @@
    },
    {
     "seed": 1003017,
-    "survived": 1982,
+    "survived": 1975,
+    "lasted": 1982,
     "peak_population": 442,
     "creature_ticks": 545028,
     "births": 7941,
@@ -576,7 +614,8 @@
    },
    {
     "seed": 1003018,
-    "survived": 893,
+    "survived": 854,
+    "lasted": 893,
     "peak_population": 250,
     "creature_ticks": 131031,
     "births": 1630,
@@ -587,7 +626,8 @@
    },
    {
     "seed": 1003019,
-    "survived": 650,
+    "survived": 610,
+    "lasted": 650,
     "peak_population": 250,
     "creature_ticks": 76763,
     "births": 909,
@@ -598,7 +638,8 @@
    },
    {
     "seed": 1003020,
-    "survived": 1127,
+    "survived": 1104,
+    "lasted": 1127,
     "peak_population": 284,
     "creature_ticks": 195091,
     "births": 2240,
@@ -609,7 +650,8 @@
    },
    {
     "seed": 1003021,
-    "survived": 1070,
+    "survived": 1028,
+    "lasted": 1070,
     "peak_population": 427,
     "creature_ticks": 273575,
     "births": 3385,
@@ -620,12 +662,14 @@
    }
   ]
  },
- "teaser": "Same rotting world, new tricks on both sides. The Free Agents finally lived past the last field on 18 of 21 maps, yet the Control Room won 20–1 again, by about 130 ticks a map, and crossed the line as a nation of exactly two.",
- "lesson": "A plan that keeps measuring and adjusts can beat a crowd of individuals who also adapt, when the goal is a single known number, here being the last one standing at a predictable end. The Granary counted dying fields and resized its nation to fit; Relay's creatures each learned the rot from their own pockets. Both adapted, and the gap narrowed. But the planner's endgame shows the price of chasing one number: two citizens, where each new child quietly takes the place of the older parent, who is left to starve. Real societies pursue many goals at once and do not treat people as interchangeable place-holders; this world has none of those checks, so read it as what a single target does to a plan, not as a verdict on planning.",
- "quirk": "Watch the Control Room's last two citizens on map 19 from tick 631. Every 13 ticks they have a child, and the very next tick the older parent starves, so the nation stays at exactly two. Late in a map, the law feeds only parents and the two youngest citizens, and a newborn is always the youngest: the elder drops off the list, standing on bare land, and dies at about 27 ticks old, though bodies here last 60 to 100. This beat repeated 293 times, on 20 of 21 maps; on map 3 it ran 37 times while the treasury still held thousands of sugar.",
- "quirk_tick": 631,
+ "rules": "2.3",
+ "note": "Replayed under rules 2.3: a nation now counts only while two of its creatures could still have a child together. Same contestants, same maps, same rot.",
+ "teaser": "Replayed under the new rule: a nation only counts while it can still have children. The Free Agents had protested that just hanging on shouldn't win, and the new rule bit them, not the Control Room: 21–0, because the Free Agents' last fertile pair almost never stood side by side.",
+ "lesson": "Counting a nation only while it can renew itself sounds like it should favour the crowd over the plan. Here it did the opposite: a planner that keeps one couple together to the end stays able to have children until the last tick, while free individuals, spread out and each minding their own savings, can outlive their own future by dozens of ticks without noticing. In people too, a society can stay populous while its young are too few or too far apart to start families; it shows up late, when the last of them age out. The limits are big: these creatures have no sexes, no towns, no way to call each other, and a planner here may treat its citizens as spare parts. Read it as what scattering costs when the end is near, not as a verdict on freedom.",
+ "quirk": "On map 12, watch the Free Agents from tick 1,708: it is the last time two of them who could still have a child together stand side by side. Their last two possible parents, then 24 and 37, both signal that they're ready for children for more than 20 ticks, but they never meet. At tick 1,734 the elder turns 51 and the clock stops, though four Free Agents are still alive, aged 38 to 91; they live on 43 more ticks, unscored. On 19 of 21 maps the Free Agents' last two possible parents were apart at their last chance. The Control Room's law keeps its last couple together instead, and on 14 maps its final scored tick leaves one child, aged 1 to 12, alone.",
+ "quirk_tick": 1734,
  "ruling": {
   "team": "decentralizers",
-  "text": "Not upheld: the show's founding rule is that the nation that survives longer wins, so the score stays; but the price is now on every card, as 'The cost' shows lives lived (creature-ticks) next to ticks survived, for every match so far."
+  "text": "Not upheld at first, and the score still counts survival, not lives lived; but since rules 2.3 a nation counts only while it can still have children, partly in the spirit of this protest. 'The cost' shows lives lived (creature-ticks) next to ticks survived for every match. Matches 1 and 2 stand under the old rule."
  }
 }

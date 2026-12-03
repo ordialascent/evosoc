@@ -3,7 +3,7 @@
   "use strict";
   var SIZE = 50, SCALE = 6, FPS = 12;
   var COLORS = { centralizers: "#ff6b2c", decentralizers: "#1fd1b9" };
-  var BG = [11, 10, 18], GOLD = [255, 210, 63];
+  var BG = [11, 10, 18], GOLD = [255, 210, 63], GREY = "#a59fb8";
 
   function shade(d) {
     var f = Math.min(1, d / 8);
@@ -42,17 +42,32 @@
     svg.setAttribute("class", "popchart");
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", "Population of both nations over time");
+    function add(tag, attrs) {
+      var e = document.createElementNS(NS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      svg.appendChild(e);
+    }
     [["a", pa], ["b", pb]].forEach(function (p) {
       var pts = p[1].map(function (v, t) { return (W * t / n).toFixed(1) + "," + (H - H * v / top).toFixed(1); });
-      var line = document.createElementNS(NS, "polyline");
-      line.setAttribute("points", pts.join(" "));
-      line.setAttribute("stroke", COLORS[teams[p[0]]] || "#a59fb8");
-      svg.appendChild(line);
+      // since rules 2.3 the score stops when a nation can no longer have children: grey after that
+      var stop = cutoff(rep[p[0]]);
+      var color = COLORS[teams[p[0]]] || GREY;
+      add("polyline", { points: pts.slice(0, stop + 1).join(" "), stroke: color });
+      if (stop < pts.length - 1) {
+        add("polyline", { points: pts.slice(stop).join(" "), stroke: GREY, opacity: ".6" });
+        var x = (W * stop / n).toFixed(1);
+        add("line", { x1: x, x2: x, y1: 0, y2: H, stroke: color, "stroke-dasharray": "3 2", "class": "end" });
+      }
     });
     var cursor = document.createElementNS(NS, "line");
     cursor.setAttribute("y1", 0); cursor.setAttribute("y2", H); cursor.setAttribute("class", "cursor");
     svg.appendChild(cursor);
     return { svg: svg, move: function (tick) { var x = (W * tick / n).toFixed(1); cursor.setAttribute("x1", x); cursor.setAttribute("x2", x); } };
+  }
+
+  // The last tick that counts: able to have children (rules 2.3), else alive.
+  function cutoff(side) {
+    return Math.max(0, (side.lasted != null ? side.survived : side.series.population.length) - 1);
   }
 
   function mount(box, rep) {
@@ -94,9 +109,11 @@
       ["a", "b"].forEach(function (s) {
         var frames = rep[s].frames, gone = i >= frames.length;
         var f = frames[Math.min(i, frames.length - 1)];
-        draw(panes[s].ctx, f, COLORS[teams[s]] || "#f4efe6", gone);
-        panes[s].count.textContent = gone ? "gone at tick " + rep[s].survived.toLocaleString()
-                                          : f.creatures.length.toLocaleString() + " alive";
+        var over = rep[s].lasted != null && tick > cutoff(rep[s]);
+        draw(panes[s].ctx, f, over ? GREY : COLORS[teams[s]] || "#f4efe6", gone);
+        var last = rep[s].lasted != null ? rep[s].lasted : rep[s].survived;
+        panes[s].count.textContent = gone ? "gone at tick " + last.toLocaleString()
+          : f.creatures.length.toLocaleString() + " alive" + (over ? ", can't have kids: not scored" : "");
       });
       pop.move(tick);
     }

@@ -30,6 +30,7 @@ CLASS_NAME = {"centralizers": "Government", "decentralizers": "Mind"}
 MAPS = 21                 # odd, so maps can't split evenly unless some tie
 FIRST_MATCH_SEED = 1_000_000
 REPLAY_FRAMES = 200       # about this many frames in a replay
+RULES = "2.3"             # the rules version a match is scored under (docs/rules.md)
 
 
 def contestant_files() -> dict[str, tuple[str, Path]]:
@@ -133,7 +134,8 @@ def train(cid: str, seeds, workers=None, hardship: str | None = None) -> list[di
 
 
 def score_maps(a: list[dict], b: list[dict]) -> dict:
-    """Per map: more ticks survived wins. A nation that broke the rules forfeits the match."""
+    """Per map: more ticks survived (able to reproduce, rules 2.3) wins. A nation that broke
+    the rules forfeits the match."""
     out = {"a": 0, "b": 0, "tied": 0, "maps": []}
     for ra, rb in zip(a, b):
         ta, tb = ra.get("survived", -1), rb.get("survived", -1)
@@ -162,6 +164,7 @@ def match(number: int, a: str, b: str, hardship: str, workers=None, frames_every
     return {
         "match": number,
         "date": now(),
+        "rules": RULES,
         "contestants": {"a": a, "b": b},
         "winner": winner,
         "decided_by": how,
@@ -194,7 +197,7 @@ def replay(record: dict, workers=None) -> dict | None:
     pf = record.get("photo_finish")
     if not pf:
         return None
-    every = max(1, -(-max(pf["a"], pf["b"]) // REPLAY_FRAMES))
+    every = max(1, -(-max(pf["a"], pf["b"], *_lasted(record, pf["seed"])) // REPLAY_FRAMES))
     name = (record.get("hardship") or {}).get("name")
     jobs = [(record["contestants"][side], pf["seed"], name, every) for side in ("a", "b")]
     out = {"match": record["match"], "map": pf["map"], "seed": pf["seed"], "every": every}
@@ -202,10 +205,18 @@ def replay(record: dict, workers=None) -> dict | None:
         if not r["ok"]:
             return None
         keep = ("population", "hungry", "starved", "births", "treasury")
-        out[side] = {"survived": r["survived"], "frames": r["frames"],
+        out[side] = {"survived": r["survived"], "lasted": r["summary"]["lasted"],
+                     "frames": r["frames"],
                      "series": {k: r["series"][k] for k in keep + ("genes", "laws")
                                 if k in r["series"]}}
     return out
+
+
+def _lasted(record: dict, seed: int) -> list[int]:
+    """When each nation's last member died on a map (shown, not scored), if recorded."""
+    sides = record.get("results") or record.get("summary") or {}
+    return [r.get("summary", r).get("lasted", 0) for rs in sides.values() for r in rs
+            if r.get("seed") == seed]
 
 
 def save(record: dict, data: Path = Path("data")) -> Path:

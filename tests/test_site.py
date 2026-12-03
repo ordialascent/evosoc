@@ -129,6 +129,31 @@ def test_quirk_replaces_the_automatic_moment(tmp_path):
     assert "went from 200 to 40" not in page and 'class="mark" x1="30.0"' in page
 
 
+def test_a_nation_that_can_no_longer_have_children_is_greyed(tmp_path):
+    data = _match_data(tmp_path)
+    path = data / "matches" / "001.json"
+    m = json.loads(path.read_text())
+    for s in "ab":
+        for r in m["summary"][s]:
+            r["lasted"] = r["survived"] + 40
+    m["rules"], m["note"] = "2.3", "Replayed under rules 2.3."
+    path.write_text(json.dumps(m))
+    rp = data / "replays" / "001.json"
+    rep = json.loads(rp.read_text())
+    rep["a"]["survived"], rep["a"]["lasted"] = 450, 500
+    rep["b"]["survived"], rep["b"]["lasted"] = 440, 490
+    rp.write_text(json.dumps(rep))
+    site_build.build(data, tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    assert '<p class="cardnote">Replayed under rules 2.3.</p>' in page
+    assert 'class="after"' in page and "Grey tips: members still alive after that, not scored." in page
+    assert "Gov v1 could still have children 10 ticks longer than Mind v1." in page
+    assert "Their last members died at tick 540 (Gov v1) and 530 (Mind v1)" in page
+    assert "Ticks able to have children (the score)" in page and "can no longer have children" in page
+    ml = (tmp_path / "out" / "matches.html").read_text()
+    assert "last death A" in ml and "rules 2.3: ticks at whose end two members" in ml
+
+
 def _log_data(tmp_path):
     data = tmp_path / "data"
     for d in ("contestants", "matches", "protests"):
