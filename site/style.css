@@ -43,6 +43,8 @@ a { color: var(--gold); }
   color: var(--muted);
 }
 .bug .when b { color: var(--ink); font-weight: 700; }
+.bug .short { display: none; }
+@media (max-width: 30rem) { .bug .long { display: none; } .bug .short { display: inline; } }
 .bug.making { color: var(--gold); border-color: var(--gold); }
 .bug.making .dot { animation: none; box-shadow: 0 0 0 0 #ff3b3b; animation: pulse 1.2s ease-out infinite; }
 @keyframes pulse { to { box-shadow: 0 0 0 .5rem rgba(255,59,59,0); } }

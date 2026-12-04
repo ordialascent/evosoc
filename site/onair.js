@@ -1,5 +1,5 @@
-// "LIVE · back in 21h 43m": counts down to the next morning update, then shows
-// "on air now" until the change lands on the site (onair.json is rebuilt on every deploy).
+// "LIVE · Match 4 in 21h 43m": counts down to the next morning update, then says what is
+// happening until the change lands on the site (onair.json is rebuilt on every deploy).
 (function () {
   var bug = document.getElementById("onair");
   var el = bug && bug.querySelector(".when");
@@ -58,10 +58,14 @@
     bug.classList.toggle("making", making);
     bug.title = "The show moves on every morning at " + two(cfg.hour) + ":00 (" + cfg.tz.split("/").pop() + " time)";
     if (making) {
-      el.textContent = "on air now";
+      el.innerHTML = '<span class="long"></span><span class="short"></span>';
+      el.firstChild.textContent = cfg.now || "on air now";
+      el.lastChild.textContent = cfg.now_short || cfg.now || "on air now";
       if (now - polled > 60e3) load().then(tick);
     } else {
-      el.innerHTML = "back in <b>" + left(s.next - now) + "</b>";
+      el.innerHTML = "";
+      el.appendChild(document.createTextNode((cfg.soon || "back") + " in "));
+      el.appendChild(document.createElement("b")).textContent = left(s.next - now);
     }
   }
 
