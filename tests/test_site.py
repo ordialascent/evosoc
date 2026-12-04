@@ -211,3 +211,14 @@ def test_match_day_is_next_when_both_are_in(tmp_path):
     site_build.build(data, tmp_path / "out")
     page = (tmp_path / "out" / "index.html").read_text()
     assert "Match 1: both nations are ready. The House decides how the world ends." in page
+
+
+def test_on_air_stamp_and_countdown(tmp_path):
+    out = tmp_path / "out"
+    site_build.build(ROOT / "data", out, updated="2026-12-04T07:15:44+01:00")
+    stamp = json.loads((out / "onair.json").read_text())
+    assert stamp == {"updated": "2026-12-04T07:15:44+01:00", "hour": 5,
+                     "tz": "Europe/Berlin", "max_hours": 12}
+    page = (out / "index.html").read_text()
+    assert 'id="onair"' in page and "onair.js" in page
+    assert (out / "onair.js").exists()

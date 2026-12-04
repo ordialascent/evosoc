@@ -42,6 +42,17 @@ a { color: var(--gold); }
   border-radius: 4px;
   color: var(--muted);
 }
+.bugs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.onair { color: var(--ink); }
+.onair b { color: var(--gold); font-weight: 700; }
+.onair.making { color: var(--gold); border-color: var(--gold); }
+.spin {
+  width: .7rem; height: .7rem; border-radius: 50%;
+  border: 2px solid var(--line); border-top-color: var(--gold);
+  animation: spin .9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
 .dot { width: .55rem; height: .55rem; border-radius: 50%; background: #ff3b3b; animation: blink 1.6s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .2; } }
 

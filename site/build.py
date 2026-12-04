@@ -14,12 +14,19 @@ import html
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from evosoc.world import SIZE, make_world  # noqa: E402
+
+# A new episode (a turn or a match day) starts every morning at this time; the site counts
+# down to it and shows "in the making" until the next change lands on main.
+EPISODE_HOUR = 5
+EPISODE_TZ = "Europe/Berlin"
+EPISODE_MAX_HOURS = 12  # after this long without a change, count down to the next one
 
 PREVIEW_SEED = 7  # a training map, shown before the first match
 TEAMS = {
@@ -742,7 +749,22 @@ def render_logs(data: Path, replays: dict[int, dict] | None = None) -> dict[str,
     return pages
 
 
-def build(data: Path, out: Path) -> None:
+def last_change(repo: Path) -> str | None:
+    """When the current commit landed (its commit time, ISO 8601), or None outside git."""
+    try:
+        out = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%cI"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return out or None
+
+
+def on_air(updated: str | None) -> dict:
+    return {"updated": updated, "hour": EPISODE_HOUR, "tz": EPISODE_TZ,
+            "max_hours": EPISODE_MAX_HOURS}
+
+
+def build(data: Path, out: Path, updated: str | None = None) -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -754,7 +776,9 @@ def build(data: Path, out: Path) -> None:
         (out / "replays").mkdir()
         for n in replays:
             shutil.copy(data / "replays" / f"{n:03d}.json", out / "replays" / f"{n:03d}.json")
-    for asset in ("style.css", "replay.js"):
+    stamp = on_air(updated or last_change(HERE.parent))
+    (out / "onair.json").write_text(json.dumps(stamp) + "\n")
+    for asset in ("style.css", "replay.js", "onair.js"):
         shutil.copy(HERE / asset, out / asset)
     (out / ".nojekyll").write_text("")
 

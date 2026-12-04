@@ -11,7 +11,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="bugs">
 <div class="bug"><span class="dot"></span>LIVE · forever</div>
+<div class="bug onair" id="onair" hidden aria-live="polite"></div>
+</div>
 
 <header class="title" id="top">
 <p class="kicker">Live from a server somewhere, it's</p>
@@ -67,5 +70,6 @@ document.querySelectorAll(".team-pick").forEach(function (pick) {
 });
 </script>
 <script src="replay.js" defer></script>
+<script src="onair.js" defer></script>
 </body>
 </html>
