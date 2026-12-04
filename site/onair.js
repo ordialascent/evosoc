@@ -1,7 +1,8 @@
-// "Next episode in 21h 43m": counts down to the next morning episode, then shows
-// "in the making" until the change lands on the site (onair.json is rebuilt on every deploy).
+// "LIVE · back in 21h 43m": counts down to the next morning update, then shows
+// "on air now" until the change lands on the site (onair.json is rebuilt on every deploy).
 (function () {
-  var el = document.getElementById("onair");
+  var bug = document.getElementById("onair");
+  var el = bug && bug.querySelector(".when");
   if (!el || !window.fetch || !window.Intl) return;
   var cfg = null, timer = null, polled = 0;
   var HOUR = 3600e3, DAY = 24 * HOUR;
@@ -44,7 +45,7 @@
   function two(n) { return (n < 10 ? "0" : "") + n; }
   function left(ms) {
     var m = Math.ceil(ms / 60e3);
-    if (m <= 1) return "under a minute";
+    if (m <= 1) return "a minute";
     var h = Math.floor(m / 60);
     return h ? h + "h " + two(m % 60) + "m" : m + "m";
   }
@@ -54,14 +55,13 @@
     var now = Date.now(), s = slots(now);
     var updated = cfg.updated ? Date.parse(cfg.updated) : null;
     var making = updated !== null && updated < s.last && now - s.last < cfg.max_hours * HOUR;
-    el.hidden = false;
-    el.classList.toggle("making", making);
-    el.title = "A new episode starts every morning at " + two(cfg.hour) + ":00 (" + cfg.tz.split("/").pop() + " time)";
+    bug.classList.toggle("making", making);
+    bug.title = "The show moves on every morning at " + two(cfg.hour) + ":00 (" + cfg.tz.split("/").pop() + " time)";
     if (making) {
-      el.innerHTML = '<span class="spin" aria-hidden="true"></span>New episode in the making';
+      el.textContent = "on air now";
       if (now - polled > 60e3) load().then(tick);
     } else {
-      el.innerHTML = 'Next episode in <b>' + left(s.next - now) + "</b>";
+      el.innerHTML = "back in <b>" + left(s.next - now) + "</b>";
     }
   }
 

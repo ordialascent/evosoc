@@ -22,11 +22,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from evosoc.world import SIZE, make_world  # noqa: E402
 
-# A new episode (a turn or a match day) starts every morning at this time; the site counts
-# down to it and shows "in the making" until the next change lands on main.
-EPISODE_HOUR = 5
-EPISODE_TZ = "Europe/Berlin"
-EPISODE_MAX_HOURS = 12  # after this long without a change, count down to the next one
+# The show moves on (a team turn or a match day) every morning at this time; the site counts
+# down to it and shows "on air now" until the next change lands on main.
+UPDATE_HOUR = 5
+UPDATE_TZ = "Europe/Berlin"
+UPDATE_MAX_HOURS = 12  # after this long without a change, count down to the next one
 
 PREVIEW_SEED = 7  # a training map, shown before the first match
 TEAMS = {
@@ -760,8 +760,8 @@ def last_change(repo: Path) -> str | None:
 
 
 def on_air(updated: str | None) -> dict:
-    return {"updated": updated, "hour": EPISODE_HOUR, "tz": EPISODE_TZ,
-            "max_hours": EPISODE_MAX_HOURS}
+    return {"updated": updated, "hour": UPDATE_HOUR, "tz": UPDATE_TZ,
+            "max_hours": UPDATE_MAX_HOURS}
 
 
 def build(data: Path, out: Path, updated: str | None = None) -> None:
