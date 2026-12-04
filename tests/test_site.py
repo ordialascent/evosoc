@@ -211,3 +211,27 @@ def test_match_day_is_next_when_both_are_in(tmp_path):
     site_build.build(data, tmp_path / "out")
     page = (tmp_path / "out" / "index.html").read_text()
     assert "Match 1: both nations are ready. The House decides how the world ends." in page
+
+
+def test_on_air_stamp_and_countdown(tmp_path):
+    out = tmp_path / "out"
+    site_build.build(ROOT / "data", out, updated="2026-12-04T07:15:44+01:00")
+    stamp = json.loads((out / "onair.json").read_text())
+    assert stamp["updated"] == "2026-12-04T07:15:44+01:00"
+    assert (stamp["hour"], stamp["tz"], stamp["max_hours"]) == (5, "Europe/Berlin", 12)
+    page = (out / "index.html").read_text()
+    assert 'id="onair"' in page and "onair.js" in page
+    assert (out / "onair.js").exists()
+
+
+def test_on_air_says_what_comes_next_without_naming_a_team():
+    c = lambda team, arrived: {"id": team, "team": team, "arrived": arrived}  # noqa: E731
+    m = [{"match": 3, "date": "2026-12-03T08:00:00Z"}]
+    both = site_build.on_air(None, [c("centralizers", "2026-12-01"), c("decentralizers", "2026-12-01")], m)
+    one = site_build.on_air(None, [c("centralizers", "2026-12-01"), c("decentralizers", "2026-12-04")], m)
+    none = site_build.on_air(None, [c("centralizers", "2026-12-05"), c("decentralizers", "2026-12-04")], m)
+    assert both["soon"] == "first team update"
+    assert one["soon"] == "last team update"
+    assert none["soon"] == "Match 4" and none["now"] == "Match 4 is being played"
+    for s in (both, one):
+        assert "Control Room" not in s["now"] + s["now_short"] and "Free Agents" not in s["now"]

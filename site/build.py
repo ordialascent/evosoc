@@ -14,12 +14,19 @@ import html
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from evosoc.world import SIZE, make_world  # noqa: E402
+
+# The show moves on (a team turn or a match day) every morning at this time; the site counts
+# down to it and shows "on air now" until the next change lands on main.
+UPDATE_HOUR = 5
+UPDATE_TZ = "Europe/Berlin"
+UPDATE_MAX_HOURS = 12  # after this long without a change, count down to the next one
 
 PREVIEW_SEED = 7  # a training map, shown before the first match
 TEAMS = {
@@ -472,13 +479,18 @@ def protest_card(p: dict, matches: list[dict]) -> str:
             f'<p class="quote">“{esc(p.get("text", ""))}”</p><p class="loser">{note}</p></article>')
 
 
-def up_next(contestants: list[dict], matches: list[dict]) -> str:
-    """What the show is waiting for: the next match, and who is still in the garage."""
+def garage(contestants: list[dict], matches: list[dict]) -> tuple[dict | None, int, list[str]]:
+    """The last match, the number of the next one, and the teams still in the garage."""
     last = max(matches, key=lambda m: m["match"], default=None)
     n = last["match"] + 1 if last else 1
     since = last.get("date", "") if last else ""
     ready = {c["team"] for c in contestants if c.get("team") in TEAMS and c.get("arrived", "") > since}
-    waiting = [t for t in TEAM_ORDER if t not in ready]
+    return last, n, [t for t in TEAM_ORDER if t not in ready]
+
+
+def up_next(contestants: list[dict], matches: list[dict]) -> str:
+    """What the show is waiting for: the next match, and who is still in the garage."""
+    last, n, waiting = garage(contestants, matches)
     if not waiting:
         what = f"Match {n}: both nations are ready. The House decides how the world ends."
         wait = ""
@@ -742,7 +754,30 @@ def render_logs(data: Path, replays: dict[int, dict] | None = None) -> dict[str,
     return pages
 
 
-def build(data: Path, out: Path) -> None:
+def last_change(repo: Path) -> str | None:
+    """When the current commit landed (its commit time, ISO 8601), or None outside git."""
+    try:
+        out = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%cI"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return out or None
+
+
+def on_air(updated: str | None, contestants: list[dict], matches: list[dict]) -> dict:
+    """What the LIVE bug says: what comes next (counting down to it), and what is
+    happening while it is on air. Team-neutral: it never names the team that is up."""
+    _, n, waiting = garage(contestants, matches)
+    if not waiting:
+        soon, now, short = f"Match {n}", f"Match {n} is being played", f"Match {n} in play"
+    else:
+        soon = "first team update" if len(waiting) == len(TEAMS) else "last team update"
+        now, short = "a team is building its new contestant", "a team is in the garage"
+    return {"updated": updated, "hour": UPDATE_HOUR, "tz": UPDATE_TZ,
+            "max_hours": UPDATE_MAX_HOURS, "soon": soon, "now": now, "now_short": short}
+
+
+def build(data: Path, out: Path, updated: str | None = None) -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -754,7 +789,10 @@ def build(data: Path, out: Path) -> None:
         (out / "replays").mkdir()
         for n in replays:
             shutil.copy(data / "replays" / f"{n:03d}.json", out / "replays" / f"{n:03d}.json")
-    for asset in ("style.css", "replay.js"):
+    stamp = on_air(updated or last_change(HERE.parent), load_dir(data / "contestants"),
+                   load_dir(data / "matches"))
+    (out / "onair.json").write_text(json.dumps(stamp) + "\n")
+    for asset in ("style.css", "replay.js", "onair.js"):
         shutil.copy(HERE / asset, out / asset)
     (out / ".nojekyll").write_text("")
 
