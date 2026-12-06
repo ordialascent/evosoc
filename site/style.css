@@ -286,7 +286,6 @@ svg.place .pile { fill: var(--bg); stroke: #fff3c4; stroke-width: 1.6; }
 svg.place .arc { fill: none; stroke: var(--gold); stroke-width: 1.2; stroke-dasharray: 3 2; }
 svg.place .sug { fill: var(--gold); }
 svg.place .da, svg.place .db { opacity: 0; }
-.card.notice > svg.place { max-width: 22rem; }
 /* the loop: 8 s; sugar teleports on the left; on the right one creature drops sugar on the pile, another picks it up */
 svg.place .tele { animation: tele 4s steps(1, end) infinite; }
 svg.place .poof { animation: poof 4s steps(1, end) infinite; }

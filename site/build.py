@@ -530,7 +530,7 @@ def notice_card(n: dict) -> str:
             f'<div class="explainer-body">{kicker}<h3 tabindex="-1" autofocus>{title}</h3>{paras}{visual}'
             f'{f"<ul>{items}</ul>" if items else ""}{after}{link}'
             '<form method="dialog"><button class="see close">Close</button></form></div></dialog>')
-    return (f'<article class="card notice">{kicker}<h3>{title}</h3><p>{bold(esc(summary))}</p>{visual}'
+    return (f'<article class="card notice">{kicker}<h3>{title}</h3><p>{bold(esc(summary))}</p>'
             '<button class="see" type="button" onclick="this.nextElementSibling.showModal()">'
             f'See details</button>{full}</article>')
 
