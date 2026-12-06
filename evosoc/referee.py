@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import api
-from .engine import ComputeLimit, DomainError, run
+from .engine import RULES, ComputeLimit, DomainError, run
 from .world import make_world
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +30,6 @@ CLASS_NAME = {"centralizers": "Government", "decentralizers": "Mind"}
 MAPS = 21                 # odd, so maps can't split evenly unless some tie
 FIRST_MATCH_SEED = 1_000_000
 REPLAY_FRAMES = 200       # about this many frames in a replay
-RULES = "2.3"             # the rules version a match is scored under (docs/rules.md)
 
 
 def contestant_files() -> dict[str, tuple[str, Path]]:
@@ -91,10 +90,11 @@ def declaration(cid: str) -> dict:
 
 
 def _one(job):
-    cid, seed, hardship, frames_every = job
+    cid, seed, hardship, frames_every, *rest = job
+    rules = rest[0] if rest else RULES
     _, _, cls = load(cid)
     try:
-        r = run(make_world(seed, hardship), cls, cid, frames_every=frames_every)
+        r = run(make_world(seed, hardship), cls, cid, frames_every=frames_every, rules=rules)
         return {"ok": True, **asdict(r)}
     except (DomainError, ComputeLimit) as e:
         return {"ok": False, "seed": seed, "contestant": cid, "error": f"{type(e).__name__}: {e}"}
@@ -118,7 +118,7 @@ def check(cid: str, seeds=(11, 12)) -> list[str]:
         declaration(cid)
     except DomainError as e:
         return [str(e)]
-    first = run_many([(cid, s, None, 0) for s in seeds] * 2, workers=1)
+    first = run_many([(cid, s, None, 0, RULES) for s in seeds] * 2, workers=1)
     n = len(seeds)
     for a, b in zip(first[:n], first[n:]):
         if not a["ok"]:
@@ -128,9 +128,10 @@ def check(cid: str, seeds=(11, 12)) -> list[str]:
     return problems
 
 
-def train(cid: str, seeds, workers=None, hardship: str | None = None) -> list[dict]:
-    """Training maps: one named hardship, or (None) any one from the library per map."""
-    return run_many([(cid, s, hardship, 0) for s in seeds], workers)
+def train(cid: str, seeds, workers=None, hardship: str | None = None, rules: str = RULES) -> list[dict]:
+    """Training maps: one named hardship, or (None) any one from the library per map.
+    Played under the current rules unless an older version is named."""
+    return run_many([(cid, s, hardship, 0, rules) for s in seeds], workers)
 
 
 def score_maps(a: list[dict], b: list[dict]) -> dict:
@@ -149,7 +150,7 @@ def match(number: int, a: str, b: str, hardship: str, workers=None, frames_every
     """Run match `number` between contestants a and b under the hardship the House
     chose (a name in hardships.LIBRARY) and return its record."""
     seeds = map_seeds(number)
-    jobs = [(cid, s, hardship, frames_every) for cid in (a, b) for s in seeds]
+    jobs = [(cid, s, hardship, frames_every, RULES) for cid in (a, b) for s in seeds]
     results = run_many(jobs, workers)
     ra, rb = results[:MAPS], results[MAPS:]
     fouls = {k: r["error"] for k, rs in (("a", ra), ("b", rb)) for r in rs if not r["ok"]}
@@ -199,16 +200,18 @@ def replay(record: dict, workers=None) -> dict | None:
         return None
     every = max(1, -(-max(pf["a"], pf["b"], *_lasted(record, pf["seed"])) // REPLAY_FRAMES))
     name = (record.get("hardship") or {}).get("name")
-    jobs = [(record["contestants"][side], pf["seed"], name, every) for side in ("a", "b")]
+    rules = record.get("rules") or "2.2"   # every match replays under its own rules
+    jobs = [(record["contestants"][side], pf["seed"], name, every, rules) for side in ("a", "b")]
     out = {"match": record["match"], "map": pf["map"], "seed": pf["seed"], "every": every}
     for side, r in zip(("a", "b"), run_many(jobs, workers)):
         if not r["ok"]:
             return None
-        keep = ("population", "hungry", "starved", "births", "treasury")
+        keep = ("population", "hungry", "starved", "births", "treasury", "piles")
         out[side] = {"survived": r["survived"], "lasted": r["summary"]["lasted"],
                      "frames": r["frames"],
                      "series": {k: r["series"][k] for k in keep + ("genes", "laws")
                                 if k in r["series"]}}
+    out["rules"] = rules
     return out
 
 

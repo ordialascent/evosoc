@@ -118,7 +118,7 @@ def costs(m: dict, side: str) -> dict:
             "peak_population": get("peak_population"), "lasted": get("lasted"),
             "births": get("births"), "mean_lifespan": get("mean_lifespan"),
             "starved_share": get("starved_share"), "hungry_share": get("hungry_share"),
-            "peak_treasury": get("peak_treasury")}
+            "peak_treasury": get("peak_treasury"), "peak_piles": get("peak_piles")}
 
 
 def last_deaths(m: dict, side: str) -> list:
@@ -151,8 +151,10 @@ def cost_panel(m: dict, names: dict, side_team: dict) -> str:
             ("Biggest population", "peak_population", num),
             ("Children born", "births", num), ("Average lifespan", "mean_lifespan", num),
             ("Deaths by hunger", "starved_share", pct), ("Hungry creature-ticks", "hungry_share", pct)]
-    if any(side_team[s] == "centralizers" for s in "ab"):
+    if any(side_team[s] == "centralizers" for s in "ab") and c["a"]["peak_treasury"] is not None:
         rows.append(("Biggest treasury", "peak_treasury", num))
+    if any(c[s]["peak_piles"] is not None for s in "ab"):  # rules 3.0: sugar lying on the land
+        rows.append(("Most sugar lying in piles", "peak_piles", num))
     head = "".join(f'<th class="{esc(side_team[s])}">{esc(names[s])}</th>' for s in "ab")
     body = "".join(
         f"<tr><th>{label}</th>" + "".join(
@@ -439,14 +441,17 @@ def day(stamp: str) -> str:
     return f"{DAYS[d.weekday()]} {d.day} {MONTHS[d.month - 1]} {d.year}"
 
 
-def events(contestants: list[dict], matches: list[dict], protests: list[dict]) -> list[dict]:
-    """Everything that happened, oldest first: arrivals, matches and protests."""
+def events(contestants: list[dict], matches: list[dict], protests: list[dict],
+           notices: list[dict] | None = None) -> list[dict]:
+    """Everything that happened, oldest first: arrivals, matches, protests and the House's
+    notices (a new complication, say)."""
     out = [{"kind": "contestant", "when": c.get("arrived", ""), "c": c}
            for c in contestants if c.get("team") in TEAMS]
     out += [{"kind": "match", "when": m.get("date", ""), "m": m} for m in matches]
     out += [{"kind": "protest", "when": p.get("date", ""), "p": p}
             for p in protests if p.get("team") in TEAMS]
-    rank = {"contestant": 0, "protest": 1, "match": 2}
+    out += [{"kind": "notice", "when": n.get("date", ""), "n": n} for n in notices or []]
+    rank = {"contestant": 0, "protest": 1, "notice": 2, "match": 3}
     out.sort(key=lambda e: (e["when"], rank[e["kind"]]))
     return out
 
@@ -456,6 +461,8 @@ def entry_title(e: dict, round_teams: set[str]) -> str:
     same round (since the last match)."""
     if e["kind"] == "match":
         return f'Match {e["m"]["match"]}'
+    if e["kind"] == "notice":
+        return e["n"].get("headline") or e["n"].get("title", "The House")
     if e["kind"] == "protest":
         t = e["p"]["team"]
         return f'Protest! {TEAMS[t]} cr{"ies" if VERB[t]["s"] else "y"} foul'
@@ -477,6 +484,41 @@ def protest_card(p: dict, matches: list[dict]) -> str:
             else f"The House reads it before match {n}.")
     return (f'<article class="card protest {esc(t)}"><p class="team">{esc(TEAMS[t])} protest</p>'
             f'<p class="quote">“{esc(p.get("text", ""))}”</p><p class="loser">{note}</p></article>')
+
+
+def place_diagram() -> str:
+    """Before and after "sugar has a place": the treasury's jump across the map, and a pile
+    on a cell that only the creatures right there can reach."""
+    def grid(x0):
+        return "".join(f'<rect class="cell" x="{x0 + 8 * i}" y="{24 + 8 * j}" width="7" height="7"/>'
+                       for i in range(15) for j in range(5))
+    return (
+        '<svg class="place" viewBox="0 0 280 92" role="img" aria-label="Before: sugar jumps from '
+        'one creature to another across the map in a single tick. After: sugar lies in a pile on '
+        'one cell, and only the creatures right next to it can drop it there or pick it up.">'
+        '<text x="2" y="12">Until match 4</text>'
+        f'{grid(0)}<rect class="c" x="0" y="40" width="7" height="7"/><rect class="c" x="112" y="40" width="7" height="7"/>'
+        '<path class="jump" d="M4 39 C 30 2, 90 2, 115 39"/><text class="small" x="38" y="21">poof!</text>'
+        '<text x="152" y="12">From match 5</text>'
+        f'{grid(152)}<rect class="pile" x="208" y="40" width="7" height="7"/>'
+        '<rect class="c" x="200" y="40" width="7" height="7"/><rect class="d" x="216" y="40" width="7" height="7"/>'
+        '<rect class="c" x="208" y="32" width="7" height="7"/>'
+        '<text class="small" x="152" y="76">a pile: anyone next to it can</text>'
+        '<text class="small" x="152" y="86">drop sugar or pick it up</text>'
+        '</svg>')
+
+
+def notice_card(n: dict) -> str:
+    """The House's notice in the log: a new complication, in plain words."""
+    paras = "".join(f"<p>{bold(esc(t))}</p>" for t in n.get("text", []))
+    items = "".join(f"<li>{bold(esc(t))}</li>" for t in n.get("rules", []))
+    after = "".join(f"<p>{bold(esc(t))}</p>" for t in n.get("after", []))
+    visual = place_diagram() if n.get("visual") == "place" else ""
+    link = (f'<p class="details-link"><a href="{esc(n["link"])}">{esc(n.get("link_text", "The rules"))} →</a></p>'
+            if n.get("link") else "")
+    kicker = f'<p class="team">{esc(n["kicker"])}</p>' if n.get("kicker") else ""
+    return (f'<article class="card notice">{kicker}<h3>{esc(n.get("title", ""))}</h3>{paras}{visual}'
+            f'{f"<ul>{items}</ul>" if items else ""}{after}{link}</article>')
 
 
 def garage(contestants: list[dict], matches: list[dict]) -> tuple[dict | None, int, list[str]]:
@@ -504,9 +546,9 @@ def up_next(contestants: list[dict], matches: list[dict]) -> str:
 
 
 def show_log(contestants: list[dict], matches: list[dict], protests: list[dict],
-             replays: dict[int, dict]) -> str:
+             replays: dict[int, dict], notices: list[dict] | None = None) -> str:
     """The running log of the show, newest on top."""
-    evs = events(contestants, matches, protests)
+    evs = events(contestants, matches, protests, notices)
     if not evs:
         return f'<section class="entry" id="beginning">{premiere()}</section>'
     teams = {c["id"]: c.get("team") for c in contestants}
@@ -519,6 +561,8 @@ def show_log(contestants: list[dict], matches: list[dict], protests: list[dict],
             round_teams = set()
         elif e["kind"] == "protest":
             body = protest_card(e["p"], matches)
+        elif e["kind"] == "notice":
+            body = notice_card(e["n"])
         else:
             body = contestant_card(e["c"])
             round_teams.add(e["c"]["team"])
@@ -544,6 +588,9 @@ def render(data: Path, replays: dict[int, dict] | None = None) -> str:
                   f"{TEAMS['centralizers']} {total['centralizers']}, "
                   f"{TEAMS['decentralizers']} {total['decentralizers']}",
                   "Both teams are back in the garage", "Stick around"]
+        news = [n["ticker"] for n in load_dir(data / "notices")
+                if n.get("ticker") and n.get("date", "") > latest.get("date", "")]
+        ticker[2:2] = news
     elif entrants:
         ticker = TICKER_ENTRANTS
     else:
@@ -559,7 +606,7 @@ def render(data: Path, replays: dict[int, dict] | None = None) -> str:
         "ticker": ticker_html,
         "teams": meet_the_teams(),
         "upnext": up_next(entrants, matches),
-        "log": show_log(entrants, matches, protests, replays),
+        "log": show_log(entrants, matches, protests, replays, load_dir(data / "notices")),
     }.items():
         page = page.replace("{{" + key + "}}", value)
     return page
@@ -682,15 +729,17 @@ def team_log(team: str, contestants: list[dict], matches: list[dict], teams: dic
                      (m.get("hardship") or {}).get("name", ""), res, f"{won}–{lost}",
                      num(c["survived"]), num(c["peak_population"]), num(c["births"]),
                      num(c["mean_lifespan"], 1), f3(c["starved_share"]), f3(c["hungry_share"])]
-                    + ([num(c["peak_treasury"])] if team == "centralizers" else []))
+                    + [num(c["peak_piles"] if c["peak_piles"] is not None else
+                           c["peak_treasury"] if team == "centralizers" else None)])
     parts.append("<h2>Matches</h2>")
     head = ["match", "version", "opponent", "hardship", "result", "maps", "ticks", "peak pop",
-            "births", "lifespan", "starved", "hungry"] + (["treasury"] if team == "centralizers" else [])
+            "births", "lifespan", "starved", "hungry", "stores"]
     parts.append(table(head, rows) if rows else '<p class="empty">No matches yet.</p>')
     parts.append('<p class="note">Per-match columns are means over the maps: ticks survived (scored; since '
                  'rules 2.3, ticks able to reproduce), peak population, '
                  'children born, mean lifespan, share of deaths by starvation, share of creature-ticks '
-                 'spent hungry' + (", peak treasury" if team == "centralizers" else "") + ".</p>")
+                 'spent hungry, and stores: the peak sugar lying in piles on the land (rules 3.0'
+                 + ('; under rules 2.x, the peak treasury' if team == "centralizers" else "") + ").</p>")
     inside = []
     genes = {c["id"]: c.get("genes") for c in contestants}
     for m in sorted(matches, key=lambda m: m["match"], reverse=True):
