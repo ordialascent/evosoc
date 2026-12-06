@@ -281,6 +281,6 @@ svg.place text { fill: var(--ink); font: 700 9px var(--mono); }
 svg.place text.small { fill: var(--muted); font-weight: 400; font-size: 7px; }
 svg.place .cell { fill: #2a2540; }
 svg.place .c { fill: var(--c); }
-svg.place .d { fill: var(--d); }
+svg.place .any { fill: var(--ink); }
 svg.place .pile { fill: var(--bg); stroke: #fff3c4; stroke-width: 1.6; }
 svg.place .jump { fill: none; stroke: var(--gold); stroke-width: 1.2; stroke-dasharray: 3 2; }

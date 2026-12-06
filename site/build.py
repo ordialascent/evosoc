@@ -490,21 +490,21 @@ def place_diagram() -> str:
     """Before and after "sugar has a place": the treasury's jump across the map, and a pile
     on a cell that only the creatures right there can reach."""
     def grid(x0):
-        return "".join(f'<rect class="cell" x="{x0 + 8 * i}" y="{24 + 8 * j}" width="7" height="7"/>'
+        return "".join(f'<rect class="cell" x="{x0 + 8 * i}" y="{32 + 8 * j}" width="7" height="7"/>'
                        for i in range(15) for j in range(5))
     return (
-        '<svg class="place" viewBox="0 0 280 92" role="img" aria-label="Before: sugar jumps from '
+        '<svg class="place" viewBox="0 0 280 100" role="img" aria-label="Before: sugar jumps from '
         'one creature to another across the map in a single tick. After: sugar lies in a pile on '
         'one cell, and only the creatures right next to it can drop it there or pick it up.">'
         '<text x="2" y="12">Until match 4</text>'
-        f'{grid(0)}<rect class="c" x="0" y="40" width="7" height="7"/><rect class="c" x="112" y="40" width="7" height="7"/>'
-        '<path class="jump" d="M4 39 C 30 2, 90 2, 115 39"/><text class="small" x="38" y="21">poof!</text>'
+        f'{grid(0)}<rect class="c" x="0" y="48" width="7" height="7"/><rect class="c" x="112" y="48" width="7" height="7"/>'
+        '<path class="jump" d="M4 47 C 30 16, 90 16, 115 47"/><text class="small" x="50" y="21">poof!</text>'
         '<text x="152" y="12">From match 5</text>'
-        f'{grid(152)}<rect class="pile" x="208" y="40" width="7" height="7"/>'
-        '<rect class="c" x="200" y="40" width="7" height="7"/><rect class="d" x="216" y="40" width="7" height="7"/>'
-        '<rect class="c" x="208" y="32" width="7" height="7"/>'
-        '<text class="small" x="152" y="76">a pile: anyone next to it can</text>'
-        '<text class="small" x="152" y="86">drop sugar or pick it up</text>'
+        f'{grid(152)}<rect class="pile" x="208" y="48" width="7" height="7"/>'
+        '<rect class="any" x="200" y="48" width="7" height="7"/><rect class="any" x="216" y="48" width="7" height="7"/>'
+        '<rect class="any" x="208" y="40" width="7" height="7"/><rect class="any" x="256" y="64" width="7" height="7"/>'
+        '<text class="small" x="152" y="84">a pile: anyone next to it can</text>'
+        '<text class="small" x="152" y="94">drop sugar or pick it up</text>'
         '</svg>')
 
 
