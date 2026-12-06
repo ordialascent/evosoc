@@ -251,6 +251,7 @@ def test_notice_card_sits_in_the_log_by_date(tmp_path):
     page = (tmp_path / "out" / "index.html").read_text()
     assert "A new rule: &lt;piles&gt;" in page and "<strong>no</strong> teleports" in page
     assert "Drop &amp; pick." in page and '<svg class="place"' in page and "From match 2: piles" in page
+    assert "See details" in page and '<dialog class="explainer"' in page   # small card, full explainer in a pop-up
     assert page.index("A new rule") < page.index('id="match-1"')   # newest on top
 
 

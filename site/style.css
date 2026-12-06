@@ -283,4 +283,38 @@ svg.place .cell { fill: #2a2540; }
 svg.place .c { fill: var(--c); }
 svg.place .any { fill: var(--ink); }
 svg.place .pile { fill: var(--bg); stroke: #fff3c4; stroke-width: 1.6; }
-svg.place .jump { fill: none; stroke: var(--gold); stroke-width: 1.2; stroke-dasharray: 3 2; }
+svg.place .arc { fill: none; stroke: var(--gold); stroke-width: 1.2; stroke-dasharray: 3 2; }
+svg.place .sug { fill: var(--gold); }
+svg.place .da, svg.place .db { opacity: 0; }
+.card.notice > svg.place { max-width: 22rem; }
+/* the loop: 8 s; sugar teleports on the left; on the right one creature drops sugar on the pile, another picks it up */
+svg.place .tele { animation: tele 4s steps(1, end) infinite; }
+svg.place .poof { animation: poof 4s steps(1, end) infinite; }
+svg.place .wa { animation: walk-a 8s steps(1, end) infinite; }
+svg.place .da { animation: walk-a 8s steps(1, end) infinite, carry-a 8s steps(1, end) infinite; }
+svg.place .wb { animation: walk-b 8s steps(1, end) infinite; }
+svg.place .db { animation: walk-b 8s steps(1, end) infinite, carry-b 8s steps(1, end) infinite; }
+svg.place .full { animation: full 8s steps(1, end) infinite; }
+@keyframes tele { 0% { transform: none; opacity: 1; } 45% { opacity: 0; } 55% { transform: translate(112px, 0); opacity: 1; } 95% { opacity: 0; } }
+@keyframes poof { 0% { opacity: 0; } 45% { opacity: 1; } 60% { opacity: 0; } }
+@keyframes walk-a {
+  0% { transform: none; } 6% { transform: translate(-8px, 0); } 12% { transform: translate(-16px, 0); }
+  18% { transform: translate(-24px, -8px); } 24% { transform: translate(-32px, -8px); } 30% { transform: translate(-40px, -16px); }
+  36% { transform: translate(-48px, -16px); } 48% { transform: translate(-40px, -16px); } 54% { transform: translate(-32px, -8px); }
+  60% { transform: translate(-16px, 0); } 66% { transform: none; } }
+@keyframes carry-a { 0% { opacity: 1; } 42% { opacity: 0; } }
+@keyframes full { 0% { opacity: 0; } 42% { opacity: 1; } 82% { opacity: 0; } }
+@keyframes walk-b { 0% { transform: none; } 70% { transform: translate(0, 8px); } 76% { transform: translate(0, 16px); }
+  88% { transform: translate(0, 8px); } 94% { transform: none; } }
+@keyframes carry-b { 0% { opacity: 0; } 82% { opacity: 1; } 99% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { svg.place * { animation: none !important; } }
+.see { font: 700 .75rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bg); background: var(--gold); border: 0; border-radius: 4px; padding: .45rem .8rem; cursor: pointer; }
+.see:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+dialog.explainer { width: min(40rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 0; color: var(--ink); background: var(--bg2); border: 1px solid var(--line); border-top: 5px solid var(--gold); border-radius: 8px; }
+dialog.explainer::backdrop { background: rgba(10, 8, 20, .75); }
+.explainer-body { padding: 1.2rem; }
+.explainer-body .team { color: var(--gold); }
+.explainer-body h3:focus { outline: none; }
+.explainer-body ul { margin: .4rem 0; padding-left: 1.2rem; }
+.explainer-body li { margin: .2rem 0; }
+.explainer-body form { margin-top: 1rem; text-align: right; }
