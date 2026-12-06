@@ -503,7 +503,7 @@ def place_diagram() -> str:
         f'{grid(152)}<rect class="pile" x="208" y="48" width="7" height="7"/>'
         '<rect class="any" x="200" y="48" width="7" height="7"/><rect class="any" x="216" y="48" width="7" height="7"/>'
         '<rect class="any" x="208" y="40" width="7" height="7"/><rect class="any" x="256" y="64" width="7" height="7"/>'
-        '<text class="small" x="152" y="84">a pile: anyone next to it can</text>'
+        '<text class="small" x="152" y="84">a pile: anyone standing on it can</text>'
         '<text class="small" x="152" y="94">drop sugar or pick it up</text>'
         '</svg>')
 
