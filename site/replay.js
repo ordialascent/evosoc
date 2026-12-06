@@ -3,7 +3,7 @@
   "use strict";
   var SIZE = 50, SCALE = 6, FPS = 12;
   var COLORS = { centralizers: "#ff6b2c", decentralizers: "#1fd1b9" };
-  var BG = [11, 10, 18], GOLD = [255, 210, 63], GREY = "#a59fb8";
+  var BG = [11, 10, 18], GOLD = [255, 210, 63], GREY = "#a59fb8", PILE = "#fff3c4";
 
   function shade(d) {
     var f = Math.min(1, d / 8);
@@ -24,6 +24,12 @@
       ctx.fillStyle = SHADES[+s[i]];
       ctx.fillRect((i % SIZE) * SCALE, Math.floor(i / SIZE) * SCALE, SCALE, SCALE);
     }
+    // rules 3.0: sugar lying in piles on the land, [x, y, sugar]: a cream frame, bolder when bigger
+    (frame.piles || []).forEach(function (p) {
+      ctx.strokeStyle = PILE;
+      ctx.lineWidth = p[2] >= 50 ? 2 : 1;
+      ctx.strokeRect(p[0] * SCALE + .5, p[1] * SCALE + .5, SCALE - 1, SCALE - 1);
+    });
     ctx.fillStyle = color;
     frame.creatures.forEach(function (c) {
       ctx.fillRect(c[0] * SCALE + 1, c[1] * SCALE + 1, SCALE - 2, SCALE - 2);
@@ -113,7 +119,8 @@
         draw(panes[s].ctx, f, over ? GREY : COLORS[teams[s]] || "#f4efe6", gone);
         var last = rep[s].lasted != null ? rep[s].lasted : rep[s].survived;
         panes[s].count.textContent = gone ? "gone at tick " + last.toLocaleString()
-          : f.creatures.length.toLocaleString() + " alive" + (over ? ", can't have kids: not scored" : "");
+          : f.creatures.length.toLocaleString() + " alive" + (over ? ", can't have kids: not scored" : "")
+            + (f.piles ? " · " + f.piles.reduce(function (t, p) { return t + p[2]; }, 0).toLocaleString() + " sugar in piles" : "");
       });
       pop.move(tick);
     }

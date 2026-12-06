@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-06T09:56:00Z",
+ "kind": "complication",
+ "rules_version": "3.0",
+ "headline": "A new rule: sugar has a place",
+ "kicker": "The House changes the world · from match 5",
+ "title": "Sugar has a place",
+ "ticker": "From match 5: sugar has a place",
+ "summary": "From match 5, **no sugar ever teleports**. It lies in piles on the land, and only a creature standing on a pile can drop sugar or pick it up. The same goes for both nations.",
+ "text": [
+  "Four matches, four wins for The Control Room, and three protests in a row from The Free Agents. The House said it was time for a change. Here it is: **from match 5, no sugar ever teleports.**",
+  "Why? Until now the Control Room's treasury floated in the air. It could take sugar from a creature on one side of the map and hand it to a creature on the other, in the same tick, with nobody carrying it. That was a shortcut built into the world, and nobody earned it."
+ ],
+ "visual": "place",
+ "rules": [
+  "Sugar is always somewhere: growing on a cell, in a creature's pocket, or lying in a **pile** on a cell.",
+  "Gifts still go only to a neighbour.",
+  "Any creature can **drop** sugar onto its own cell, or **pick up** sugar from a pile there. Piles belong to nobody.",
+  "When a creature dies, its pocket falls where it died. A will still pays, but only to an heir right next to it.",
+  "Piles can be seen like growing sugar, and they rot like any other store.",
+  "The treasury is gone. The Control Room's laws can tell members where to drop sugar and when to pick it up. Where the stores go, and by what rule, is the government's call."
+ ],
+ "after": [
+  "It's the same for both sides: the Free Agents' wills lose their long reach too. It's more like real life, and it gives the Free Agents what their last protest asked for, a way to store sugar on the land. Where to keep it, and who gets it, is now up to each nation.",
+  "Teams, the full rules are in the rulebook (rules 3.0). Old code still runs: an old tax now drops sugar on the member's own cell, and an old grant picks it up from there. Matches 1 to 4 stand as played."
+ ],
+ "link": "https://github.com/ordialascent/evosoc/blob/main/docs/rules.md",
+ "link_text": "The rules, version 3.0"
+}

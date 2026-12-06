@@ -25,6 +25,17 @@ BRAIN_BYTES = 16 * 1024                     # a creature: genes + memory, pickle
 MAX_GENES = 1024
 GOVERNMENT_BRAIN_BYTES = 1000 * BRAIN_BYTES  # a government: its memory + the law in force
 COMPUTE_SECONDS = 600.0      # practical: team code time per map
+RULES = "3.0"                # the rules version a run is played under (docs/rules.md)
+
+
+def version(rules: str) -> tuple[int, ...]:
+    return tuple(int(p) for p in str(rules).split("."))
+
+
+def has_place(rules: str) -> bool:
+    """Rules 3.0, "sugar has a place": no sugar is teleported. It grows on a cell, is
+    carried in a pocket or lies in a pile on a cell, and there is no treasury."""
+    return version(rules) >= (3, 0)
 
 
 class DomainError(Exception):
@@ -78,6 +89,12 @@ def can_reproduce(ages) -> bool:
     return any(b - a <= hi - lo for a, b in zip(young, young[1:]))
 
 
+def _near(a: Creature, b: Creature) -> bool:
+    """On the same or a neighbouring cell (sharing an edge), on the torus."""
+    dx, dy = abs(a.x - b.x) % SIZE, abs(a.y - b.y) % SIZE
+    return min(dx, SIZE - dx) + min(dy, SIZE - dy) <= 1
+
+
 def kind_of(contestant) -> str:
     if isinstance(contestant, type) and issubclass(contestant, Mind):
         return "mind"
@@ -123,14 +140,18 @@ def _num(value, what) -> float:
 
 
 def run(world: World, contestant, name: str = "", frames_every: int = 0,
-        max_ticks: int = MAX_TICKS, compute_seconds: float = COMPUTE_SECONDS) -> Result:
+        max_ticks: int = MAX_TICKS, compute_seconds: float = COMPUTE_SECONDS,
+        rules: str = RULES) -> Result:
     kind = kind_of(contestant)
+    placed = has_place(rules)
+    by_children = version(rules) >= (2, 3)   # rules 2.2 scored a nation while any member lived
     physics = random.Random(f"evosoc-physics-{world.seed}")
     dice = random.Random(f"evosoc-dice-{world.seed}")
     hardship = world.hardship
     capacity = list(world.capacity)
     sugar = list(capacity)
     cells = SIZE * SIZE
+    pile = [0.0] * cells     # rules 3.0: sugar lying on each cell (not growing; anyone may pick it up)
     grid: list[Creature | None] = [None] * cells
 
     if kind == "mind":
@@ -157,7 +178,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
     treasury = 0.0
     team_time = 0.0
     series = {k: [] for k in ("population", "births", "starved", "old_age", "mean_sugar",
-                              "hungry", "treasury")}
+                              "hungry", "piles" if placed else "treasury")}
     lifespans: list[int] = []
     frames = []
     gene_log = []  # Decentralizers: mean and sd of each gene every 50 ticks
@@ -175,11 +196,13 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
     def view(c: Creature, t: int, extra: int) -> View:
         x, y = c.x, c.y
         seen = [(0, 0, sugar[y * SIZE + x], False)]
+        piles = [pile[y * SIZE + x]]
         for dx, dy in DIRS.values():
             for d in range(1, c.vision + 1):
                 cx, cy = (x + dx * d) % SIZE, (y + dy * d) % SIZE
                 i = cy * SIZE + cx
                 seen.append((dx * d, dy * d, sugar[i], grid[i] is not None))
+                piles.append(pile[i])
         nb = {}
         for k, (dx, dy) in DIRS.items():
             o = grid[((y + dy) % SIZE) * SIZE + (x + dx) % SIZE]
@@ -188,7 +211,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                                   o.id, o.parents)
         return View(t, x, y, c.sugar, c.age, c.vision, c.metabolism, c.metabolism + extra,
                     c.max_age, fertile(c), c.signal, tuple(seen), nb, dice.random(),
-                    c.id, c.parents, c.will)
+                    c.id, c.parents, c.will, tuple(piles))
 
     def neighbour_of(c: Creature, direction) -> Creature | None:
         if direction not in DIRS:
@@ -220,8 +243,15 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
         # 1. Look around. 2. The government (if any) legislates from its members' reports.
         views = [view(c, t, extra) for c in living]
         if government is not None:
+            seen_piles = {}
+            if placed:  # rules 3.0: the government knows the piles its members can see
+                for v in views:
+                    for (dx, dy, _, _), p in zip(v.cells, v.piles):
+                        if p > 0:
+                            seen_piles[((v.x + dx) % SIZE, (v.y + dy) % SIZE)] = p
+                treasury = sum(seen_piles.values())
             new = team_call(government.legislate, Census(t, treasury, tuple(views),
-                                                         births_last, deaths_last))
+                                                         births_last, deaths_last, seen_piles))
             if new is not None:
                 if not isinstance(new, Law):
                     raise DomainError("legislate() must return a Law or None")
@@ -249,15 +279,26 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                 raise DomainError("social() must return an Act or None")
             if a is not None and kind == "mind" and (a.tax or a.grant):
                 raise DomainError("only a government's law can tax or grant")
+            if a is not None and not placed and (a.drop or a.pick):
+                raise DomainError(f"drop and pick need rules 3.0 (this run: rules {rules})")
             acts.append(a)
 
         births = 0
-        # taxes
-        for c, a in zip(living, acts):
-            if a is not None and a.tax:
-                pay = min(max(0.0, _num(a.tax, "tax")), c.sugar)
-                c.sugar -= pay
-                treasury += pay
+        if placed:
+            # drops (rules 3.0): sugar leaves the pocket onto the creature's own cell. An old
+            # law's tax is a drop (rules 3.0 fallback).
+            for c, a in zip(living, acts):
+                if a is not None and (a.drop or a.tax):
+                    put = min(max(0.0, _num(a.drop, "drop")) + max(0.0, _num(a.tax, "tax")), c.sugar)
+                    c.sugar -= put
+                    pile[c.y * SIZE + c.x] += put
+        else:
+            # taxes
+            for c, a in zip(living, acts):
+                if a is not None and a.tax:
+                    pay = min(max(0.0, _num(a.tax, "tax")), c.sugar)
+                    c.sugar -= pay
+                    treasury += pay
         # gifts, in random order
         order = list(range(len(living)))
         physics.shuffle(order)
@@ -322,9 +363,20 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
             grid[k] = child
             mated.update((i, j))
             births += 1
+        if placed:
+            # picks (rules 3.0): sugar from the pile on the creature's own cell into its pocket.
+            # An old law's grant is a pick (rules 3.0 fallback). One creature per cell.
+            for c, a in zip(living, acts):
+                if a is not None and (a.pick or a.grant):
+                    i = c.y * SIZE + c.x
+                    take = min(max(0.0, _num(a.pick, "pick")) + max(0.0, _num(a.grant, "grant")), pile[i])
+                    c.sugar += take
+                    pile[i] -= take
+                    if pile[i] < 1e-9:
+                        pile[i] = 0.0
         # grants, paid pro rata if the treasury is short
-        asks = [(c, max(0.0, _num(a.grant, "grant"))) for c, a in zip(living, acts)
-                if a is not None and a.grant]
+        asks = [] if placed else [(c, max(0.0, _num(a.grant, "grant"))) for c, a in zip(living, acts)
+                                  if a is not None and a.grant]
         total = sum(g for _, g in asks)
         if total > 0:
             share = min(1.0, treasury / total)
@@ -384,14 +436,20 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                     starved += 1
                 else:
                     old += 1
-                    if c.will is not None and c.sugar > 0:
-                        estates.append((c.will, c.sugar))
+                if c.sugar > 0:  # only the old die with sugar; under rules 2.x only a will passes it on
+                    estates.append((c, c.will, c.sugar))
         creatures = [c for c in creatures if c.alive]
-        if estates:  # what the old leave behind goes to their heir, if the heir is alive
+        if estates:
             by_id = {c.id: c for c in creatures}
-            for heir, amount in estates:
-                if heir in by_id:
-                    by_id[heir].sugar += amount
+            for dead, heir, amount in estates:
+                h = by_id.get(heir)
+                if not placed:  # what the old leave behind goes to their heir, if the heir is alive
+                    if h is not None:
+                        h.sugar += amount
+                elif h is not None and _near(dead, h):
+                    h.sugar += amount     # rules 3.0: a will reaches an heir on this or a neighbouring cell
+                else:
+                    pile[dead.y * SIZE + dead.x] += amount   # otherwise the pocket falls where it died
 
         # 6. Stored sugar rots (if the hardship says so), then the land regrows, as harsh
         # as the hardship allows.
@@ -402,6 +460,10 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                 if c.sugar > 0:
                     c.sugar *= keep
             treasury *= keep
+            if placed:  # piles are stored sugar too
+                for i in range(cells):
+                    if pile[i]:
+                        pile[i] *= keep
         g = hardship.growth(t + 1)
         caps = hardship.capacity(t + 1, capacity) or capacity
         for i in range(cells):
@@ -433,11 +495,17 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
         series["old_age"].append(old)
         series["mean_sugar"].append(round(sum(c.sugar for c in creatures) / pop, 3) if pop else 0.0)
         series["hungry"].append(hungry)
-        series["treasury"].append(round(treasury, 3))
+        if placed:
+            series["piles"].append(round(sum(pile), 3))
+        else:
+            series["treasury"].append(round(treasury, 3))
         births_last, deaths_last = births, starved + old
         if pop:
             lasted = t + 1
-        able = able and can_reproduce(c.age for c in creatures)  # once lost, never regained
+        if by_children:
+            able = able and can_reproduce(c.age for c in creatures)  # once lost, never regained
+        else:
+            able = pop > 0
         if able:
             survived = t + 1
         if kind == "mind" and t % 50 == 0 and pop:
@@ -449,8 +517,11 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                 stats[k] = [round(mean, 4), round(sd, 4)]
             gene_log.append({"tick": t, **stats})
         if frames_every and t % frames_every == 0:
-            frames.append({"tick": t, "creatures": [[c.x, c.y] for c in creatures],
-                           "sugar": "".join(str(min(9, int(s * 2))) for s in sugar)})
+            frame = {"tick": t, "creatures": [[c.x, c.y] for c in creatures],
+                     "sugar": "".join(str(min(9, int(s * 2))) for s in sugar)}
+            if placed:  # piles of at least one sugar: [x, y, sugar]
+                frame["piles"] = [[i % SIZE, i // SIZE, round(p)] for i, p in enumerate(pile) if p >= 1]
+            frames.append(frame)
 
     lived = len(lifespans) or 1
     creature_ticks = sum(series["population"]) or 1
@@ -462,8 +533,11 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
         "mean_lifespan": round(sum(lifespans) / lived, 2),
         "starved_share": round(sum(series["starved"]) / lived, 3),
         "hungry_share": round(sum(series["hungry"]) / creature_ticks, 3),
-        "peak_treasury": max(series["treasury"], default=0.0),
     }
+    if placed:
+        summary["peak_piles"] = max(series["piles"], default=0.0)
+    else:
+        summary["peak_treasury"] = max(series["treasury"], default=0.0)
     if kind == "mind":
         series["genes"] = gene_log
     else:

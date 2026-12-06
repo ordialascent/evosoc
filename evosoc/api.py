@@ -42,15 +42,18 @@ class View:
         hardship), so it knows what it needs.
     dice: a fresh random number in [0, 1), the only source of chance a team may use.
     id, parents: the creature's own id and its parents' ids.
-    will: the id of the creature that inherits its sugar if it dies of old age (or None).
+    will: the id of the creature that inherits its sugar when it dies (or None).
+    piles: (rules 3.0) the sugar lying in a pile on each cell of `cells`, in the same
+        order (piles[0] is its own cell; 0.0 where there is none). Piles belong to nobody:
+        any creature may pick up from the pile on its own cell.
     """
 
     __slots__ = ("tick", "x", "y", "sugar", "age", "vision", "metabolism", "hunger",
                  "max_age", "fertile", "signal", "cells", "neighbours", "dice",
-                 "id", "parents", "will")
+                 "id", "parents", "will", "piles")
 
     def __init__(self, tick, x, y, sugar, age, vision, metabolism, hunger, max_age, fertile,
-                 signal, cells, neighbours, dice, id=0, parents=(), will=None):
+                 signal, cells, neighbours, dice, id=0, parents=(), will=None, piles=None):
         self.tick = tick
         self.x = x
         self.y = y
@@ -68,6 +71,12 @@ class View:
         self.id = id
         self.parents = parents
         self.will = will
+        self.piles = piles if piles is not None else (0.0,) * len(cells)
+
+    @property
+    def pile(self) -> float:
+        """The sugar lying on the creature's own cell (rules 3.0)."""
+        return self.piles[0]
 
     def best_cell(self):
         """The visible free cell with the most sugar, nearest first on ties (Sugarscape's rule M)."""
@@ -88,15 +97,20 @@ class Act:
     endow: sugar this creature gives the child.
     give, amount: direction of a neighbour and sugar to give it.
     signal: a number in [0, 1] its neighbours see from now on.
-    will: id of the creature that inherits this one's sugar if it dies of old age
-        (any living creature, anywhere); -1 revokes the will. It stays until changed.
-    tax, grant: sugar paid to / asked from the treasury. Laws only.
+    will: id of the creature that inherits this one's sugar when it dies; -1 revokes the
+        will. It stays until changed. Rules 2.x: on death by old age, heir anywhere.
+        Rules 3.0: on any death, only if the heir is then on the same or a neighbouring
+        cell; otherwise the sugar falls onto the cell where it died.
+    drop: (rules 3.0) sugar this creature puts down onto a pile on its own cell.
+    pick: (rules 3.0) sugar it picks up from the pile on its own cell (up to what lies there).
+    tax, grant: laws only. Rules 2.x: sugar paid to / asked from the treasury.
+        Rules 3.0 (no treasury): tax is a drop and grant is a pick, on the member's own cell.
     """
 
-    __slots__ = ("mate", "endow", "give", "amount", "signal", "tax", "grant", "will")
+    __slots__ = ("mate", "endow", "give", "amount", "signal", "tax", "grant", "will", "drop", "pick")
 
     def __init__(self, mate=None, endow=0.0, give=None, amount=0.0, signal=None, tax=0.0, grant=0.0,
-                 will=None):
+                 will=None, drop=0.0, pick=0.0):
         self.mate = mate
         self.endow = endow
         self.give = give
@@ -105,6 +119,8 @@ class Act:
         self.tax = tax
         self.grant = grant
         self.will = will
+        self.drop = drop
+        self.pick = pick
 
 
 @dataclass(frozen=True)
@@ -131,16 +147,21 @@ class Me:
 
 class Census:
     """What a government knows at the start of a tick: every member's own view
-    (its citizens are its eyes), the treasury and last tick's births and deaths."""
+    (its citizens are its eyes), the stores and last tick's births and deaths.
 
-    __slots__ = ("tick", "treasury", "reports", "births", "deaths")
+    piles: (rules 3.0) (x, y) -> sugar, for every pile its members can see this tick.
+    treasury: rules 2.x, the treasury. Rules 3.0 has no treasury: this is the total of
+        `piles`, kept so that old governments still run."""
 
-    def __init__(self, tick, treasury, reports, births, deaths):
+    __slots__ = ("tick", "treasury", "reports", "births", "deaths", "piles")
+
+    def __init__(self, tick, treasury, reports, births, deaths, piles=None):
         self.tick = tick
         self.treasury = treasury
         self.reports = reports
         self.births = births
         self.deaths = deaths
+        self.piles = piles if piles is not None else {}
 
 
 class Law:

@@ -1,6 +1,6 @@
 [project]
 name = "evosoc"
-version = "2.0.0"
+version = "3.0.0"
 description = "A survival show: a nation with a government against a nation without one."
 requires-python = ">=3.10"
 dependencies = []

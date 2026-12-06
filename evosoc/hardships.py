@@ -52,8 +52,8 @@ class Hardship:
         return None
 
     def spoilage(self, t: int) -> float:
-        """Share of all stored sugar (every creature's and the treasury) that rots
-        after tick t."""
+        """Share of all stored sugar that rots after tick t: every creature's pocket and
+        every pile on the land (rules 3.0), or the treasury (rules 2.x)."""
         return 0.0
 
     def public(self) -> dict:

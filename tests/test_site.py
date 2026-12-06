@@ -235,3 +235,36 @@ def test_on_air_says_what_comes_next_without_naming_a_team():
     assert none["soon"] == "Match 4" and none["now"] == "Match 4 is being played"
     for s in (both, one):
         assert "Control Room" not in s["now"] + s["now_short"] and "Free Agents" not in s["now"]
+
+
+def test_notice_card_sits_in_the_log_by_date(tmp_path):
+    data = _match_data(tmp_path)
+    m = json.loads((data / "matches" / "001.json").read_text())
+    m["date"] = "2026-12-01T09:00:00Z"
+    (data / "matches" / "001.json").write_text(json.dumps(m))
+    (data / "notices").mkdir()
+    (data / "notices" / "x.json").write_text(json.dumps({
+        "date": "2026-12-02T09:00:00Z", "headline": "A new rule: <piles>", "title": "Piles",
+        "text": ["From match 2, **no** teleports."], "rules": ["Drop & pick."], "visual": "place",
+        "ticker": "From match 2: piles"}))
+    site_build.build(data, tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    assert "A new rule: &lt;piles&gt;" in page and "<strong>no</strong> teleports" in page
+    assert "Drop &amp; pick." in page and '<svg class="place"' in page and "From match 2: piles" in page
+    assert "See details" in page and '<dialog class="explainer"' in page   # small card, full explainer in a pop-up
+    assert page.index("A new rule") < page.index('id="match-1"')   # newest on top
+
+
+def test_cost_panel_shows_piles_under_rules_3(tmp_path):
+    data = _match_data(tmp_path)
+    m = json.loads((data / "matches" / "001.json").read_text())
+    for rs in m["summary"].values():
+        for r in rs:
+            r.pop("peak_treasury")
+            r["peak_piles"] = 120.0
+    m["rules"] = "3.0"
+    (data / "matches" / "001.json").write_text(json.dumps(m))
+    site_build.build(data, tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    assert "Most sugar lying in piles" in page and "Biggest treasury" not in page
+    assert "120" in (tmp_path / "out" / "free-agents.html").read_text()
