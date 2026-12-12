@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass, field
 
 from .api import DIRS, Act, Census, Government, Law, Me, Mind, Neighbour, View
-from .world import FERTILE, MAX_TICKS, SIZE, World
+from .world import FERTILE, RULES, SIZE, World, version  # noqa: F401 (RULES: the current version)
 
 GENE_ERROR = 0.01            # copying error: sd as a share of a gene's range
 # Practical limits, equal between the teams: a government's brain is as big as
@@ -24,12 +24,13 @@ GENE_ERROR = 0.01            # copying error: sd as a share of a gene's range
 BRAIN_BYTES = 16 * 1024                     # a creature: genes + memory, pickled
 MAX_GENES = 1024
 GOVERNMENT_BRAIN_BYTES = 1000 * BRAIN_BYTES  # a government: its memory + the law in force
-COMPUTE_SECONDS = 600.0      # practical: team code time per map
-RULES = "3.0"                # the rules version a run is played under (docs/rules.md)
+COMPUTE_SECONDS = 600.0      # practical: team code time per map on the classic 50 x 50 world
+                             # (rules 4.0: it grows with the map's area)
 
 
-def version(rules: str) -> tuple[int, ...]:
-    return tuple(int(p) for p in str(rules).split("."))
+def compute_limit(size: int) -> float:
+    """Practical team code time on a map of this side length: 600 s per 2,500 cells."""
+    return COMPUTE_SECONDS * size * size / (SIZE * SIZE)
 
 
 def has_place(rules: str) -> bool:
@@ -77,6 +78,7 @@ class Result:
     summary: dict = field(default_factory=dict)
     frames: list = field(default_factory=list)   # optional replay frames
     compute_seconds: float = 0.0
+    world: dict = field(default_factory=dict)    # the map's world sheet (public after the match)
 
 
 def can_reproduce(ages) -> bool:
@@ -89,10 +91,10 @@ def can_reproduce(ages) -> bool:
     return any(b - a <= hi - lo for a, b in zip(young, young[1:]))
 
 
-def _near(a: Creature, b: Creature) -> bool:
-    """On the same or a neighbouring cell (sharing an edge), on the torus."""
-    dx, dy = abs(a.x - b.x) % SIZE, abs(a.y - b.y) % SIZE
-    return min(dx, SIZE - dx) + min(dy, SIZE - dy) <= 1
+def _near(a: Creature, b: Creature, size: int) -> bool:
+    """On the same or a neighbouring cell (sharing an edge), on a torus of this side length."""
+    dx, dy = abs(a.x - b.x) % size, abs(a.y - b.y) % size
+    return min(dx, size - dx) + min(dy, size - dy) <= 1
 
 
 def kind_of(contestant) -> str:
@@ -140,8 +142,17 @@ def _num(value, what) -> float:
 
 
 def run(world: World, contestant, name: str = "", frames_every: int = 0,
-        max_ticks: int = MAX_TICKS, compute_seconds: float = COMPUTE_SECONDS,
-        rules: str = RULES) -> Result:
+        max_ticks: int | None = None, compute_seconds: float | None = None,
+        rules: str | None = None) -> Result:
+    """Play one nation on one map. By default under the rules the world was drawn under,
+    until the world's own clock stops (its sheet's cap), with the practical compute limit
+    for its size."""
+    rules = world.rules if rules is None else rules
+    sheet = world.sheet
+    size = sheet.size     # this world's side length (rules 4.0: every map has its own)
+    max_ticks = sheet.cap if max_ticks is None else max_ticks
+    compute_seconds = compute_limit(size) if compute_seconds is None else compute_seconds
+    regrowth = sheet.regrowth
     kind = kind_of(contestant)
     placed = has_place(rules)
     by_children = version(rules) >= (2, 3)   # rules 2.2 scored a nation while any member lived
@@ -150,7 +161,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
     hardship = world.hardship
     capacity = list(world.capacity)
     sugar = list(capacity)
-    cells = SIZE * SIZE
+    cells = size * size
     pile = [0.0] * cells     # rules 3.0: sugar lying on each cell (not growing; anyone may pick it up)
     grid: list[Creature | None] = [None] * cells
 
@@ -173,7 +184,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
         c = Creature(next_id, b.x, b.y, b.sugar, b.vision, b.metabolism, b.max_age, me, 0)
         next_id += 1
         creatures.append(c)
-        grid[b.y * SIZE + b.x] = c
+        grid[b.y * size + b.x] = c
 
     treasury = 0.0
     team_time = 0.0
@@ -195,29 +206,29 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
 
     def view(c: Creature, t: int, extra: int) -> View:
         x, y = c.x, c.y
-        seen = [(0, 0, sugar[y * SIZE + x], False)]
-        piles = [pile[y * SIZE + x]]
+        seen = [(0, 0, sugar[y * size + x], False)]
+        piles = [pile[y * size + x]]
         for dx, dy in DIRS.values():
             for d in range(1, c.vision + 1):
-                cx, cy = (x + dx * d) % SIZE, (y + dy * d) % SIZE
-                i = cy * SIZE + cx
+                cx, cy = (x + dx * d) % size, (y + dy * d) % size
+                i = cy * size + cx
                 seen.append((dx * d, dy * d, sugar[i], grid[i] is not None))
                 piles.append(pile[i])
         nb = {}
         for k, (dx, dy) in DIRS.items():
-            o = grid[((y + dy) % SIZE) * SIZE + (x + dx) % SIZE]
+            o = grid[((y + dy) % size) * size + (x + dx) % size]
             if o is not None:
                 nb[k] = Neighbour(o.sugar, o.age, o.vision, o.metabolism, fertile(o), o.signal,
                                   o.id, o.parents)
         return View(t, x, y, c.sugar, c.age, c.vision, c.metabolism, c.metabolism + extra,
                     c.max_age, fertile(c), c.signal, tuple(seen), nb, dice.random(),
-                    c.id, c.parents, c.will, tuple(piles))
+                    c.id, c.parents, c.will, tuple(piles), size)
 
     def neighbour_of(c: Creature, direction) -> Creature | None:
         if direction not in DIRS:
             raise DomainError(f"unknown direction {direction!r}")
         dx, dy = DIRS[direction]
-        return grid[((c.y + dy) % SIZE) * SIZE + (c.x + dx) % SIZE]
+        return grid[((c.y + dy) % size) * size + (c.x + dx) % size]
 
     def clamp_genome(c: Creature):
         g = c.me.genome
@@ -248,10 +259,10 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                 for v in views:
                     for (dx, dy, _, _), p in zip(v.cells, v.piles):
                         if p > 0:
-                            seen_piles[((v.x + dx) % SIZE, (v.y + dy) % SIZE)] = p
+                            seen_piles[((v.x + dx) % size, (v.y + dy) % size)] = p
                 treasury = sum(seen_piles.values())
             new = team_call(government.legislate, Census(t, treasury, tuple(views),
-                                                         births_last, deaths_last, seen_piles))
+                                                         births_last, deaths_last, seen_piles, size))
             if new is not None:
                 if not isinstance(new, Law):
                     raise DomainError("legislate() must return a Law or None")
@@ -291,7 +302,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                 if a is not None and (a.drop or a.tax):
                     put = min(max(0.0, _num(a.drop, "drop")) + max(0.0, _num(a.tax, "tax")), c.sugar)
                     c.sugar -= put
-                    pile[c.y * SIZE + c.x] += put
+                    pile[c.y * size + c.x] += put
         else:
             # taxes
             for c, a in zip(living, acts):
@@ -336,7 +347,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
             free = []
             for parent in (p, q):
                 for dx, dy in DIRS.values():
-                    k = ((parent.y + dy) % SIZE) * SIZE + (parent.x + dx) % SIZE
+                    k = ((parent.y + dy) % size) * size + (parent.x + dx) % size
                     if grid[k] is None and k not in free:
                         free.append(k)
             if not free:
@@ -355,7 +366,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                     v += physics.gauss(0.0, GENE_ERROR * (spec.hi - spec.lo))
                     genome[name_] = min(spec.hi, max(spec.lo, v))
                 me = Me(genome, {})
-            child = Creature(next_id, k % SIZE, k // SIZE, ep + eq, pick(p.vision, q.vision),
+            child = Creature(next_id, k % size, k // size, ep + eq, pick(p.vision, q.vision),
                              pick(p.metabolism, q.metabolism), pick(p.max_age, q.max_age), me, t,
                              (p.id, q.id))
             next_id += 1
@@ -368,7 +379,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
             # An old law's grant is a pick (rules 3.0 fallback). One creature per cell.
             for c, a in zip(living, acts):
                 if a is not None and (a.pick or a.grant):
-                    i = c.y * SIZE + c.x
+                    i = c.y * size + c.x
                     take = min(max(0.0, _num(a.pick, "pick")) + max(0.0, _num(a.grant, "grant")), pile[i])
                     c.sugar += take
                     pile[i] -= take
@@ -410,10 +421,10 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                     raise DomainError(f"move {m} is not to a visible cell")
                 if target[3]:
                     raise DomainError(f"move {m} is to an occupied cell")
-                grid[c.y * SIZE + c.x] = None
-                c.x, c.y = (c.x + m[0]) % SIZE, (c.y + m[1]) % SIZE
-                grid[c.y * SIZE + c.x] = c
-            i = c.y * SIZE + c.x
+                grid[c.y * size + c.x] = None
+                c.x, c.y = (c.x + m[0]) % size, (c.y + m[1]) % size
+                grid[c.y * size + c.x] = c
+            i = c.y * size + c.x
             c.sugar += sugar[i]
             sugar[i] = 0.0
 
@@ -430,7 +441,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
             c.age += 1
             if c.sugar < 0 or c.age > c.max_age:
                 c.alive = False
-                grid[c.y * SIZE + c.x] = None
+                grid[c.y * size + c.x] = None
                 lifespans.append(c.age)
                 if c.sugar < 0:
                     starved += 1
@@ -446,10 +457,10 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                 if not placed:  # what the old leave behind goes to their heir, if the heir is alive
                     if h is not None:
                         h.sugar += amount
-                elif h is not None and _near(dead, h):
+                elif h is not None and _near(dead, h, size):
                     h.sugar += amount     # rules 3.0: a will reaches an heir on this or a neighbouring cell
                 else:
-                    pile[dead.y * SIZE + dead.x] += amount   # otherwise the pocket falls where it died
+                    pile[dead.y * size + dead.x] += amount   # otherwise the pocket falls where it died
 
         # 6. Stored sugar rots (if the hardship says so), then the land regrows, as harsh
         # as the hardship allows.
@@ -464,7 +475,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                 for i in range(cells):
                     if pile[i]:
                         pile[i] *= keep
-        g = hardship.growth(t + 1)
+        g = hardship.growth(t + 1) * regrowth   # rules 4.0: the world's own regrowth factor
         caps = hardship.capacity(t + 1, capacity) or capacity
         for i in range(cells):
             s = sugar[i] + g
@@ -520,7 +531,7 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
             frame = {"tick": t, "creatures": [[c.x, c.y] for c in creatures],
                      "sugar": "".join(str(min(9, int(s * 2))) for s in sugar)}
             if placed:  # piles of at least one sugar: [x, y, sugar]
-                frame["piles"] = [[i % SIZE, i // SIZE, round(p)] for i, p in enumerate(pile) if p >= 1]
+                frame["piles"] = [[i % size, i // size, round(p)] for i, p in enumerate(pile) if p >= 1]
             frames.append(frame)
 
     lived = len(lifespans) or 1
@@ -543,4 +554,4 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
     else:
         series["laws"] = law_log
     return Result(world.seed, name, survived, hardship.public(), series, summary, frames,
-                  round(team_time, 2))
+                  round(team_time, 2), sheet.public())

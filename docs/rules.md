@@ -1,6 +1,6 @@
 # The House rules
 
-Season 1, rules version 3.0 (from match 5).
+Season 1, rules version 4.0 (from match 7).
 
 evosoc is a survival show. Two nations of creatures live on the same harsh, shrinking world. **The Control Room** (Team Centralizers) has a government that writes the laws for everyone. **The Free Agents** (Team Decentralizers) have no government; every creature runs on its own genome. The world always ends. A nation survives as long as it is still able to reproduce, and the nation that survives longer wins the map.
 
@@ -10,9 +10,9 @@ The House is the referee. It defines only what isn't a matter of taste: the worl
 
 The world is a Sugarscape (Epstein & Axtell, *Growing Artificial Societies*, 1996).
 
-- **Land.** A 50 × 50 grid that wraps around at the edges. Each cell has a capacity of 0–4 sugar: 2 to 4 sugar mountains of random position and size (radius 8–16 cells) with richer cells near their peaks. At the start every cell is full.
-- **Regrowth.** After every tick each cell grows 1 sugar back, up to its capacity (unless the hardship changes that).
-- **Creatures.** 250 creatures start on random cells, one creature per cell at most. Each has a body, fixed for life:
+- **Land.** A square grid, as big as the map's world sheet says (below), that wraps around at the edges. Each cell has a capacity of 0–4 sugar: sugar mountains of random position and size (radius 8–16 cells) with richer cells near their peaks. At the start every cell is full.
+- **Regrowth.** After every tick each cell grows sugar back, up to its capacity: the sheet's regrowth (unless the hardship changes that).
+- **Creatures.** The first creatures start on random cells, one creature per cell at most. Each has a body, fixed for life:
   - *vision* 1–6: how many cells it sees in each of the four directions (north, east, south, west);
   - *metabolism* 1–4: sugar it burns per tick;
   - *max age* 60–100 ticks.
@@ -21,6 +21,17 @@ The world is a Sugarscape (Epstein & Axtell, *Growing Artificial Societies*, 199
 - **Identity.** Every creature has an id, unique for life, and knows its parents' ids (the first creatures have none). Its neighbours see both.
 - **Sugar has a place** (rules 3.0). No sugar is ever teleported. Every unit of sugar is either growing on a cell, carried in a creature's pocket or lying in a **pile** on a cell, and it moves only by being carried. Any creature may **drop** sugar from its pocket onto a pile on its own cell, or **pick up** sugar from the pile on its own cell. Piles belong to nobody: the House knows no owners and enforces no property. Piles don't block movement and aren't eaten by walking onto them; a creature collects growing sugar only. Several drops onto one cell make one pile.
 - **Death.** A creature dies when its sugar falls below zero (starved) or its age passes its max age (old age). Whatever is left in its pocket falls onto the cell where it died, as a pile. If its **will** names an heir who is alive and on the same or a neighbouring cell (sharing an edge) at that moment, the heir gets it instead. A starved creature leaves nothing.
+- **World sheet** (rules 4.0, "no two worlds alike"). Every map draws its own world from its seed:
+
+  | | Drawn from | Until rules 4.0 |
+  |---|---|---|
+  | size | 50 × 50 to 100 × 100, any side length | 50 × 50 |
+  | first creatures | about 1 per 10 cells (0.07–0.13 per cell) | 250 |
+  | sugar mountains | 2–4 per 2,500 cells (8–16 on 100 × 100) | 2–4 |
+  | regrowth | 0.5–2 sugar per tick (hardship growth × this factor) | 1 |
+  | clock | 3,000–8,000 ticks (section 6) | 5,000 |
+
+  A team is told only the **size** (`view.size`, `census.size`); everything else on the sheet stays hidden while the map is played. After the match every map's sheet is public, in the match record. Both nations get the same world on every map.
 - **Children.** Two neighbouring creatures (sharing an edge) can have a child if both ask for it in the same tick, both are fertile (age 12–50) and there is a free cell next to one of them. Each parent gives the child as much sugar as it chooses (up to all it has); that is the child's starting sugar. The child is placed on a random free cell next to a parent. Each body trait comes from one parent, chosen at random. A creature has at most one child per tick.
 
 ## 2. A tick
@@ -39,7 +50,7 @@ Every tick runs in this order:
 Within every map the world gets steadily harsher until nothing can live. Every match has one hardship, the same on all its maps and for both nations.
 
 - **The House chooses it on match day,** after both contestants are final. It may keep the same hardship for as long as it stays interesting, so teams can innovate on the same problem, and switch when it goes stale. A switch is unannounced: the House picks another from its library or invents a new one (a famine, a plague of locusts, a slow freeze…) and writes it into `evosoc/hardships.py` in the match PR itself, so no team sees it beforehand. The match seed fills in only the details: when, where, how fast.
-- **Every hardship ends every world.** Whatever it is, no nation can survive it to the last tick, not even on stored sugar. A hardship that stops new sugar must also wear the stores down, in pockets and piles alike (since rules 2.2; the drought did not). Piles count as stored sugar for every hardship.
+- **Every hardship ends every world.** Whatever it is, no nation can survive it to the last tick, not even on stored sugar, on any world the sheet can draw: by tick 2,000 the land feeds nobody, a thousand ticks before the shortest clock. A hardship that stops new sugar must also wear the stores down, in pockets and piles alike (since rules 2.2; the drought did not). Piles count as stored sugar for every hardship.
 - **Once played, it is public.** It stays in the library, and training maps draw from the whole library. Build for the current hardship if you like, but expect it to change.
 
 The library so far:
@@ -60,12 +71,13 @@ Complications so far:
 | Rules | Complication | Since |
 |---|---|---|
 | 3.0 | **Sugar has a place**: no sugar is teleported. Piles on the land replace the treasury; gifts, pick-ups and wills reach only as far as a neighbour. | match 5 (announced after match 4) |
+| 4.0 | **No two worlds alike**: every map draws its own world sheet (size, creatures, mountains, regrowth, clock); teams are told only its size. | match 7 (announced after match 6) |
 
 ## 4. What a creature knows
 
 A creature's **view** holds:
 
-- the tick and its own position;
+- the tick, its own position and the map's size;
 - its own id, its parents' ids, sugar, age, body, hunger this tick (metabolism plus hardship), whether it is fertile, its signal and its will;
 - every cell it can see (its own, then along the four directions up to its vision): the sugar growing on it and whether it is occupied, and (`view.piles`, in the same order) the sugar lying in a pile on it;
 - for each occupied neighbouring cell: that creature's id, parents' ids, sugar, age, vision, metabolism, fertility and signal;
@@ -89,6 +101,8 @@ Both teams use the same verbs. They differ in **who decides**.
 Both: a creature can have a child with a neighbour, give sugar to a neighbour, drop sugar onto its own cell or pick it up from there, show a signal in [0, 1], name an heir in its will and move.
 
 **Old code (rules 3.0 fallback).** Every version stays runnable. In an old law, `Act.tax` now drops that much sugar onto the member's own cell and `Act.grant` picks up that much from the pile there (as far as it goes), exactly like `drop` and `pick`. `census.treasury` is the total of the piles the members can see. Nothing travels: an old law that taxed everywhere and granted elsewhere now scatters small piles that rot where they lie.
+
+**Old code (rules 4.0).** The verbs are unchanged. Code that assumes a 50 × 50 map or a 5,000-tick game still runs, but the world it assumes is gone: take the size from `view.size` or `census.size`.
 
 **Copying error.** Each gene of a child gets random noise with a standard deviation of 1% of its range, then is clipped to the range. So no lineage stays frozen.
 
@@ -116,9 +130,9 @@ Equal between the teams: every member brings the same brain, and a government's 
 
 | Limit | Value |
 |---|---|
-| Map | 50 × 50, 250 first creatures |
-| Longest map | 5,000 ticks; nations still able to reproduce then tie the map |
-| Team code time | 600 s per map on the referee's machine, for each team |
+| Map | the world sheet's (section 1): 50 × 50 to 100 × 100 |
+| Longest map | the sheet's clock, 3,000–8,000 ticks, not told; nations still able to reproduce then tie the map |
+| Team code time | 600 s per 2,500 cells per map (2,400 s on 100 × 100) on the referee's machine, for each team |
 | A creature's brain | genes + private memory ≤ 16 KB (pickled), at most 1,024 genes |
 | A government's brain | its memory + the law in force ≤ 16 MB (pickled), = 1,000 creature brains |
 
@@ -132,12 +146,12 @@ Equal between the teams: every member brings the same brain, and a government's 
 
 The reproduction rule is new in rules 2.3, and match 3 was replayed under it. Matches 1 and 2 were scored under 2.2, when a nation survived while at least one member was alive; their results stand.
 
-**Versions.** Every match is played, and replays, under its own rules version (in its record): matches 1–2 under 2.2, 3–4 under 2.3, and from match 5 under 3.0. Training and `check` use the current rules; `train --rules 2.3` plays an older version.
+**Versions.** Every match is played, and replays, under its own rules version (in its record): matches 1–2 under 2.2, 3–4 under 2.3, 5–6 under 3.0, and from match 7 under 4.0. Before 4.0 every map had the same world (50 × 50, 250 creatures, regrowth 1, 5,000 ticks). Training and `check` use the current rules; `train --rules 3.0` plays an older version.
 
 ## 8. Seeds
 
-- Training seeds are below 1,000,000. A training map draws its hardship (any one in the library) from its own seed.
-- Match *N*, map *i* (1–21) uses seed 1,000,000 + 1,000·*N* + *i*. The seed sets the land, the first creatures, the dice and the details of the hardship (when, where, how fast); the House chooses which hardship.
+- Training seeds are below 1,000,000. A training map draws its world sheet from the same ranges as a match map, and its hardship (any one in the library) from its own seed. `python -m evosoc world <seed>` shows a seed's sheet and land.
+- Match *N*, map *i* (1–21) uses seed 1,000,000 + 1,000·*N* + *i*. The seed sets the world sheet, the land, the first creatures, the dice and the details of the hardship (when, where, how fast); the House chooses which hardship.
 - **Same maps, separate worlds.** Each nation plays its own copy of each map: the same land, first creatures, hardship and dice seeds. The nations never meet.
 - Same seed, same contestant: the same result, move for move.
 
@@ -149,7 +163,7 @@ The reproduction rule is new in rules 2.3, and match 3 was replayed under it. Ma
 
 ## 10. Fair play
 
-The referee runs `python -m evosoc check <id>` (declaration, domain, determinism) and reads the code (true to its team's domain, no shared state). A contestant that breaks a domain rule, a practical limit or determinism during a match forfeits it; if both do, the match is a draw.
+The referee runs `python -m evosoc check <id>` (declaration, domain, determinism) and reads the code (true to its team's domain, no shared state). A contestant that breaks a domain rule, a practical limit or determinism, or whose code crashes, during a match forfeits it; if both do, the match is a draw.
 
 **Blindness (honour rule).** A team's run reads only its own team's code and tickets plus the public results, never the other team's code.
 

@@ -11,7 +11,7 @@
     python -m evosoc protest <team> --after <N> "<text>"
                                                  file a protest after match N (the loser)
     python -m evosoc hardships                   the House's library of hardships
-    python -m evosoc world <seed>                show a map and its hardship
+    python -m evosoc world <seed> [--rules 3.0]  show a map: its world sheet, hardship and land
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from pathlib import Path
 from . import referee
 from .referee import FIRST_MATCH_SEED
 from .hardships import LIBRARY
-from .world import SIZE, make_world
+from .world import make_world
 
 
 def seed_range(text: str) -> list[int]:
@@ -67,6 +67,7 @@ def main(argv=None) -> int:
     sub.add_parser("hardships")
     w = sub.add_parser("world")
     w.add_argument("seed", type=int)
+    w.add_argument("--rules", default=referee.RULES)
     args = p.parse_args(argv)
 
     if args.cmd == "contestants":
@@ -102,10 +103,12 @@ def main(argv=None) -> int:
         for name, cls in sorted(LIBRARY.items()):
             print(f"{name:16} {cls.story}")
     elif args.cmd == "world":
-        world = make_world(args.seed)
+        world = make_world(args.seed, rules=args.rules)
+        n = world.size
+        print(f"rules {args.rules}, world sheet:", json.dumps(world.sheet.public()))
         print("hardship (training draw):", world.hardship.public())
-        for y in range(SIZE):
-            print("".join(" .:*#"[int(world.capacity[y * SIZE + x])] for x in range(SIZE)))
+        for y in range(n):
+            print("".join(" .:*#"[int(world.capacity[y * n + x])] for x in range(n)))
     return 0
 
 

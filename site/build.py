@@ -20,7 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from evosoc.world import SIZE, make_world  # noqa: E402
+from evosoc.world import make_world  # noqa: E402
 
 # The show moves on (a team turn or a match day) every morning at this time; the site counts
 # down to it and shows "on air now" until the next change lands on main.
@@ -364,20 +364,72 @@ def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, 
     )
 
 
+SHADES = {1: "#4a3d16", 2: "#7d651c", 3: "#b8911f", 4: "#ffd23f"}   # sugar capacity 1-4
+
+
 def preview_map(seed: int = PREVIEW_SEED) -> str:
     """The sugar landscape of a training map as a small SVG: yellow is sugar."""
     world = make_world(seed)
-    shades = {1: "#4a3d16", 2: "#7d651c", 3: "#b8911f", 4: "#ffd23f"}
+    n = world.size
     rects = []
     for i, level in enumerate(world.capacity):
         if level:
-            rects.append(f'<rect x="{i % SIZE}" y="{i // SIZE}" width="1" height="1" '
-                         f'fill="{shades[int(level)]}"/>')
+            rects.append(f'<rect x="{i % n}" y="{i // n}" width="1" height="1" '
+                         f'fill="{SHADES[int(level)]}"/>')
     dots = "".join(f'<circle cx="{b.x + .5}" cy="{b.y + .5}" r=".38" fill="#f4efe6"/>'
                    for b in world.creatures)
-    return (f'<svg class="map" viewBox="0 0 {SIZE} {SIZE}" role="img" '
+    return (f'<svg class="map" viewBox="0 0 {n} {n}" role="img" '
             f'aria-label="A sugar map: bright yellow cells hold the most sugar">'
-            f'<rect width="{SIZE}" height="{SIZE}" fill="#0b0a12"/>{"".join(rects)}{dots}</svg>')
+            f'<rect width="{n}" height="{n}" fill="#0b0a12"/>{"".join(rects)}{dots}</svg>')
+
+
+def land(world, x0: int, y0: int) -> str:
+    """A world's land (and its first creatures) drawn at one unit per cell from (x0, y0):
+    one stroked path per sugar level, a line along each run of a row, so that even a
+    100 x 100 map stays small."""
+    n = world.size
+    out = [f'<rect x="{x0}" y="{y0}" width="{n}" height="{n}" fill="#0b0a12"/>']
+    for level, color in SHADES.items():
+        runs = []
+        for y in range(n):
+            x = 0
+            while x < n:
+                if world.capacity[y * n + x] == level:
+                    start = x
+                    while x < n and world.capacity[y * n + x] == level:
+                        x += 1
+                    runs.append(f"M{x0 + start} {y0 + y}.5h{x - start}")
+                else:
+                    x += 1
+        out.append(f'<path stroke="{color}" d="{"".join(runs)}"/>')
+    dots = "".join(f"M{x0 + b.x}.2 {y0 + b.y}.5h.6" for b in world.creatures)
+    out.append(f'<path stroke="#f4efe6" stroke-width=".6" d="{dots}"/>')
+    return "".join(out)
+
+
+WORLDS_SEEDS = (99, 24, 66)   # training maps of 63 x 63, 80 x 80 and 100 x 100 (rules 4.0)
+
+
+def worlds_diagram() -> str:
+    """Before and after "no two worlds alike", drawn to scale: until match 6 every map was the
+    same 50 x 50 world; from match 7 each draws its own, here three real training maps."""
+    classic = make_world(PREVIEW_SEED, rules="3.0")
+    worlds = [make_world(seed) for seed in WORLDS_SEEDS]
+    base = 118                     # the maps stand on one line, to show their true sizes
+    parts = ['<text x="0" y="10">Until match 6</text>', land(classic, 0, base - classic.size),
+             '<text class="small" x="0" y="128">50 × 50</text>',
+             '<text class="small" x="0" y="138">250 creatures</text>',
+             '<text x="66" y="10">From match 7: each map its own world</text>']
+    x = 66
+    for w in worlds:
+        parts.append(land(w, x, base - w.size))
+        parts.append(f'<text class="small" x="{x}" y="128">{w.size} × {w.size}</text>')
+        parts.append(f'<text class="small" x="{x}" y="138">{len(w.creatures):,} creatures</text>')
+        x += w.size + 6
+    sizes = ", ".join(f"{w.size} by {w.size} with {len(w.creatures):,} creatures" for w in worlds)
+    return (f'<svg class="worlds" viewBox="0 0 {x - 6} 140" role="img" aria-label="Until match 6 every '
+            f'map was the same 50 by 50 world with 250 creatures. From match 7 every map draws its own '
+            f'world, drawn here to scale: {sizes}.">{"".join(parts)}</svg>')
 
 
 def meet_the_teams() -> str:
@@ -415,12 +467,13 @@ def load_replays(data: Path) -> dict[int, dict]:
 
 
 def premiere() -> str:
+    world = make_world(PREVIEW_SEED)
     return (
         '<p class="kicker">Coming up: Season 1</p>'
         '<h2 class="headline">This is the world</h2>'
         f'{preview_map()}'
-        "<p>Fifty by fifty fields of sugar. The bright ones are the richest. "
-        "Two hundred and fifty creatures wake up on it, hungry. Then the world starts to end, "
+        f"<p>{world.size} by {world.size} fields of sugar. The bright ones are the richest. "
+        f"{len(world.creatures):,} creatures wake up on it, hungry. Then the world starts to end, "
         "and nobody is told how.</p>"
         "<p>Both teams are in the garage building their first nation.</p>"
     )
@@ -520,7 +573,7 @@ def notice_card(n: dict) -> str:
     paras = "".join(f"<p>{bold(esc(t))}</p>" for t in n.get("text", []))
     items = "".join(f"<li>{bold(esc(t))}</li>" for t in n.get("rules", []))
     after = "".join(f"<p>{bold(esc(t))}</p>" for t in n.get("after", []))
-    visual = place_diagram() if n.get("visual") == "place" else ""
+    visual = {"place": place_diagram, "worlds": worlds_diagram}.get(n.get("visual"), str)()
     link = (f'<p class="details-link"><a href="{esc(n["link"])}">{esc(n.get("link_text", "The rules"))} →</a></p>'
             if n.get("link") else "")
     kicker = f'<p class="team">{esc(n["kicker"])}</p>' if n.get("kicker") else ""
@@ -788,15 +841,20 @@ def match_log(matches: list[dict]) -> str:
         parts.append(table(["", ""], facts, "facts"))
         summ = m.get("summary") or {}
         rows = []
+        sheets = any((r or {}).get("world") for r in summ.get("a") or [])   # rules 4.0: public afterwards
         for i, x in enumerate(m.get("maps", []), 1):
             sa, sb = (summ.get(s)[i - 1] if len(summ.get(s) or []) >= i else {} for s in "ab")
-            rows.append([i, x["seed"], x["a"], x["b"]]
+            w = sa.get("world") or {}
+            rows.append([i, x["seed"]]
+                        + ([f'{w["size"]}×{w["size"]}, {w["creatures"]:,} creatures, {w["mountains"]} mountains, '
+                            f'regrowth ×{w["regrowth"]:g}, clock {w["cap"]:,}' if w else "–"] if sheets else [])
+                        + [x["a"], x["b"]]
                         + ([sa.get("lasted", "–"), sb.get("lasted", "–")] if cut else [])
                         + [(x["winner"] or "tie").upper(),
                          sa.get("peak_population", "–"), sb.get("peak_population", "–"),
                          sa.get("mean_lifespan", "–"), sb.get("mean_lifespan", "–"),
                          sa.get("starved_share", "–"), sb.get("starved_share", "–")])
-        parts.append(table(["map", "seed", "ticks A", "ticks B"]
+        parts.append(table(["map", "seed"] + (["world"] if sheets else []) + ["ticks A", "ticks B"]
                            + (["last death A", "last death B"] if cut else [])
                            + ["won", "peak A", "peak B", "life A", "life B", "starved A", "starved B"], rows))
         if cut:

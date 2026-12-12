@@ -13,6 +13,7 @@ import importlib
 import json
 import re
 import sys
+import traceback
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
 from datetime import datetime, timezone
@@ -20,7 +21,7 @@ from pathlib import Path
 
 from . import api
 from .engine import RULES, ComputeLimit, DomainError, run
-from .world import make_world
+from .world import make_world, no_two_alike
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -94,10 +95,14 @@ def _one(job):
     rules = rest[0] if rest else RULES
     _, _, cls = load(cid)
     try:
-        r = run(make_world(seed, hardship), cls, cid, frames_every=frames_every, rules=rules)
+        r = run(make_world(seed, hardship, rules), cls, cid, frames_every=frames_every, rules=rules)
         return {"ok": True, **asdict(r)}
     except (DomainError, ComputeLimit) as e:
         return {"ok": False, "seed": seed, "contestant": cid, "error": f"{type(e).__name__}: {e}"}
+    except Exception as e:  # noqa: BLE001 - a contestant whose code crashes breaks a rule
+        where = traceback.extract_tb(e.__traceback__)[-1]
+        return {"ok": False, "seed": seed, "contestant": cid,
+                "error": f"Crash: {type(e).__name__}: {e} ({Path(where.filename).name}:{where.lineno})"}
 
 
 def run_many(jobs, workers: int | None = None) -> list[dict]:
@@ -206,6 +211,10 @@ def replay(record: dict, workers=None) -> dict | None:
     for side, r in zip(("a", "b"), run_many(jobs, workers)):
         if not r["ok"]:
             return None
+        out["size"] = r["world"]["size"]   # the map's side length, for drawing it
+        if no_two_alike(rules):   # rules 4.0: maps up to 100 x 100, so the sugar is packed
+            for f in r["frames"]:
+                f["sugar"] = pack_sugar(f["sugar"])
         keep = ("population", "hungry", "starved", "births", "treasury", "piles")
         out[side] = {"survived": r["survived"], "lasted": r["summary"]["lasted"],
                      "frames": r["frames"],
@@ -213,6 +222,16 @@ def replay(record: dict, workers=None) -> dict | None:
                                 if k in r["series"]}}
     out["rules"] = rules
     return out
+
+
+def pack_sugar(cells: str) -> str:
+    """A replay frame's sugar digits (one per cell, row by row), with every run of five or more
+    equal digits written as "<digit>*<length>," (e.g. "0*120,"). site/replay.js unpacks it."""
+    return re.sub(r"(\d)\1{4,}", lambda m: f"{m.group(1)}*{len(m.group(0))},", cells)
+
+
+def unpack_sugar(packed: str) -> str:
+    return re.sub(r"(\d)\*(\d+),", lambda m: m.group(1) * int(m.group(2)), packed)
 
 
 def _lasted(record: dict, seed: int) -> list[int]:
@@ -232,7 +251,8 @@ def save(record: dict, data: Path = Path("data")) -> Path:
     full.write_text(json.dumps(record, separators=(",", ":")))
     compact = {k: v for k, v in record.items() if k != "results"}
     compact["summary"] = {side: [{"seed": r["seed"], "survived": r.get("survived"),
-                                  **r.get("summary", {})} for r in rs]
+                                  **r.get("summary", {}),
+                                  **({"world": r["world"]} if r.get("world") else {})} for r in rs]
                           for side, rs in record["results"].items()}
     path = data / "matches" / f"{n}.json"
     path.write_text(json.dumps(compact, indent=1, ensure_ascii=False) + "\n")

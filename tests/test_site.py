@@ -268,3 +268,22 @@ def test_cost_panel_shows_piles_under_rules_3(tmp_path):
     page = (tmp_path / "out" / "index.html").read_text()
     assert "Most sugar lying in piles" in page and "Biggest treasury" not in page
     assert "120" in (tmp_path / "out" / "free-agents.html").read_text()
+
+
+def test_no_two_worlds_alike_on_the_site(tmp_path):
+    # the notice draws real 4.0 worlds to scale next to the classic one
+    svg = site_build.worlds_diagram()
+    assert svg.startswith('<svg class="worlds"') and "50 × 50" in svg and "100 × 100" in svg
+    assert len(svg) < 100_000
+    notice = json.loads((ROOT / "data" / "notices" / "2026-12-12-no-two-worlds-alike.json").read_text())
+    assert notice["rules_version"] == "4.0" and notice["visual"] == "worlds"
+    # after the match every map's world sheet is public, in the match log
+    data = _match_data(tmp_path)
+    m = json.loads((data / "matches" / "001.json").read_text())
+    for rs in m["summary"].values():
+        for r in rs:
+            r["world"] = {"size": 80, "creatures": 611, "mountains": 9, "regrowth": 0.83, "cap": 6273}
+    (data / "matches" / "001.json").write_text(json.dumps(m))
+    site_build.build(data, tmp_path / "out")
+    ml = (tmp_path / "out" / "matches.html").read_text()
+    assert "<th>world</th>" in ml and "80×80, 611 creatures, 9 mountains, regrowth ×0.83, clock 6,273" in ml

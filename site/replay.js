@@ -1,7 +1,7 @@
 // Side-by-side replays of a match's photo-finish map. Loaded on demand.
 (function () {
   "use strict";
-  var SIZE = 50, SCALE = 6, FPS = 12;
+  var PIXELS = 300, FPS = 12;  // every map is drawn about 300 pixels wide, whatever its size
   var COLORS = { centralizers: "#ff6b2c", decentralizers: "#1fd1b9" };
   var BG = [11, 10, 18], GOLD = [255, 210, 63], GREY = "#a59fb8", PILE = "#fff3c4";
 
@@ -18,8 +18,14 @@
     return e;
   }
 
-  function draw(ctx, frame, color, gone) {
-    var s = frame.sugar;
+  // rules 4.0: every map has its own side length (`size` in the replay; 50 before)
+  function grid(rep) {
+    var size = rep.size || 50;
+    return { size: size, scale: Math.max(2, Math.round(PIXELS / size)) };
+  }
+
+  function draw(ctx, g, frame, color, gone) {
+    var s = frame.sugar, SIZE = g.size, SCALE = g.scale, pad = SCALE >= 5 ? 1 : .5;
     for (var i = 0; i < SIZE * SIZE; i++) {
       ctx.fillStyle = SHADES[+s[i]];
       ctx.fillRect((i % SIZE) * SCALE, Math.floor(i / SIZE) * SCALE, SCALE, SCALE);
@@ -32,7 +38,7 @@
     });
     ctx.fillStyle = color;
     frame.creatures.forEach(function (c) {
-      ctx.fillRect(c[0] * SCALE + 1, c[1] * SCALE + 1, SCALE - 2, SCALE - 2);
+      ctx.fillRect(c[0] * SCALE + pad, c[1] * SCALE + pad, SCALE - 2 * pad, SCALE - 2 * pad);
     });
     if (gone) { ctx.fillStyle = "rgba(11,10,18,.65)"; ctx.fillRect(0, 0, SIZE * SCALE, SIZE * SCALE); }
   }
@@ -81,13 +87,20 @@
     var names = { a: box.dataset.na, b: box.dataset.nb };
     var every = rep.every;
     var total = Math.max(rep.a.frames.length, rep.b.frames.length);
+    var g = grid(rep);
+    // rules 4.0 replays pack runs of equal sugar digits as digit*length,
+    ["a", "b"].forEach(function (s) {
+      rep[s].frames.forEach(function (f) {
+        f.sugar = f.sugar.replace(/(\d)\*(\d+),/g, function (m, d, n) { return d.repeat(+n); });
+      });
+    });
     box.innerHTML = "";
     var screens = el("div", "screens"), panes = {};
     ["a", "b"].forEach(function (s) {
       var pane = el("figure", "screen " + teams[s]);
       var canvas = el("canvas");
-      canvas.width = canvas.height = SIZE * SCALE;
-      canvas.setAttribute("aria-label", names[s] + ", map " + rep.map);
+      canvas.width = canvas.height = g.size * g.scale;
+      canvas.setAttribute("aria-label", names[s] + ", map " + rep.map + " (" + g.size + " × " + g.size + ")");
       var cap = el("figcaption");
       var label = el("span", "who", names[s]), count = el("span", "count");
       cap.appendChild(label); cap.appendChild(count);
@@ -116,7 +129,7 @@
         var frames = rep[s].frames, gone = i >= frames.length;
         var f = frames[Math.min(i, frames.length - 1)];
         var over = rep[s].lasted != null && tick > cutoff(rep[s]);
-        draw(panes[s].ctx, f, over ? GREY : COLORS[teams[s]] || "#f4efe6", gone);
+        draw(panes[s].ctx, g, f, over ? GREY : COLORS[teams[s]] || "#f4efe6", gone);
         var last = rep[s].lasted != null ? rep[s].lasted : rep[s].survived;
         panes[s].count.textContent = gone ? "gone at tick " + last.toLocaleString()
           : f.creatures.length.toLocaleString() + " alive" + (over ? ", can't have kids: not scored" : "")
