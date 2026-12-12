@@ -75,7 +75,18 @@ def test_match_and_record(entrants, tmp_path):
     compact = json.loads(path.read_text())
     assert compact["hardship"]["name"] == "rising_hunger"
     assert "results" not in compact and len(compact["summary"]["a"]) == 3
+    # rules 4.0: after the match every map's world sheet is public
+    world = compact["summary"]["a"][0]["world"]
+    assert set(world) == {"size", "creatures", "mountains", "regrowth", "cap"}
+    assert world == compact["summary"]["b"][0]["world"]   # both nations get the same world
     assert (tmp_path / "runs" / "001.json").exists()
+
+
+def test_replay_sugar_is_packed():
+    cells = "0" * 120 + "8888" + "12" + "9" * 5
+    assert referee.pack_sugar(cells) == "0*120,888812" + "9*5,"
+    assert referee.unpack_sugar(referee.pack_sugar(cells)) == cells
+    assert referee.unpack_sugar("0123") == "0123"   # replays before rules 4.0 are not packed
 
 
 def test_score_maps():
@@ -97,7 +108,8 @@ def test_replay_matches_the_match(entrants, tmp_path):
     rep = referee.replay(rec, workers=1)
     pf = rec["photo_finish"]
     assert rep["map"] == pf["map"] and rep["a"]["survived"] == pf["a"] and rep["b"]["survived"] == pf["b"]
-    assert rep["a"]["frames"] and len(rep["a"]["frames"][0]["sugar"]) == 2500
+    assert rep["a"]["frames"] and len(referee.unpack_sugar(rep["a"]["frames"][0]["sugar"])) == rep["size"] ** 2
+    assert rec["results"]["a"][pf["map"] - 1]["world"]["size"] == rep["size"]
     assert rec["rules"] == referee.RULES and all(rep[s]["lasted"] >= rep[s]["survived"] for s in "ab")
     assert all("lasted" in r["summary"] for rs in rec["results"].values() for r in rs)
     assert referee.save_replay(rep, tmp_path).exists()

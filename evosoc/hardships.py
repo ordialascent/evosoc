@@ -6,9 +6,12 @@ so no team can know it in advance. Once played, it is public and teams can
 train on it. The map's hardship seed only fills in the details (when, where,
 how fast).
 
-A hardship must end every world: by MAX_TICKS no nation can survive it,
-not even on stored sugar (a hardship that stops new sugar must also wear the
-stores down).
+A hardship must end every world: before the shortest clock a world can have
+(world.MIN_TICKS, 3,000 ticks since rules 4.0; 5,000 before) no nation can
+survive it, not even on stored sugar (a hardship that stops new sugar must also
+wear the stores down). It must do so on every map the world sheet can draw,
+from 50 x 50 to 100 x 100 and with any regrowth: in practice, by tick 2,000 the
+land feeds nobody, and the stores have the remaining 1,000 ticks to run out.
 To add one, subclass Hardship, set `name` and `story`, draw its details in
 setup(), override what it changes, and decorate it with @register.
 """

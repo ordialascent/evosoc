@@ -14,14 +14,14 @@ The question behind it: when do concentrated decisions beat distributed ones, wh
 
 ## The world
 
-A Sugarscape (Epstein & Axtell, 1996): a 50 × 50 grid of sugar that grows back, 250 creatures with vision, metabolism and a lifespan. They move, gather, eat, have children and die when they starve or grow old.
+A Sugarscape (Epstein & Axtell, 1996): a grid of sugar that grows back, from 50 × 50 to 100 × 100 (every map draws its own world since rules 4.0), and creatures with vision, metabolism and a lifespan. They move, gather, eat, have children and die when they starve or grow old.
 
 ## Running it
 
 Python 3.10+, no other dependencies.
 
 ```
-python -m evosoc world 7                 # a training map and its hardship
+python -m evosoc world 7                 # a training map: its world sheet, hardship and land
 python -m evosoc contestants             # list contestants, write data/contestants/
 python -m evosoc check <id>              # automatic fair-play checks
 python -m evosoc train <id> --seeds 1-21 [--hardship drought]   # training (seeds < 1,000,000)

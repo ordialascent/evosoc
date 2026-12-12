@@ -46,14 +46,17 @@ class View:
     piles: (rules 3.0) the sugar lying in a pile on each cell of `cells`, in the same
         order (piles[0] is its own cell; 0.0 where there is none). Piles belong to nobody:
         any creature may pick up from the pile on its own cell.
+    size: the side length of this map (x and y run from 0 to size - 1 and wrap around).
+        Rules 4.0: every map draws its own world, from 50 x 50 to 100 x 100; the size is
+        all a team is told about it. Under older rules it is always 50.
     """
 
     __slots__ = ("tick", "x", "y", "sugar", "age", "vision", "metabolism", "hunger",
                  "max_age", "fertile", "signal", "cells", "neighbours", "dice",
-                 "id", "parents", "will", "piles")
+                 "id", "parents", "will", "piles", "size")
 
     def __init__(self, tick, x, y, sugar, age, vision, metabolism, hunger, max_age, fertile,
-                 signal, cells, neighbours, dice, id=0, parents=(), will=None, piles=None):
+                 signal, cells, neighbours, dice, id=0, parents=(), will=None, piles=None, size=50):
         self.tick = tick
         self.x = x
         self.y = y
@@ -72,6 +75,7 @@ class View:
         self.parents = parents
         self.will = will
         self.piles = piles if piles is not None else (0.0,) * len(cells)
+        self.size = size
 
     @property
     def pile(self) -> float:
@@ -151,17 +155,20 @@ class Census:
 
     piles: (rules 3.0) (x, y) -> sugar, for every pile its members can see this tick.
     treasury: rules 2.x, the treasury. Rules 3.0 has no treasury: this is the total of
-        `piles`, kept so that old governments still run."""
+        `piles`, kept so that old governments still run.
+    size: the side length of this map, as in every View (rules 4.0: 50 to 100; the rest of
+        the world sheet, such as how long the map can last, is not told)."""
 
-    __slots__ = ("tick", "treasury", "reports", "births", "deaths", "piles")
+    __slots__ = ("tick", "treasury", "reports", "births", "deaths", "piles", "size")
 
-    def __init__(self, tick, treasury, reports, births, deaths, piles=None):
+    def __init__(self, tick, treasury, reports, births, deaths, piles=None, size=50):
         self.tick = tick
         self.treasury = treasury
         self.reports = reports
         self.births = births
         self.deaths = deaths
         self.piles = piles if piles is not None else {}
+        self.size = size
 
 
 class Law:
