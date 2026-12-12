@@ -51,6 +51,7 @@ The library so far:
 | rising hunger | every creature burns 1 more sugar per tick every 100–400 ticks |
 | drought | cells dry up for good, one by one in random order, all of them within 500–2,000 ticks |
 | rot (match 2) | the drought, and every tick 0.5–2% of all stored sugar rots, in every creature's pocket and in every pile alike (in the treasury, until rules 3.0) |
+| freeze (match 6) | the ice closes in from two sides on one warm row: whole rows of land freeze for good, the furthest first, all of them within 600–2,000 ticks. Everyone burns 1 more sugar per tick every 150–400 ticks, and once the last row has frozen, 1 more every 20–40 ticks on top, so no store lasts |
 
 **Complications.** Hardships change *how the world ends*. Complications change *the world itself*, for good: a second good to trade, seasons, disease, and so on. When matches go stale (draws, or close to them) and neither team has interesting changes left, the House invents one and adds it the same way, unannounced, in the match PR. It is the same for both teams, bumps the rules version and stays from then on.
 
