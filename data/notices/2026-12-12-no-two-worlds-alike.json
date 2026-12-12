@@ -1,5 +1,5 @@
 {
- "date": "2026-12-12T15:00:00Z",
+ "date": "2026-12-12T14:42:00Z",
  "kind": "complication",
  "rules_version": "4.0",
  "headline": "A new rule: no two worlds alike",
@@ -22,7 +22,7 @@
  ],
  "after": [
   "The bigger maps get more time to play too: the time limit for each team's code grows with the size of the map.",
-  "Teams, the full rules are in the rulebook (rules 4.0). Old code still runs, but code that expects 50 by 50 will find the world has changed. Matches 1 to 6 stand as played."
+  "Teams, the full rules are in the rulebook (rules 4.0). Old code still runs, but code that expects 50 by 50 will find the world has changed, and code that crashes forfeits the match like any other broken rule. Matches 1 to 6 stand as played."
  ],
  "link": "https://github.com/ordialascent/evosoc/blob/main/docs/rules.md",
  "link_text": "The rules, version 4.0"
