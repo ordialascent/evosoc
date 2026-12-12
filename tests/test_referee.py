@@ -24,6 +24,7 @@ def entrants(monkeypatch, tmp_path):
         ("decentralizers", "mind_v1"): ("Mind", "PlainMind"),
         ("decentralizers", "sub/cheat_v1"): ("Mind", "PlainGovernment"),
         ("centralizers", "taxer_v2"): ("Government", "TaxingGovernment"),
+        ("decentralizers", "crash_v1"): ("Mind", "CrashingMind"),
     }
     pkg = f"teamroot_{tmp_path.name}"
     _forget_teams()
@@ -63,6 +64,12 @@ def test_declaration_and_team_domain(entrants):
 def test_check_passes_fair_contestants(entrants):
     assert referee.check("gov_v1") == []
     assert referee.check("cheat_v1") != []
+
+
+def test_a_crash_is_a_foul_not_a_halt(entrants):
+    assert any(p.startswith("Crash: KeyError") for p in referee.check("crash_v1"))
+    record = referee.match(1, "gov_v1", "crash_v1", "rot", workers=1)
+    assert record["decided_by"] == "forfeit" and record["winner"] == "a"
 
 
 def test_match_and_record(entrants, tmp_path):

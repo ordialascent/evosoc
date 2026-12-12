@@ -13,6 +13,7 @@ import importlib
 import json
 import re
 import sys
+import traceback
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
 from datetime import datetime, timezone
@@ -98,6 +99,10 @@ def _one(job):
         return {"ok": True, **asdict(r)}
     except (DomainError, ComputeLimit) as e:
         return {"ok": False, "seed": seed, "contestant": cid, "error": f"{type(e).__name__}: {e}"}
+    except Exception as e:  # noqa: BLE001 - a contestant whose code crashes breaks a rule
+        where = traceback.extract_tb(e.__traceback__)[-1]
+        return {"ok": False, "seed": seed, "contestant": cid,
+                "error": f"Crash: {type(e).__name__}: {e} ({Path(where.filename).name}:{where.lineno})"}
 
 
 def run_many(jobs, workers: int | None = None) -> list[dict]:

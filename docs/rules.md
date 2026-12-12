@@ -163,7 +163,7 @@ The reproduction rule is new in rules 2.3, and match 3 was replayed under it. Ma
 
 ## 10. Fair play
 
-The referee runs `python -m evosoc check <id>` (declaration, domain, determinism) and reads the code (true to its team's domain, no shared state). A contestant that breaks a domain rule, a practical limit or determinism during a match forfeits it; if both do, the match is a draw.
+The referee runs `python -m evosoc check <id>` (declaration, domain, determinism) and reads the code (true to its team's domain, no shared state). A contestant that breaks a domain rule, a practical limit or determinism, or whose code crashes, during a match forfeits it; if both do, the match is a draw.
 
 **Blindness (honour rule).** A team's run reads only its own team's code and tickets plus the public results, never the other team's code.
 

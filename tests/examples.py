@@ -83,3 +83,11 @@ class Heirs(PlainGovernment):
 
     def legislate(self, census):
         return self.Rule() if census.tick == 0 else None
+
+
+class CrashingMind(PlainMind):
+    """Raises on its first move: code that crashes breaks a rule."""
+
+    @staticmethod
+    def move(me, view):
+        raise KeyError((view.x, view.y))
