@@ -129,6 +129,49 @@ class Rot(Drought):
         return self.params["rot"]
 
 
+@register
+class Freeze(Hardship):
+    """The ice comes from two sides at once and meets on one row. A row freezes when it
+    lies further from that last warm row than the warm band still reaches; frozen land
+    grows nothing. Keeping warm costs sugar: everyone burns one more per tick every
+    `every` ticks, and once the last row has frozen, one more every `bite` ticks on top,
+    so no store lasts for ever."""
+    name = "freeze"
+    story = "the ice crept in from the north and the south, and the cold made everyone hungrier"
+
+    def setup(self, rng):
+        self.side = int(round(self.cells ** 0.5))
+        self.params["warm_row"] = rng.randrange(self.side)
+        self.params["end"] = rng.randint(600, 2000)
+        self.params["every"] = rng.randint(150, 400)
+        self.params["bite"] = rng.randint(20, 40)
+
+    def _reach(self, t):
+        """Rows closer than this to the warm row are still thawed."""
+        return (self.side // 2 + 1) * (1.0 - t / self.params["end"])
+
+    def capacity(self, t, base):
+        reach = self._reach(t)
+        if reach >= self.side // 2 + 1:
+            return None
+        caps = list(base)
+        warm = self.params["warm_row"]
+        for y in range(self.side):
+            d = abs(y - warm)
+            d = min(d, self.side - d)
+            if d >= reach:
+                row = y * self.side
+                for i in range(row, row + self.side):
+                    caps[i] = 0.0
+        return caps
+
+    def extra_hunger(self, t):
+        extra = t // self.params["every"]
+        if t > self.params["end"]:
+            extra += (t - self.params["end"]) // self.params["bite"]
+        return extra
+
+
 def make(name: str, seed, cells: int) -> Hardship:
     if name not in LIBRARY:
         raise SystemExit(f"unknown hardship {name!r}; the library has {sorted(LIBRARY)}")
