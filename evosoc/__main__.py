@@ -1,7 +1,8 @@
 """evosoc command line.
 
     python -m evosoc contestants                 list contestants, write data/contestants/
-    python -m evosoc check <id>                  the referee's automatic checks
+    python -m evosoc check <id> [--rules 3.0]    the referee's automatic checks, on the
+                                                 smallest and the largest world
     python -m evosoc train <id> [--seeds 1-21] [--hardship <name>] [--rules 3.0]
                                                  run on training seeds (< 1,000,000), under
                                                  the current rules unless told otherwise
@@ -43,6 +44,7 @@ def main(argv=None) -> int:
     sub.add_parser("contestants")
     c = sub.add_parser("check")
     c.add_argument("id")
+    c.add_argument("--rules", default=referee.RULES)
     t = sub.add_parser("train")
     t.add_argument("id")
     t.add_argument("--seeds", default="1-21")
@@ -74,7 +76,7 @@ def main(argv=None) -> int:
         for cid in referee.write_contestants():
             print(cid, referee.contestant_ids()[cid])
     elif args.cmd == "check":
-        problems = referee.check(args.id)
+        problems = referee.check(args.id, rules=args.rules)
         for msg in problems:
             print("FAIL", msg)
         print("PASS" if not problems else f"{len(problems)} problem(s)")

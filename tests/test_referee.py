@@ -25,6 +25,7 @@ def entrants(monkeypatch, tmp_path):
         ("decentralizers", "sub/cheat_v1"): ("Mind", "PlainGovernment"),
         ("centralizers", "taxer_v2"): ("Government", "TaxingGovernment"),
         ("decentralizers", "crash_v1"): ("Mind", "CrashingMind"),
+        ("decentralizers", "fifty_v1"): ("Mind", "FiftyMind"),
     }
     pkg = f"teamroot_{tmp_path.name}"
     _forget_teams()
@@ -64,6 +65,13 @@ def test_declaration_and_team_domain(entrants):
 def test_check_passes_fair_contestants(entrants):
     assert referee.check("gov_v1") == []
     assert referee.check("cheat_v1") != []
+
+
+def test_check_spans_every_world_size(entrants):
+    from evosoc.world import SHEET_SIZE, draw_sheet
+    assert sorted(draw_sheet(s).size for s in referee.CHECK_SEEDS) == list(SHEET_SIZE)
+    assert any("IndexError: 100" in p for p in referee.check("fifty_v1"))
+    assert referee.check("fifty_v1", rules="3.0") == []    # runnable under its own rules
 
 
 def test_a_crash_is_a_foul_not_a_halt(entrants):
