@@ -31,6 +31,7 @@ CLASS_NAME = {"centralizers": "Government", "decentralizers": "Mind"}
 MAPS = 21                 # odd, so maps can't split evenly unless some tie
 FIRST_MATCH_SEED = 1_000_000
 REPLAY_FRAMES = 200       # about this many frames in a replay
+CHECK_SEEDS = (65, 66)    # under 4.0 the smallest and the largest world (sides 50 and 100)
 
 
 def contestant_files() -> dict[str, tuple[str, Path]]:
@@ -112,18 +113,21 @@ def run_many(jobs, workers: int | None = None) -> list[dict]:
         return list(pool.map(_one, jobs))
 
 
-def check(cid: str, seeds=(11, 12)) -> list[str]:
+def check(cid: str, seeds=CHECK_SEEDS, rules: str = RULES) -> list[str]:
     """Referee's automatic checks. Returns a list of problems (empty = pass).
 
     Declaration and domain are checked by load() and by the engine during the
-    runs; determinism by running every map twice.
+    runs; determinism by running every map twice. Under the current rules the
+    maps span the whole range of world sizes, so code that assumes one size
+    fails here rather than in a match. An older version is checked under the
+    rules it was built for with `rules`.
     """
     problems = []
     try:
         declaration(cid)
     except DomainError as e:
         return [str(e)]
-    first = run_many([(cid, s, None, 0, RULES) for s in seeds] * 2, workers=1)
+    first = run_many([(cid, s, None, 0, rules) for s in seeds] * 2, workers=1)
     n = len(seeds)
     for a, b in zip(first[:n], first[n:]):
         if not a["ok"]:

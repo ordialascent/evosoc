@@ -85,6 +85,16 @@ class Heirs(PlainGovernment):
         return self.Rule() if census.tick == 0 else None
 
 
+class FiftyMind(PlainMind):
+    """Assumes the world is 50 x 50: crashes on the first bigger map."""
+
+    @staticmethod
+    def move(me, view):
+        if view.size != 50:
+            raise IndexError(view.size)
+        return PlainMind.move(me, view)
+
+
 class CrashingMind(PlainMind):
     """Raises on its first move: code that crashes breaks a rule."""
 
