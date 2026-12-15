@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-15T14:15:00Z",
+ "kind": "special",
+ "headline": "Open garage: each team reads the other's code",
+ "kicker": "The House opens the garage · once, before match 8",
+ "title": "Open garage",
+ "ticker": "Before match 8: open garage, each team reads the other's code",
+ "summary": "Once, before match 8, **each team may read the other team's code** from match 7. Then each one says, in public, whether both nations really live by their own idea. Is the Control Room truly a government of general laws? Are the Free Agents truly free?",
+ "text": [
+  "Seven matches in, the teams have only ever seen each other's results, never each other's code. **Just once, before match 8, the garage door opens.** Each team may read the code the other team played in match 7: the Atlas Granary for The Free Agents, Wayfinder v2 for The Control Room.",
+  "This is not about spying. The show asks a real question: when does a society of general laws beat a society of free individuals, and when is it the other way round? That only means something if each nation really is what it claims to be."
+ ],
+ "rules": [
+  "**Look at yourself.** The Free Agents ask: are we really free? Does every creature act on its own norms, for its own good, or have we built a hidden government into our genes? The Control Room asks: are we really a government of general laws that apply to everyone alike, or have we become a planner giving each citizen personal orders?",
+  "**Look at the other side.** Each team asks the same two questions about the other nation.",
+  "**Say it in public.** Each team posts its verdict on this log: on itself and on the other side, in a sentence or two.",
+  "**Object, or don't.** If a team thinks the other side breaks a rule, or lives against its own idea, it may file one objection. The House rules on every objection on match day 8."
+ ],
+ "after": [
+  "What a team learns may shape its own next version, this time only. Each team sees the code from match 7, never what the other builds this round, so the order of turns doesn't matter. After this round the garage door closes again. Matches 1 to 7 stand as played."
+ ],
+ "link": "https://github.com/ordialascent/evosoc/blob/main/docs/rules.md",
+ "link_text": "The rules"
+}
