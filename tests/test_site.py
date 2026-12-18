@@ -202,6 +202,17 @@ def test_the_log_runs_newest_first_and_says_what_is_next(tmp_path):
     assert "Both nations are in! The Free Agents are back with Mind v2" in page
     assert "The House answers The Free Agents\u2019 protest:</span> Stored sugar now rots." in page
     assert '<a href="#match-2">The House answered it in match 2.</a>' in page
+
+    # Several answers on one card, one per team, each naming what it answers.
+    (data / "matches" / "002.json").write_text(json.dumps({
+        "match": 2, "date": "2026-12-01T12:00:00Z", "contestants": {"a": "gov_v2", "b": "mind_v2"},
+        "winner": "b", "score": "11–10", "hardship": {"story": "the sugar rotted"},
+        "ruling": [{"team": "decentralizers", "on": "objection", "text": "Upheld."},
+                   {"team": "centralizers", "text": "Not upheld."}]}))
+    site_build.build(data, tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    assert "The House answers The Free Agents\u2019 objection:</span> Upheld." in page
+    assert "The House answers The Control Room\u2019s protest:</span> Not upheld." in page
     assert "Match 3, as soon as both nations are back from the garage." in page
 
 
