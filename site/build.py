@@ -347,10 +347,10 @@ def match_card(m: dict, display: dict[str, str] | None = None, teams: dict[str, 
     story = how.get("story") or how.get("name")
     ending = (f'<p class="ending"><span class="label">How the world ends:</span> '
               f'{esc(story[:1].upper() + story[1:])}.</p>' if story else "")
-    ruling = m.get("ruling") or {}
-    if ruling.get("text"):
+    for ruling in rulings(m):
         ending += (f'<p class="ending ruling"><span class="label">The House answers '
-                   f'{esc(TEAMS.get(ruling.get("team"), "a"))}\u2019 protest:</span> {bold(esc(ruling["text"]))}</p>')
+                   f'{esc(owner(TEAMS.get(ruling.get("team"), "a")))} {esc(ruling.get("on", "protest"))}:</span> '
+                   f'{bold(esc(ruling["text"]))}</p>')
     teaser = f'<p class="teaser">{esc(m["teaser"])}</p>' if m.get("teaser") else ""
     if m.get("note"):  # the House's short notice on a card, e.g. a match replayed under new rules
         teaser = f'<p class="cardnote">{esc(m["note"])}</p>' + teaser
@@ -530,9 +530,20 @@ def entry_title(e: dict, round_teams: set[str]) -> str:
     return f"First challenger: {act}" if c["version"] == 1 else act
 
 
+def owner(name: str) -> str:
+    """The possessive: The Free Agents\u2019, The Control Room\u2019s."""
+    return name + ("\u2019" if name.endswith("s") else "\u2019s")
+
+
+def rulings(m: dict) -> list[dict]:
+    """The House's answers on a match card: one ruling, or a list of them (one per team)."""
+    r = m.get("ruling") or []
+    return [x for x in (r if isinstance(r, list) else [r]) if x.get("text")]
+
+
 def protest_card(p: dict, matches: list[dict]) -> str:
     t, n = p["team"], p.get("after_match", 0) + 1
-    answered = any(m["match"] == n and (m.get("ruling") or {}).get("team") == t for m in matches)
+    answered = any(m["match"] == n and any(r.get("team") == t for r in rulings(m)) for m in matches)
     note = (f'<a href="#match-{n}">The House answered it in match {n}.</a>' if answered
             else f"The House reads it before match {n}.")
     return (f'<article class="card protest {esc(t)}"><p class="team">{esc(TEAMS[t])} protest</p>'
