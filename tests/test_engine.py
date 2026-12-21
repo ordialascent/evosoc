@@ -45,6 +45,18 @@ def test_every_hardship_in_the_library_is_played_and_ends_the_world():
     assert make_world(5, "drought").hardship.public()["name"] == "drought"
 
 
+def test_locusts_strip_the_land_and_eat_the_stores_where_they_pass():
+    w = make_world(9, "locusts")
+    h = w.hardship
+    side, cells = w.size, w.size ** 2
+    assert h.eaten(h.params["arrive"] - 1) is None
+    where, share = h.eaten(h.params["arrive"] + 10)
+    assert 0 < len(where) < cells and share == h.params["bite"]
+    caps = h.capacity(h.params["arrive"] + 10, list(w.capacity))
+    assert all(caps[i] == 0 for i in where)
+    assert len(h.eaten(h.params["end"])[0]) == cells == side * side   # the sky goes black
+
+
 @pytest.mark.parametrize("team", [PlainGovernment, TaxingGovernment, PlainMind, LearningMind])
 def test_runs_are_repeatable(team):
     w = make_world(3)

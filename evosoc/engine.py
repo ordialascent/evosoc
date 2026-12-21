@@ -475,6 +475,17 @@ def run(world: World, contestant, name: str = "", frames_every: int = 0,
                 for i in range(cells):
                     if pile[i]:
                         pile[i] *= keep
+        eaten = hardship.eaten(t + 1)   # some hardships eat stores only where they strike
+        if eaten:
+            where, share = eaten
+            keep = 1.0 - share
+            for c in creatures:
+                if c.sugar > 0 and c.y * size + c.x in where:
+                    c.sugar *= keep
+            if placed:
+                for i in where:
+                    if pile[i]:
+                        pile[i] *= keep
         g = hardship.growth(t + 1) * regrowth   # rules 4.0: the world's own regrowth factor
         caps = hardship.capacity(t + 1, capacity) or capacity
         for i in range(cells):

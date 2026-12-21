@@ -18,6 +18,7 @@ setup(), override what it changes, and decorate it with @register.
 
 from __future__ import annotations
 
+import math
 import random
 
 LIBRARY: dict[str, type["Hardship"]] = {}
@@ -58,6 +59,11 @@ class Hardship:
         """Share of all stored sugar that rots after tick t: every creature's pocket and
         every pile on the land (rules 3.0), or the treasury (rules 2.x)."""
         return 0.0
+
+    def eaten(self, t: int) -> tuple[set[int], float] | None:
+        """Stored sugar lost after tick t on some cells only: (cells, share). The pile on
+        each of those cells and the pocket of whoever stands there lose that share."""
+        return None
 
     def public(self) -> dict:
         return {"name": self.name, "story": self.story, **self.params}
@@ -173,6 +179,75 @@ class Freeze(Hardship):
         if t > self.params["end"]:
             extra += (t - self.params["end"]) // self.params["bite"]
         return extra
+
+
+@register
+class Locusts(Hardship):
+    """Swarms of locusts drift across the land in straight lines, each a disc `radius` cells
+    wide, wrapping around the world. Under a swarm nothing grows, and every tick the swarm
+    eats `bite` of the sugar stored there: the pile on the cell and the pocket of whoever
+    stands in it. The first swarm lands at `arrive`; more keep landing, one after another,
+    until at `end` the sky goes black and the whole land is under locusts, so no store
+    lasts for ever. Piles cannot run; creatures can."""
+    name = "locusts"
+    story = ("swarms of locusts drifted across the land, stripping every field and eating the "
+             "stores of everyone they passed over, until the sky went black")
+
+    def setup(self, rng):
+        side = self.side = int(round(self.cells ** 0.5))
+        self.params["arrive"] = rng.randint(100, 400)
+        self.params["end"] = rng.randint(800, 2000)
+        self.params["radius"] = rng.randint(max(4, side // 12), max(6, side // 7))
+        self.params["bite"] = round(rng.uniform(0.02, 0.06), 3)
+        r = self.params["radius"]
+        count = max(2, round(self.cells / (3.14159 * r * r)))
+        self.params["swarms"] = count
+        span = self.params["end"] - self.params["arrive"]
+        self.swarms = []   # (lands, x, y, dx, dy): a swarm's centre at tick t >= lands
+        for i in range(count):
+            lands = self.params["arrive"] + (span * i) // count
+            speed = rng.uniform(0.25, 1.0)
+            heading = rng.uniform(0.0, 6.283185307179586)
+            self.swarms.append((lands, rng.uniform(0, side), rng.uniform(0, side),
+                                speed * math.cos(heading), speed * math.sin(heading)))
+        self.disc = [(dx, dy) for dy in range(-r, r + 1) for dx in range(-r, r + 1)
+                     if dx * dx + dy * dy <= r * r]
+        self._t, self._under = None, set()
+        self._all = None
+
+    def under(self, t: int) -> set[int]:
+        """The cells under a swarm after tick t."""
+        if t == self._t:
+            return self._under
+        side = self.side
+        if t >= self.params["end"]:
+            if self._all is None:
+                self._all = set(range(self.cells))
+            cells = self._all
+        else:
+            cells = set()
+            for lands, x, y, dx, dy in self.swarms:
+                if t < lands:
+                    break
+                cx = int(x + dx * (t - lands)) % side
+                cy = int(y + dy * (t - lands)) % side
+                for ox, oy in self.disc:
+                    cells.add(((cy + oy) % side) * side + (cx + ox) % side)
+        self._t, self._under = t, cells
+        return cells
+
+    def capacity(self, t, base):
+        cells = self.under(t)
+        if not cells:
+            return None
+        caps = list(base)
+        for i in cells:
+            caps[i] = 0.0
+        return caps
+
+    def eaten(self, t):
+        cells = self.under(t)
+        return (cells, self.params["bite"]) if cells else None
 
 
 def make(name: str, seed, cells: int) -> Hardship:

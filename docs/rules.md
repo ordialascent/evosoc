@@ -43,7 +43,7 @@ Every tick runs in this order:
 3. **Social phase.** Every creature decides on the same snapshot: whom to have a child with and how much to give it, whether to give sugar to a neighbour, how much to drop onto or pick up from its own cell, what signal to show, whom to name in its will. Then the House carries it out: drops, gifts (in random order), children (pairs in random order), pick-ups, signals and wills.
 4. **Move phase.** One creature at a time, in random order, looks again and then moves to any free cell it can see, or stays. It collects all the sugar on the cell where it ends up. Creatures born this tick don't move yet.
 5. **Eat, age, die.** Every creature burns its metabolism (plus any hardship), ages by one tick and dies if it starved or is too old. The pockets of the dead fall onto their cells or go to a nearby heir.
-6. **Rot and regrow** under the hardship: if the hardship rots stored sugar, every creature's pocket and every pile lose that share; then the land regrows.
+6. **Rot and regrow** under the hardship: if the hardship rots stored sugar, every creature's pocket and every pile lose that share; if it eats stores only where it strikes (the locusts), the piles on those cells and the pockets of the creatures standing there lose that share; then the land regrows.
 
 ## 3. Hardship
 
@@ -63,6 +63,7 @@ The library so far:
 | drought | cells dry up for good, one by one in random order, all of them within 500–2,000 ticks |
 | rot (match 2) | the drought, and every tick 0.5–2% of all stored sugar rots, in every creature's pocket and in every pile alike (in the treasury, until rules 3.0) |
 | freeze (match 6) | the ice closes in from two sides on one warm row: whole rows of land freeze for good, the furthest first, all of them within 600–2,000 ticks. Everyone burns 1 more sugar per tick every 150–400 ticks, and once the last row has frozen, 1 more every 20–40 ticks on top, so no store lasts |
+| locusts (match 9) | swarms of locusts, each a disc of radius 4–14 cells (about a twelfth to a seventh of the side), land one after another from tick 100–400 and drift across the land in straight lines at ¼–1 cell per tick, wrapping around. Under a swarm nothing grows, and every tick it eats 2–6% of the sugar stored there: the pile on the cell and the pocket of whoever stands in it. Piles cannot run; creatures can. At tick 800–2,000 the sky goes black: the whole land is under locusts, so no store lasts |
 
 **Complications.** Hardships change *how the world ends*. Complications change *the world itself*, for good: a second good to trade, seasons, disease, and so on. When matches go stale (draws, or close to them) and neither team has interesting changes left, the House invents one and adds it the same way, unannounced, in the match PR. It is the same for both teams, bumps the rules version and stays from then on.
 
@@ -93,7 +94,7 @@ Both teams use the same verbs. They differ in **who decides**.
 |---|---|---|
 | Who decides | The government. Members decide nothing. | Each creature, for itself. |
 | What it knows | The **census**: every member's view this tick (its citizens are its eyes), the piles its members can see (`census.piles`, (x, y) → sugar), last tick's births and deaths, and whatever it keeps in its memory. | Its own view and its own memory. |
-| What it writes | **Laws**: one rule that turns a member's view into its actions. The same law applies to every member alike. It may depend on the member's situation (anything in its view) and is binding. | A **menu**: which behaviours are possible and the genes that tune them, with good starting values. |
+| What it writes | **Laws**: one rule that turns a member's view into its actions. The same law applies to every member alike. It may depend on the member's situation (anything in its view) and is binding. A law is **blind to names** (House ruling, match 8; written here from match 9): it may not look up a member's id or carry a cell, partner or ration picked for one member, which would be a personal order, not a law. | A **menu**: which behaviours are possible and the genes that tune them, with good starting values. |
 | Can change | The law, at any tick, by its own plan. | Each creature its own gene values and memory, at any time, for itself. |
 | Inheritance | Bodies only. | Bodies and genes. A child's genes come one by one from either parent, then the House adds a small copying error (see below). Its memory starts empty. |
 | Stores | No treasury. The law tells members where and when to **drop** sugar onto a pile and **pick it up** again: where the stores go, how many there are and which members pick up from them is the government's choice. | Each creature drops and picks up as its genes say: caches, shared stores or none. |
@@ -163,7 +164,7 @@ The reproduction rule is new in rules 2.3, and match 3 was replayed under it. Ma
 
 ## 10. Fair play
 
-The referee runs `python -m evosoc check <id>` (declaration, domain, determinism, crashes, on the smallest and the largest world) and reads the code (true to its team's domain, no shared state). A contestant that breaks a domain rule, a practical limit or determinism, or whose code crashes, during a match forfeits it; if both do, the match is a draw.
+The referee runs `python -m evosoc check <id>` (declaration, domain, determinism, crashes, on the smallest and the largest world) and reads the code (true to its team's domain, no shared state, laws blind to names). A contestant that breaks a domain rule, a practical limit or determinism, or whose code crashes, during a match forfeits it; if both do, the match is a draw.
 
 **Blindness (honour rule).** A team's run reads only its own team's code and tickets plus the public results, never the other team's code.
 
