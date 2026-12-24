@@ -1,0 +1,973 @@
+{
+ "match": 10,
+ "date": "2026-12-24T04:14:57Z",
+ "rules": "4.0",
+ "contestants": {
+  "a": "granary_v10",
+  "b": "wayfinder_v5"
+ },
+ "winner": "b",
+ "decided_by": "maps",
+ "fouls": {},
+ "score": "4–17",
+ "maps": [
+  {
+   "seed": 1010001,
+   "a": 1184,
+   "b": 1225,
+   "winner": "b"
+  },
+  {
+   "seed": 1010002,
+   "a": 1465,
+   "b": 1484,
+   "winner": "b"
+  },
+  {
+   "seed": 1010003,
+   "a": 1494,
+   "b": 1519,
+   "winner": "b"
+  },
+  {
+   "seed": 1010004,
+   "a": 1713,
+   "b": 1715,
+   "winner": "b"
+  },
+  {
+   "seed": 1010005,
+   "a": 1260,
+   "b": 1289,
+   "winner": "b"
+  },
+  {
+   "seed": 1010006,
+   "a": 1821,
+   "b": 1829,
+   "winner": "b"
+  },
+  {
+   "seed": 1010007,
+   "a": 853,
+   "b": 893,
+   "winner": "b"
+  },
+  {
+   "seed": 1010008,
+   "a": 1520,
+   "b": 1546,
+   "winner": "b"
+  },
+  {
+   "seed": 1010009,
+   "a": 1841,
+   "b": 1832,
+   "winner": "a"
+  },
+  {
+   "seed": 1010010,
+   "a": 1470,
+   "b": 1522,
+   "winner": "b"
+  },
+  {
+   "seed": 1010011,
+   "a": 1948,
+   "b": 1934,
+   "winner": "a"
+  },
+  {
+   "seed": 1010012,
+   "a": 1050,
+   "b": 1218,
+   "winner": "b"
+  },
+  {
+   "seed": 1010013,
+   "a": 846,
+   "b": 899,
+   "winner": "b"
+  },
+  {
+   "seed": 1010014,
+   "a": 1203,
+   "b": 1271,
+   "winner": "b"
+  },
+  {
+   "seed": 1010015,
+   "a": 926,
+   "b": 983,
+   "winner": "b"
+  },
+  {
+   "seed": 1010016,
+   "a": 1319,
+   "b": 1328,
+   "winner": "b"
+  },
+  {
+   "seed": 1010017,
+   "a": 1482,
+   "b": 1521,
+   "winner": "b"
+  },
+  {
+   "seed": 1010018,
+   "a": 943,
+   "b": 1024,
+   "winner": "b"
+  },
+  {
+   "seed": 1010019,
+   "a": 1711,
+   "b": 1697,
+   "winner": "a"
+  },
+  {
+   "seed": 1010020,
+   "a": 1811,
+   "b": 1797,
+   "winner": "a"
+  },
+  {
+   "seed": 1010021,
+   "a": 1991,
+   "b": 2019,
+   "winner": "b"
+  }
+ ],
+ "hardship": {
+  "name": "locusts",
+  "story": "swarms of locusts drifted across the land, stripping every field and eating the stores of everyone they passed over, until the sky went black",
+  "arrive": 219,
+  "end": 1146,
+  "radius": 7,
+  "bite": 0.056,
+  "swarms": 49
+ },
+ "photo_finish": {
+  "map": 4,
+  "seed": 1010004,
+  "a": 1713,
+  "b": 1715,
+  "margin": 2,
+  "winner": "b"
+ },
+ "takeaway": "Match 10, and the House kept the locusts so both teams could take a second shot at the same disaster. Both came back with a fix. The Control Room's Patient Granary now takes a field off its list of the dead once it sees it grow again (last time it wrote off land the swarms had only passed over). The Free Agents' Wayfinder v5 adds one idea for the very end: when the sky goes black and nothing will ever grow again, the poor hand their whole pocket to a rich young neighbour, so the last sugar feeds as few mouths as possible. Wayfinder v5 won 17–4 and lasted 30,545 ticks in all against 29,851, but by a median of only 28 ticks a map (90 in match 9). The cost: the Free Agents again lived far more life (14.5 million creature-ticks against 8.2 million) but starved more (37% of deaths against 24%, map average) and died a little younger (68 ticks against 71). The surprise is how little the clever endgame mattered. The House replayed the same 21 worlds with last match's Wayfinder v4: v5 lasted longer on 12 maps, shorter on 6 and the same on 3, only 96 ticks more in all, and v4 would also have won, 16–5. What really decided this match is when the sky went black: on 20 of 21 maps both nations were still alive then, and on 20 of 21 the nation holding more sugar at that moment won. The Control Room's four wins came on small maps (54 to 60 cells a side) where the Free Agents reached the black sky with thin pockets, 9 to 14 sugar each.",
+ "summary": {
+  "a": [
+   {
+    "seed": 1010001,
+    "survived": 1184,
+    "lasted": 1196,
+    "peak_population": 762,
+    "creature_ticks": 432775,
+    "births": 4956,
+    "mean_lifespan": 78.3,
+    "starved_share": 0.15,
+    "hungry_share": 0.002,
+    "peak_piles": 232745.837,
+    "world": {
+     "size": 87,
+     "creatures": 643,
+     "mountains": 11,
+     "regrowth": 1.4,
+     "cap": 3238
+    }
+   },
+   {
+    "seed": 1010002,
+    "survived": 1465,
+    "lasted": 1472,
+    "peak_population": 882,
+    "creature_ticks": 554723,
+    "births": 7166,
+    "mean_lifespan": 72.48,
+    "starved_share": 0.115,
+    "hungry_share": 0.002,
+    "peak_piles": 278230.957,
+    "world": {
+     "size": 79,
+     "creatures": 594,
+     "mountains": 10,
+     "regrowth": 1.07,
+     "cap": 4649
+    }
+   },
+   {
+    "seed": 1010003,
+    "survived": 1494,
+    "lasted": 1506,
+    "peak_population": 1088,
+    "creature_ticks": 366359,
+    "births": 5649,
+    "mean_lifespan": 55.38,
+    "starved_share": 0.51,
+    "hungry_share": 0.009,
+    "peak_piles": 87170.049,
+    "world": {
+     "size": 99,
+     "creatures": 1088,
+     "mountains": 9,
+     "regrowth": 0.73,
+     "cap": 7606
+    }
+   },
+   {
+    "seed": 1010004,
+    "survived": 1713,
+    "lasted": 1713,
+    "peak_population": 530,
+    "creature_ticks": 371226,
+    "births": 4608,
+    "mean_lifespan": 73.25,
+    "starved_share": 0.18,
+    "hungry_share": 0.002,
+    "peak_piles": 112818.152,
+    "world": {
+     "size": 64,
+     "creatures": 530,
+     "mountains": 7,
+     "regrowth": 1.13,
+     "cap": 5625
+    }
+   },
+   {
+    "seed": 1010005,
+    "survived": 1260,
+    "lasted": 1267,
+    "peak_population": 841,
+    "creature_ticks": 279448,
+    "births": 3423,
+    "mean_lifespan": 66.54,
+    "starved_share": 0.293,
+    "hungry_share": 0.004,
+    "peak_piles": 164122.974,
+    "world": {
+     "size": 86,
+     "creatures": 841,
+     "mountains": 8,
+     "regrowth": 1.39,
+     "cap": 4907
+    }
+   },
+   {
+    "seed": 1010006,
+    "survived": 1821,
+    "lasted": 1825,
+    "peak_population": 962,
+    "creature_ticks": 493860,
+    "births": 6021,
+    "mean_lifespan": 71.72,
+    "starved_share": 0.334,
+    "hungry_share": 0.005,
+    "peak_piles": 127999.764,
+    "world": {
+     "size": 92,
+     "creatures": 962,
+     "mountains": 11,
+     "regrowth": 1.3,
+     "cap": 5496
+    }
+   },
+   {
+    "seed": 1010007,
+    "survived": 853,
+    "lasted": 858,
+    "peak_population": 702,
+    "creature_ticks": 326306,
+    "births": 3680,
+    "mean_lifespan": 75.47,
+    "starved_share": 0.182,
+    "hungry_share": 0.002,
+    "peak_piles": 230284.491,
+    "world": {
+     "size": 91,
+     "creatures": 702,
+     "mountains": 9,
+     "regrowth": 1.26,
+     "cap": 3974
+    }
+   },
+   {
+    "seed": 1010008,
+    "survived": 1520,
+    "lasted": 1521,
+    "peak_population": 684,
+    "creature_ticks": 340678,
+    "births": 3593,
+    "mean_lifespan": 88.22,
+    "starved_share": 0.12,
+    "hungry_share": 0.001,
+    "peak_piles": 176759.765,
+    "world": {
+     "size": 60,
+     "creatures": 313,
+     "mountains": 4,
+     "regrowth": 1.8,
+     "cap": 7543
+    }
+   },
+   {
+    "seed": 1010009,
+    "survived": 1841,
+    "lasted": 1851,
+    "peak_population": 312,
+    "creature_ticks": 247048,
+    "births": 3560,
+    "mean_lifespan": 65.96,
+    "starved_share": 0.16,
+    "hungry_share": 0.002,
+    "peak_piles": 83539.64,
+    "world": {
+     "size": 54,
+     "creatures": 243,
+     "mountains": 4,
+     "regrowth": 0.76,
+     "cap": 6335
+    }
+   },
+   {
+    "seed": 1010010,
+    "survived": 1470,
+    "lasted": 1502,
+    "peak_population": 873,
+    "creature_ticks": 406103,
+    "births": 4926,
+    "mean_lifespan": 71.1,
+    "starved_share": 0.324,
+    "hungry_share": 0.005,
+    "peak_piles": 117013.204,
+    "world": {
+     "size": 98,
+     "creatures": 867,
+     "mountains": 12,
+     "regrowth": 0.76,
+     "cap": 4781
+    }
+   },
+   {
+    "seed": 1010011,
+    "survived": 1948,
+    "lasted": 1956,
+    "peak_population": 533,
+    "creature_ticks": 298136,
+    "births": 4767,
+    "mean_lifespan": 60.84,
+    "starved_share": 0.272,
+    "hungry_share": 0.005,
+    "peak_piles": 79036.534,
+    "world": {
+     "size": 55,
+     "creatures": 215,
+     "mountains": 5,
+     "regrowth": 0.67,
+     "cap": 5334
+    }
+   },
+   {
+    "seed": 1010012,
+    "survived": 1050,
+    "lasted": 1129,
+    "peak_population": 1958,
+    "creature_ticks": 626883,
+    "births": 8107,
+    "mean_lifespan": 67.87,
+    "starved_share": 0.287,
+    "hungry_share": 0.004,
+    "peak_piles": 236985.215,
+    "world": {
+     "size": 100,
+     "creatures": 1268,
+     "mountains": 16,
+     "regrowth": 1.77,
+     "cap": 7844
+    }
+   },
+   {
+    "seed": 1010013,
+    "survived": 846,
+    "lasted": 864,
+    "peak_population": 422,
+    "creature_ticks": 161472,
+    "births": 1916,
+    "mean_lifespan": 71.33,
+    "starved_share": 0.23,
+    "hungry_share": 0.003,
+    "peak_piles": 90799.168,
+    "world": {
+     "size": 72,
+     "creatures": 380,
+     "mountains": 4,
+     "regrowth": 1.41,
+     "cap": 3379
+    }
+   },
+   {
+    "seed": 1010014,
+    "survived": 1203,
+    "lasted": 1226,
+    "peak_population": 1123,
+    "creature_ticks": 612323,
+    "births": 7175,
+    "mean_lifespan": 74.79,
+    "starved_share": 0.202,
+    "hungry_share": 0.003,
+    "peak_piles": 447406.996,
+    "world": {
+     "size": 94,
+     "creatures": 1123,
+     "mountains": 12,
+     "regrowth": 1.97,
+     "cap": 3929
+    }
+   },
+   {
+    "seed": 1010015,
+    "survived": 926,
+    "lasted": 933,
+    "peak_population": 736,
+    "creature_ticks": 301555,
+    "births": 3864,
+    "mean_lifespan": 69.18,
+    "starved_share": 0.375,
+    "hungry_share": 0.006,
+    "peak_piles": 56481.024,
+    "world": {
+     "size": 76,
+     "creatures": 559,
+     "mountains": 6,
+     "regrowth": 1.08,
+     "cap": 5765
+    }
+   },
+   {
+    "seed": 1010016,
+    "survived": 1319,
+    "lasted": 1329,
+    "peak_population": 708,
+    "creature_ticks": 272827,
+    "births": 3607,
+    "mean_lifespan": 68.0,
+    "starved_share": 0.242,
+    "hungry_share": 0.004,
+    "peak_piles": 89516.184,
+    "world": {
+     "size": 74,
+     "creatures": 465,
+     "mountains": 4,
+     "regrowth": 1.1,
+     "cap": 3728
+    }
+   },
+   {
+    "seed": 1010017,
+    "survived": 1482,
+    "lasted": 1500,
+    "peak_population": 613,
+    "creature_ticks": 423901,
+    "births": 5807,
+    "mean_lifespan": 67.16,
+    "starved_share": 0.193,
+    "hungry_share": 0.003,
+    "peak_piles": 96883.777,
+    "world": {
+     "size": 84,
+     "creatures": 600,
+     "mountains": 8,
+     "regrowth": 1.23,
+     "cap": 3010
+    }
+   },
+   {
+    "seed": 1010018,
+    "survived": 943,
+    "lasted": 954,
+    "peak_population": 889,
+    "creature_ticks": 459144,
+    "births": 4804,
+    "mean_lifespan": 84.21,
+    "starved_share": 0.16,
+    "hungry_share": 0.002,
+    "peak_piles": 377213.408,
+    "world": {
+     "size": 97,
+     "creatures": 714,
+     "mountains": 10,
+     "regrowth": 1.79,
+     "cap": 4719
+    }
+   },
+   {
+    "seed": 1010019,
+    "survived": 1711,
+    "lasted": 1714,
+    "peak_population": 573,
+    "creature_ticks": 342176,
+    "births": 4666,
+    "mean_lifespan": 67.71,
+    "starved_share": 0.329,
+    "hungry_share": 0.005,
+    "peak_piles": 80453.55,
+    "world": {
+     "size": 60,
+     "creatures": 463,
+     "mountains": 4,
+     "regrowth": 0.83,
+     "cap": 4306
+    }
+   },
+   {
+    "seed": 1010020,
+    "survived": 1811,
+    "lasted": 1825,
+    "peak_population": 560,
+    "creature_ticks": 325802,
+    "births": 4447,
+    "mean_lifespan": 69.78,
+    "starved_share": 0.125,
+    "hungry_share": 0.002,
+    "peak_piles": 105988.571,
+    "world": {
+     "size": 56,
+     "creatures": 290,
+     "mountains": 4,
+     "regrowth": 1.3,
+     "cap": 6193
+    }
+   },
+   {
+    "seed": 1010021,
+    "survived": 1991,
+    "lasted": 1995,
+    "peak_population": 888,
+    "creature_ticks": 581031,
+    "births": 6685,
+    "mean_lifespan": 77.72,
+    "starved_share": 0.293,
+    "hungry_share": 0.004,
+    "peak_piles": 164118.198,
+    "world": {
+     "size": 88,
+     "creatures": 888,
+     "mountains": 6,
+     "regrowth": 1.51,
+     "cap": 5462
+    }
+   }
+  ],
+  "b": [
+   {
+    "seed": 1010001,
+    "survived": 1225,
+    "lasted": 1229,
+    "peak_population": 826,
+    "creature_ticks": 709563,
+    "births": 9394,
+    "mean_lifespan": 71.69,
+    "starved_share": 0.302,
+    "hungry_share": 0.004,
+    "peak_piles": 8556.429,
+    "world": {
+     "size": 87,
+     "creatures": 643,
+     "mountains": 11,
+     "regrowth": 1.4,
+     "cap": 3238
+    }
+   },
+   {
+    "seed": 1010002,
+    "survived": 1484,
+    "lasted": 1487,
+    "peak_population": 1116,
+    "creature_ticks": 1197837,
+    "births": 16649,
+    "mean_lifespan": 70.47,
+    "starved_share": 0.242,
+    "hungry_share": 0.003,
+    "peak_piles": 7242.401,
+    "world": {
+     "size": 79,
+     "creatures": 594,
+     "mountains": 10,
+     "regrowth": 1.07,
+     "cap": 4649
+    }
+   },
+   {
+    "seed": 1010003,
+    "survived": 1519,
+    "lasted": 1529,
+    "peak_population": 1088,
+    "creature_ticks": 746192,
+    "births": 9982,
+    "mean_lifespan": 68.41,
+    "starved_share": 0.389,
+    "hungry_share": 0.006,
+    "peak_piles": 4666.438,
+    "world": {
+     "size": 99,
+     "creatures": 1088,
+     "mountains": 9,
+     "regrowth": 0.73,
+     "cap": 7606
+    }
+   },
+   {
+    "seed": 1010004,
+    "survived": 1715,
+    "lasted": 1724,
+    "peak_population": 628,
+    "creature_ticks": 761698,
+    "births": 10160,
+    "mean_lifespan": 72.25,
+    "starved_share": 0.375,
+    "hungry_share": 0.005,
+    "peak_piles": 5519.545,
+    "world": {
+     "size": 64,
+     "creatures": 530,
+     "mountains": 7,
+     "regrowth": 1.13,
+     "cap": 5625
+    }
+   },
+   {
+    "seed": 1010005,
+    "survived": 1289,
+    "lasted": 1305,
+    "peak_population": 841,
+    "creature_ticks": 410405,
+    "births": 5204,
+    "mean_lifespan": 68.89,
+    "starved_share": 0.404,
+    "hungry_share": 0.006,
+    "peak_piles": 14218.42,
+    "world": {
+     "size": 86,
+     "creatures": 841,
+     "mountains": 8,
+     "regrowth": 1.39,
+     "cap": 4907
+    }
+   },
+   {
+    "seed": 1010006,
+    "survived": 1829,
+    "lasted": 1829,
+    "peak_population": 962,
+    "creature_ticks": 1174583,
+    "births": 18154,
+    "mean_lifespan": 62.45,
+    "starved_share": 0.391,
+    "hungry_share": 0.006,
+    "peak_piles": 2906.145,
+    "world": {
+     "size": 92,
+     "creatures": 962,
+     "mountains": 11,
+     "regrowth": 1.3,
+     "cap": 5496
+    }
+   },
+   {
+    "seed": 1010007,
+    "survived": 893,
+    "lasted": 913,
+    "peak_population": 702,
+    "creature_ticks": 396289,
+    "births": 5137,
+    "mean_lifespan": 68.87,
+    "starved_share": 0.322,
+    "hungry_share": 0.005,
+    "peak_piles": 12400.554,
+    "world": {
+     "size": 91,
+     "creatures": 702,
+     "mountains": 9,
+     "regrowth": 1.26,
+     "cap": 3974
+    }
+   },
+   {
+    "seed": 1010008,
+    "survived": 1546,
+    "lasted": 1571,
+    "peak_population": 528,
+    "creature_ticks": 526757,
+    "births": 7546,
+    "mean_lifespan": 68.03,
+    "starved_share": 0.287,
+    "hungry_share": 0.004,
+    "peak_piles": 7429.013,
+    "world": {
+     "size": 60,
+     "creatures": 313,
+     "mountains": 4,
+     "regrowth": 1.8,
+     "cap": 7543
+    }
+   },
+   {
+    "seed": 1010009,
+    "survived": 1832,
+    "lasted": 1836,
+    "peak_population": 563,
+    "creature_ticks": 657618,
+    "births": 9553,
+    "mean_lifespan": 68.13,
+    "starved_share": 0.513,
+    "hungry_share": 0.008,
+    "peak_piles": 4298.75,
+    "world": {
+     "size": 54,
+     "creatures": 243,
+     "mountains": 4,
+     "regrowth": 0.76,
+     "cap": 6335
+    }
+   },
+   {
+    "seed": 1010010,
+    "survived": 1522,
+    "lasted": 1526,
+    "peak_population": 1175,
+    "creature_ticks": 1162958,
+    "births": 17217,
+    "mean_lifespan": 65.31,
+    "starved_share": 0.454,
+    "hungry_share": 0.007,
+    "peak_piles": 5963.028,
+    "world": {
+     "size": 98,
+     "creatures": 867,
+     "mountains": 12,
+     "regrowth": 0.76,
+     "cap": 4781
+    }
+   },
+   {
+    "seed": 1010011,
+    "survived": 1934,
+    "lasted": 1935,
+    "peak_population": 587,
+    "creature_ticks": 644468,
+    "births": 9154,
+    "mean_lifespan": 69.79,
+    "starved_share": 0.501,
+    "hungry_share": 0.007,
+    "peak_piles": 3039.677,
+    "world": {
+     "size": 55,
+     "creatures": 215,
+     "mountains": 5,
+     "regrowth": 0.67,
+     "cap": 5334
+    }
+   },
+   {
+    "seed": 1010012,
+    "survived": 1218,
+    "lasted": 1218,
+    "peak_population": 1268,
+    "creature_ticks": 975386,
+    "births": 13339,
+    "mean_lifespan": 67.78,
+    "starved_share": 0.362,
+    "hungry_share": 0.005,
+    "peak_piles": 9354.182,
+    "world": {
+     "size": 100,
+     "creatures": 1268,
+     "mountains": 16,
+     "regrowth": 1.77,
+     "cap": 7844
+    }
+   },
+   {
+    "seed": 1010013,
+    "survived": 899,
+    "lasted": 899,
+    "peak_population": 380,
+    "creature_ticks": 204359,
+    "births": 2630,
+    "mean_lifespan": 68.89,
+    "starved_share": 0.358,
+    "hungry_share": 0.005,
+    "peak_piles": 4256.126,
+    "world": {
+     "size": 72,
+     "creatures": 380,
+     "mountains": 4,
+     "regrowth": 1.41,
+     "cap": 3379
+    }
+   },
+   {
+    "seed": 1010014,
+    "survived": 1271,
+    "lasted": 1320,
+    "peak_population": 1315,
+    "creature_ticks": 1029804,
+    "births": 13340,
+    "mean_lifespan": 72.2,
+    "starved_share": 0.335,
+    "hungry_share": 0.005,
+    "peak_piles": 8056.791,
+    "world": {
+     "size": 94,
+     "creatures": 1123,
+     "mountains": 12,
+     "regrowth": 1.97,
+     "cap": 3929
+    }
+   },
+   {
+    "seed": 1010015,
+    "survived": 983,
+    "lasted": 991,
+    "peak_population": 559,
+    "creature_ticks": 331849,
+    "births": 4513,
+    "mean_lifespan": 66.43,
+    "starved_share": 0.354,
+    "hungry_share": 0.005,
+    "peak_piles": 3384.045,
+    "world": {
+     "size": 76,
+     "creatures": 559,
+     "mountains": 6,
+     "regrowth": 1.08,
+     "cap": 5765
+    }
+   },
+   {
+    "seed": 1010016,
+    "survived": 1328,
+    "lasted": 1338,
+    "peak_population": 465,
+    "creature_ticks": 317684,
+    "births": 4353,
+    "mean_lifespan": 66.94,
+    "starved_share": 0.382,
+    "hungry_share": 0.006,
+    "peak_piles": 3479.822,
+    "world": {
+     "size": 74,
+     "creatures": 465,
+     "mountains": 4,
+     "regrowth": 1.1,
+     "cap": 3728
+    }
+   },
+   {
+    "seed": 1010017,
+    "survived": 1521,
+    "lasted": 1521,
+    "peak_population": 710,
+    "creature_ticks": 699216,
+    "births": 9400,
+    "mean_lifespan": 70.92,
+    "starved_share": 0.311,
+    "hungry_share": 0.004,
+    "peak_piles": 4098.369,
+    "world": {
+     "size": 84,
+     "creatures": 600,
+     "mountains": 8,
+     "regrowth": 1.23,
+     "cap": 3010
+    }
+   },
+   {
+    "seed": 1010018,
+    "survived": 1024,
+    "lasted": 1035,
+    "peak_population": 714,
+    "creature_ticks": 341431,
+    "births": 4828,
+    "mean_lifespan": 62.61,
+    "starved_share": 0.363,
+    "hungry_share": 0.006,
+    "peak_piles": 14724.449,
+    "world": {
+     "size": 97,
+     "creatures": 714,
+     "mountains": 10,
+     "regrowth": 1.79,
+     "cap": 4719
+    }
+   },
+   {
+    "seed": 1010019,
+    "survived": 1697,
+    "lasted": 1722,
+    "peak_population": 598,
+    "creature_ticks": 680498,
+    "births": 9862,
+    "mean_lifespan": 66.91,
+    "starved_share": 0.514,
+    "hungry_share": 0.008,
+    "peak_piles": 3723.72,
+    "world": {
+     "size": 60,
+     "creatures": 463,
+     "mountains": 4,
+     "regrowth": 0.83,
+     "cap": 4306
+    }
+   },
+   {
+    "seed": 1010020,
+    "survived": 1797,
+    "lasted": 1803,
+    "peak_population": 580,
+    "creature_ticks": 725981,
+    "births": 10068,
+    "mean_lifespan": 71.09,
+    "starved_share": 0.266,
+    "hungry_share": 0.004,
+    "peak_piles": 4185.384,
+    "world": {
+     "size": 56,
+     "creatures": 290,
+     "mountains": 4,
+     "regrowth": 1.3,
+     "cap": 6193
+    }
+   },
+   {
+    "seed": 1010021,
+    "survived": 2019,
+    "lasted": 2019,
+    "peak_population": 888,
+    "creature_ticks": 801642,
+    "births": 11431,
+    "mean_lifespan": 66.07,
+    "starved_share": 0.372,
+    "hungry_share": 0.006,
+    "peak_piles": 7931.597,
+    "world": {
+     "size": 88,
+     "creatures": 888,
+     "mountains": 6,
+     "regrowth": 1.51,
+     "cap": 5462
+    }
+   }
+  ]
+ },
+ "teaser": "The locusts again, and this time it's close! The Patient Granary cut the Free Agents' lead from 90 ticks a map to 28 and took four maps, but Wayfinder v5 still wins 17–4, and the photo finish by just two ticks.",
+ "lesson": "When a disaster ends in a total catastrophe that nobody can escape, the last chapter is decided before it starts: whoever goes into it with the most in reserve lasts longest, and clever rationing inside the catastrophe buys only a few days. Both nations here got better at reading the danger, the planners by checking their books against what they actually saw, the free creatures by pooling their savings at the end, and the free creatures still won by keeping their wealth in their pockets, where a passing swarm could not reach it. Real societies know this pattern from sieges and long wars, where the size of the stores at the start matters more than the skill of the quartermaster. The limits: these creatures cannot trade, insure, hide food or flee to another land, and here the end was certain and total, which real disasters rarely are.",
+ "quirk": "On the photo-finish map the Control Room stops dying for a while after the sky goes black. From tick 1674 to 1691 its nation holds at 37 to 42 creatures while the Free Agents fall from 147 to 30; at tick 1690 the Control Room has more creatures alive than the Free Agents (40 against 39) for the first time since tick 309. The reason is a late baby boom: the Patient Granary keeps licensing children while the locusts eat its piles, and 13 of its 15 children born under the black sky arrive between ticks 1675 and 1688, fed from the last piles. It still loses by two ticks: the piles shrink 5% a tick whoever eats them, its last two die at tick 1713, and the Free Agents' last few hold on until 1715. Across the 21 maps the Control Room overtook the Free Agents in numbers under the black sky on five, and won four of them; this map is the one it lost.",
+ "quirk_tick": 1690,
+ "ruling": [
+  {
+   "team": "centralizers",
+   "text": "Not granted: a refuge the swarms skip would let stores outlive the end of the world, so the black sky stays; but the numbers back the diagnosis (on 20 of 21 maps the nation holding more sugar when the sky went black won), and the House is watching that endgame closely."
+  }
+ ]
+}
