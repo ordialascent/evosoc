@@ -250,6 +250,88 @@ class Locusts(Hardship):
         return (cells, self.params["bite"]) if cells else None
 
 
+@register
+class Flood(Hardship):
+    """The waters rise from the lowlands. Every cell has a height: its capacity, smoothed
+    over the cells around it (radius 2), so the land slopes from bare plains up to the
+    sugar peaks. From `arrive` the water level climbs in a straight line from the plains
+    to just above the highest peak, which it passes at `end`. A cell below the water grows
+    nothing, and every tick the water washes away `wash` of the sugar stored there: the
+    pile on the cell and the pocket of whoever stands in it. Creatures can wade; piles
+    cannot. As the water rises, each sugar mountain becomes an island, and the islands
+    shrink until the last peak goes under, so no store lasts."""
+    name = "flood"
+    story = ("the waters rose from the lowlands, drowning the fields and washing away every "
+             "store below the waterline, until even the highest peak went under")
+
+    def setup(self, rng):
+        self.side = int(round(self.cells ** 0.5))
+        self.params["arrive"] = rng.randint(100, 400)
+        self.params["end"] = rng.randint(900, 2000)
+        self.params["wash"] = round(rng.uniform(0.02, 0.06), 3)
+        self.jitter = [rng.random() * 1e-3 for _ in range(self.cells)]
+        self._order = None      # cells, lowest first, and their heights
+        self._base = None       # the map's own capacities, once seen
+        self._n, self._caps, self._under = -1, None, set()
+
+    def _heights(self, base):
+        side, r = self.side, 2
+        order = []
+        for y in range(side):
+            for x in range(side):
+                total = 0.0
+                for oy in range(-r, r + 1):
+                    row = ((y + oy) % side) * side
+                    for ox in range(-r, r + 1):
+                        total += base[row + (x + ox) % side]
+                i = y * side + x
+                order.append((total / (2 * r + 1) ** 2 + self.jitter[i], i))
+        order.sort()
+        self._order = order
+        self._top = order[-1][0]
+
+    def level(self, t: int) -> float:
+        """The water's height after tick t (below 0: still dry)."""
+        a, e = self.params["arrive"], self.params["end"]
+        if t < a:
+            return -1.0
+        return (self._top + 1e-3) * min(1.0, (t - a) / (e - a))
+
+    def _flooded(self, t, base):
+        if self._order is None:
+            self._heights(base)
+        lvl = self.level(t)
+        n = 0
+        if lvl >= 0:
+            lo, hi = 0, len(self._order)
+            while lo < hi:
+                mid = (lo + hi) // 2
+                if self._order[mid][0] < lvl:
+                    lo = mid + 1
+                else:
+                    hi = mid
+            n = lo
+        if n != self._n:
+            self._n = n
+            self._under = {i for _, i in self._order[:n]}
+            caps = list(base)
+            for i in self._under:
+                caps[i] = 0.0
+            self._caps = caps
+        return self._under
+
+    def capacity(self, t, base):
+        self._base = base
+        if not self._flooded(t, base):
+            return None
+        return self._caps
+
+    def eaten(self, t):
+        if self._base is None:
+            return None
+        under = self._flooded(t, self._base)
+        return (under, self.params["wash"]) if under else None
+
 def make(name: str, seed, cells: int) -> Hardship:
     if name not in LIBRARY:
         raise SystemExit(f"unknown hardship {name!r}; the library has {sorted(LIBRARY)}")
