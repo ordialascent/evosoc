@@ -57,6 +57,23 @@ def test_locusts_strip_the_land_and_eat_the_stores_where_they_pass():
     assert len(h.eaten(h.params["end"])[0]) == cells == side * side   # the sky goes black
 
 
+def test_the_flood_rises_from_the_plains_and_drowns_the_peaks_last():
+    w = make_world(12, "flood")
+    h = w.hardship
+    base = list(w.capacity)
+    a, e = h.params["arrive"], h.params["end"]
+    assert h.capacity(a - 1, base) is None and h.eaten(a - 1) is None
+    mid = (a + e) // 2
+    caps = h.capacity(mid, base)
+    where, share = h.eaten(mid)
+    assert 0 < len(where) < len(base) and share == h.params["wash"]
+    assert all(caps[i] == 0 for i in where)
+    dry = [base[i] for i in range(len(base)) if i not in where]
+    wet = [base[i] for i in where]
+    assert sum(dry) / len(dry) > sum(wet) / len(wet)   # the high ground stays dry longest
+    h.capacity(e, base)
+    assert len(h.eaten(e)[0]) == len(base)              # the last peak goes under
+
 @pytest.mark.parametrize("team", [PlainGovernment, TaxingGovernment, PlainMind, LearningMind])
 def test_runs_are_repeatable(team):
     w = make_world(3)
